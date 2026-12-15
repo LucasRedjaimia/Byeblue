@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Windows warns about the download
+    url: https://byeblue.app/#help
+    about: What each warning means and what to do.
+  - name: Windows affiche une alerte au téléchargement
+    url: https://byeblue.app/fr/#help
+    about: Ce que veut dire chaque alerte et quoi faire.

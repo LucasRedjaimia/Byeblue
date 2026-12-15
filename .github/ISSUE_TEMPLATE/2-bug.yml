@@ -1,0 +1,34 @@
+name: Problem with the app / Problème avec l'app
+description: Byeblue does not start, shows an error or does something wrong. / Byeblue ne démarre pas, affiche une erreur ou se comporte mal.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In English or in French. This page is **public**: hide your name and anything private in screenshots.
+
+        En français ou en anglais. Cette page est **publique** : cache ton nom et tout ce qui est privé sur les captures.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Que s'est-il passé ?
+      description: What you did, what you expected and what you saw. If an antivirus names a threat, give the exact name and do not run the file. / Ce que tu as fait, ce que tu attendais et ce que tu as vu. Si un antivirus nomme une menace, donne le nom exact et n'ouvre pas le fichier.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Byeblue version / Version de Byeblue
+      placeholder: "7.0.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (preview / aperçu)
+    validations:
+      required: true

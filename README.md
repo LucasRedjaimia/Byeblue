@@ -36,6 +36,10 @@ An AI assistant is optional and needs your own API key; everything above works w
 
 *The hardware checks on the same PC.*
 
+## Was the diagnosis right?
+
+Byeblue needs crashes from other PCs to get better. If you try it on a real blue screen, [tell me if it was right](https://github.com/LucasRedjaimia/Byeblue/issues/new/choose), in English or in French. It takes two minutes, and a wrong diagnosis is just as useful.
+
 ## Windows warnings
 
 Releases are not signed yet, so Windows may not recognise a new version ([code signing policy](CODE_SIGNING_POLICY.md)). Download it only from the [releases of this repository](https://github.com/LucasRedjaimia/Byeblue/releases), then:
