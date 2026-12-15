@@ -674,6 +674,7 @@
   "main_window.saved": "Gespeichert: ",
   "main_window.could_not_save_the_file": "Datei konnte nicht gespeichert werden: ",
   "main_window.elevation_cancelled": "Erhöhung abgebrochen.",
+  "main_window.restart_as_admin_stops_the_test": "Ein Stabilitätstest oder Benchmark läuft.\n\nDer Neustart als Administrator schließt die App und öffnet sie erneut: Der Test wird gestoppt.\n\nJa: Test stoppen und als Administrator neu starten.\nNein: Test weiterlaufen lassen.",
   "health.sentinel_enabled_background_tray_monitor": "Wächter in der Taskleiste aktiviert.",
   "health.sentinel_disabled": "Wächter deaktiviert.",
   "health.sentinel_active": "● Wächter: Aktiv",

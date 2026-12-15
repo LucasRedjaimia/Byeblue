@@ -674,6 +674,7 @@
   "main_window.saved": "保存しました: ",
   "main_window.could_not_save_the_file": "ファイルを保存できませんでした: ",
   "main_window.elevation_cancelled": "昇格がキャンセルされました。",
+  "main_window.restart_as_admin_stops_the_test": "安定性テストまたはベンチマークを実行中です。\n\n管理者として再起動するとアプリが閉じて再度開くため、テストは停止します。\n\nはい: テストを停止して管理者として再起動します。\nいいえ: テストを続行します。",
   "health.sentinel_enabled_background_tray_monitor": "センチネルを有効にしました: タスク トレイでのバックグラウンド監視が有効です。",
   "health.sentinel_disabled": "センチネルを無効にしました。",
   "health.sentinel_active": "● センチネル: 有効",

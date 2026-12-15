@@ -674,6 +674,7 @@
   "main_window.saved": "Saved: ",
   "main_window.could_not_save_the_file": "Could not save the file: ",
   "main_window.elevation_cancelled": "Elevation cancelled.",
+  "main_window.restart_as_admin_stops_the_test": "A stability test or benchmark is running.\n\nRestarting as administrator closes and reopens the app: the test will be stopped.\n\nYes: stop the test and restart as administrator.\nNo: keep the test running.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinel enabled: background tray monitoring active.",
   "health.sentinel_disabled": "Sentinel disabled.",
   "health.sentinel_active": "● Sentinel: Active",

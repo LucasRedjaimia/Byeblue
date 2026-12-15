@@ -674,6 +674,7 @@
   "main_window.saved": "Salvato: ",
   "main_window.could_not_save_the_file": "Impossibile salvare il file: ",
   "main_window.elevation_cancelled": "Elevazione annullata.",
+  "main_window.restart_as_admin_stops_the_test": "È in corso un test di stabilità o un benchmark.\n\nRiavviare come amministratore chiude e riapre l'app: il test verrà interrotto.\n\nSì: interrompi il test e riavvia come amministratore.\nNo: lascia proseguire il test.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinella attivata nella barra di stato.",
   "health.sentinel_disabled": "Sentinella disattivata.",
   "health.sentinel_active": "● Sentinella: Attiva",

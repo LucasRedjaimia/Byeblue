@@ -674,6 +674,7 @@
   "main_window.saved": "Сохранено: ",
   "main_window.could_not_save_the_file": "Не удалось сохранить файл: ",
   "main_window.elevation_cancelled": "Повышение прав отменено.",
+  "main_window.restart_as_admin_stops_the_test": "Идёт тест стабильности или бенчмарк.\n\nПерезапуск от имени администратора закроет и снова откроет приложение: тест будет остановлен.\n\nДа: остановить тест и перезапустить от имени администратора.\nНет: продолжить тест.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinel включён: фоновый мониторинг из области уведомлений активен.",
   "health.sentinel_disabled": "Sentinel отключён.",
   "health.sentinel_active": "● Sentinel: активен",

@@ -674,6 +674,7 @@
   "main_window.saved": "Opgeslagen: ",
   "main_window.could_not_save_the_file": "Kan het bestand niet opslaan: ",
   "main_window.elevation_cancelled": "Verhoging van bevoegdheden geannuleerd.",
+  "main_window.restart_as_admin_stops_the_test": "Er loopt een stabiliteitstest of benchmark.\n\nOpnieuw starten als administrator sluit de app en opent hem opnieuw: de test wordt gestopt.\n\nJa: stop de test en start opnieuw als administrator.\nNee: laat de test doorlopen.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinel ingeschakeld: bewaking vanuit het systeemvak actief.",
   "health.sentinel_disabled": "Sentinel uitgeschakeld.",
   "health.sentinel_active": "● Sentinel: actief",
