@@ -6,6 +6,8 @@ Dump Finder helps you understand why a Windows PC crashes (blue screens, GPU tim
 
 **[Download the latest version](https://github.com/LucasRedjaimia/DumpFinder/releases/latest)**: a single `DumpFinder-<version>.exe`, no installation needed (Windows 10 / 11, 64-bit).
 
+If Windows or your browser warns you about the download, see [Windows warnings](#windows-warnings).
+
 **Mac (preview)**: [Dump Finder for Mac](mac/README.md) for Apple Silicon is in early development, with its own versions: [Mac releases](https://github.com/LucasRedjaimia/DumpFinder/releases?q=mac-v&expanded=true).
 
 ## Features
@@ -23,7 +25,38 @@ Dump Finder helps you understand why a Windows PC crashes (blue screens, GPU tim
 - Interface in 14 languages: English, French, Spanish, German, Italian, Portuguese, Polish, Dutch, Turkish, Russian, Ukrainian, Simplified Chinese, Japanese and Korean.
 - Keyboard and screen readers: every control has a name for Narrator / NVDA, **Ctrl+1…7** open the sections, **F5** runs a new scan, **Esc** closes the crash details; Windows contrast themes are followed.
 
-At launch, the app checks GitHub for a newer version and shows what's new with a download link. Nothing is downloaded or installed automatically, and the check can be turned off in **Settings › Updates**.
+At launch, the app checks GitHub for a newer version and shows what's new with a download link. No update is downloaded or installed automatically. The same check refreshes the [detection data](#detection-data). It can be turned off in **Settings › Updates**.
+
+## Windows warnings
+
+Releases are not signed yet, so Windows may not recognise a new version ([code signing policy](CODE_SIGNING_POLICY.md)). Download it only from the [releases of this repository](https://github.com/LucasRedjaimia/DumpFinder/releases), then:
+
+- **The browser says the file is not commonly downloaded**: open the menu next to the download and choose to keep it.
+- **"Windows protected your PC"**: click **More info**, then **Run anyway**.
+- **Smart App Control blocks the app** (Windows 11): it has no exception for a single app. Do not turn it off for Dump Finder; wait for a signed version.
+- **The antivirus names a threat** (for example `Trojan:…`): do not run the file. Please [open an issue](https://github.com/LucasRedjaimia/DumpFinder/issues) with the exact name and the version.
+
+To check a download, compare its SHA-256 with the one GitHub shows next to the file on the release page:
+
+```powershell
+Get-FileHash .\DumpFinder-<version>.exe
+```
+
+## Uninstall
+
+Dump Finder is a single file, with no installer:
+
+1. Undo the changes you no longer want in **Tools › History**: deleting the app does not undo them.
+2. Turn off its start with Windows in the settings, if you had turned it on, and remove it from any AI client you connected.
+3. Close it, then delete the exe and the folder `%LOCALAPPDATA%\DumpFinder`.
+
+## Privacy
+
+No account, no telemetry. The [privacy policy](PRIVACY.md) lists every connection the app makes and what it sends.
+
+## Code signing policy
+
+Windows releases are not signed yet; an application to SignPath Foundation is being prepared. See the [code signing policy](CODE_SIGNING_POLICY.md) for what will be signed, how it is built and who approves it.
 
 ## Build
 
@@ -50,7 +83,7 @@ The app has built-in self-tests. Each one writes a report and returns the number
 
 `dotnet run --project tools/I18nTool -- --check src src/Locales` checks the translations (missing keys, placeholders, plural forms).
 
-GitHub Actions runs the build, the translation check and the self-tests (without the GPU stress test) on every pull request and on `main`.
+GitHub Actions runs the build, the translation check and the self-tests (without the GPU stress test) on every pull request and on `main`. The Mac app is built only when its files, or the ones it shares with the Windows app, change.
 
 ## Translations
 
@@ -93,11 +126,23 @@ The Windows and Mac apps have **separate version numbers** and tags, because the
 
 The Windows release is always the one marked **Latest** on GitHub: installed Windows apps check `/releases/latest` for updates. `release.ps1` passes `--latest` and `mac/release.sh` passes `--latest=false`; a Mac release must never be marked Latest by hand either.
 
-Requirements: [GitHub CLI](https://cli.github.com/), signed in (`gh auth login`).
+Requirements: [GitHub CLI](https://cli.github.com/), signed in (`gh auth login`), on the `main` branch.
 
 1. Run `.\release.ps1 -Version 6.1.0`. The first time, the script creates `release-notes\v6.1.0.md` and stops.
 2. Write the new features and fixes in that file (Markdown).
-3. Run `.\release.ps1 -Version 6.1.0` again. The script bumps the version number, builds, commits, tags, pushes and publishes the release with the exe named after its version (`DumpFinder-6.1.0.exe`), so downloaded updates never take an older version's file name.
+3. Run `.\release.ps1 -Version 6.1.0` again. The script bumps the version number, checks that the app builds, commits, tags and pushes, then starts the [Release (Windows)](.github/workflows/release.yml) workflow. Add `-Draft` to get a draft release.
+4. The workflow builds the exe from the tag and publishes the release, with the exe named after its version (`DumpFinder-6.1.0.exe`) so downloaded updates never take an older version's file name. If it fails, start it again from the Actions page on the same tag.
+
+### Turn on signing
+
+Once SignPath has accepted the project:
+
+1. In SignPath, link the GitHub.com trusted build system to the project and enter the artifact configuration of [`.signpath/artifact-configuration.xml`](.signpath/artifact-configuration.xml).
+2. In GitHub (Settings › Secrets and variables › Actions), add the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`, and last `SIGNPATH_ORGANIZATION_ID`, which turns signing on.
+3. Try it without publishing: start the workflow on `main`. It stops after the signature.
+4. Update the status in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) and in the sections above.
+
+From then on, each release waits up to five hours for its signing request to be approved on SignPath, and is not published without a valid signature.
 
 Users see the new version the next time they open the app.
 
@@ -108,6 +153,6 @@ Users see the new version the next time they open the app.
 ## Third-party components
 
 - [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0): CPU temperature, through the [PawnIO](https://pawnio.eu/) driver.
-- [Anthropic SDK for C#](https://github.com/anthropics/anthropic-sdk-csharp) (MIT).
+- [Anthropic SDK for C#](https://github.com/anthropics/anthropic-sdk-csharp) (Apache-2.0).
 - [Costura.Fody](https://github.com/Fody/Costura) (MIT): bundles the dependencies into a single executable.
 - Mac app: [Avalonia](https://github.com/AvaloniaUI/Avalonia) (MIT) for the interface, [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT) for the icons.

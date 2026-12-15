@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy of the artifact configuration to enter in the SignPath project (SignPath does not read this file).
+     The GitHub artifact is a zip holding the single exe. Only a file that says it is Dump Finder, in the version
+     being released, can be signed. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="DumpFinder-${version}.exe" product-name="Dump Finder" product-version="${version}.0">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>
