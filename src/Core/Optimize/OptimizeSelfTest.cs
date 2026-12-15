@@ -21,10 +21,21 @@ namespace WinCrashDoctor.Optimize
             foreach (var it in OptTweaks.Items())
             {
                 string op = it.Id + "_apply";
+                if (OptTweaks.Retired.Any(t => OptTweaks.Prefix + t.Id == it.Id)) continue;   // applied by an earlier version: checked below
                 expect(it.Id + " reconnu, titre présent", OptOps.IsOp(op) && OptOps.Title(op) != null && OptOps.IsOp(it.Id + "_restore"));
                 expect(it.Id + " droits admin cohérents (" + it.RequiresAdmin + ")", OptOps.NeedsAdmin(op) == it.RequiresAdmin);
             }
             expect("op inconnue refusée", !OptOps.IsOp("opt_nimportequoi_apply"));
+
+            // Settings no longer offered: never applied again, but still restorable and undoable
+            foreach (Tweak t in OptTweaks.Retired)
+            {
+                string id = OptTweaks.Prefix + t.Id, mFr, mEn;
+                expect(id + " retiré : application refusée", !OptOps.IsOp(id + "_apply") && !OptTweaks.Execute(id + "_apply", out mFr, out mEn));
+                expect(id + " retiré : rétablissement possible", OptOps.IsOp(id + "_restore") && OptOps.Title(id + "_restore") != null && OptOps.NeedsAdmin(id + "_restore") == t.Admin);
+                expect(id + " retiré : annulation depuis l'historique possible", t.Sets.All(s => ChangeRecorderAllowed(s.FullKey)));
+                expect(id + " retiré : affiché seulement s'il est déjà appliqué", OptTweaks.Items().Any(i => i.Id == id) == OptTweaks.IsApplied(t));
+            }
 
             // Undo allowlist: only the exact keys these features write
             expect("clé de réglage autorisée", ChangeRecorderAllowed(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"));
