@@ -676,6 +676,7 @@
   "main_window.saved": "Збережено: ",
   "main_window.could_not_save_the_file": "Не вдалося зберегти файл: ",
   "main_window.elevation_cancelled": "Підвищення прав скасовано.",
+  "main_window.restart_as_admin_stops_the_test": "Триває тест стабільності або бенчмарк.\n\nПерезапуск від імені адміністратора закриє й знову відкриє застосунок: тест буде зупинено.\n\nТак: зупинити тест і перезапустити від імені адміністратора.\nНі: продовжити тест.",
   "health.sentinel_enabled_background_tray_monitor": "Вартового ввімкнено: фоновий моніторинг в області сповіщень активний.",
   "health.sentinel_disabled": "Вартового вимкнено.",
   "health.sentinel_active": "● Вартовий: активний",

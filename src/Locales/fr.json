@@ -676,6 +676,7 @@
   "main_window.saved": "Enregistré : ",
   "main_window.could_not_save_the_file": "Impossible d'enregistrer le fichier : ",
   "main_window.elevation_cancelled": "Élévation annulée.",
+  "main_window.restart_as_admin_stops_the_test": "Un test de stabilité ou un benchmark est en cours.\n\nRelancer en administrateur ferme puis rouvre l'application : le test sera arrêté.\n\nOui : arrêter le test et relancer en administrateur.\nNon : laisser le test tourner.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinelle activée : surveillance en arrière-plan dans la barre d'état.",
   "health.sentinel_disabled": "Sentinelle désactivée.",
   "health.sentinel_active": "● Sentinelle : Active",

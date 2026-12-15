@@ -676,6 +676,7 @@
   "main_window.saved": "Guardado: ",
   "main_window.could_not_save_the_file": "No se pudo guardar el archivo: ",
   "main_window.elevation_cancelled": "Elevación cancelada.",
+  "main_window.restart_as_admin_stops_the_test": "Hay una prueba de estabilidad o un benchmark en curso.\n\nReiniciar como administrador cierra y vuelve a abrir la aplicación: la prueba se detendrá.\n\nSí: detener la prueba y reiniciar como administrador.\nNo: dejar que la prueba continúe.",
   "health.sentinel_enabled_background_tray_monitor": "Centinela activado en la bandeja del sistema.",
   "health.sentinel_disabled": "Centinela desactivado.",
   "health.sentinel_active": "● Centinela: Activo",

@@ -17,6 +17,11 @@ namespace WinCrashDoctor.Optimize
         public object Default;
         /// <summary>What Windows behaves like when the value is absent (for the "already applied?" check).</summary>
         public object Missing;
+        /// <summary>
+        /// Written when Windows allows it, skipped otherwise: recent Windows 11 builds protect some values with the
+        /// UCPD driver, which refuses every non-Microsoft process (admin or not). Not counted by the "applied?" check.
+        /// </summary>
+        public bool BestEffort;
 
         public string FullKey { get { return (Hive == RegistryHive.LocalMachine ? "HKEY_LOCAL_MACHINE\\" : "HKEY_CURRENT_USER\\") + Sub; } }
         public string Display { get { return (Hive == RegistryHive.LocalMachine ? "HKLM\\" : "HKCU\\") + Sub + "  •  " + Name + " = " + Value; } }
@@ -29,7 +34,15 @@ namespace WinCrashDoctor.Optimize
         public Func<string> Title, Explanation;
         public bool Recommended;
         public RegSet[] Sets;
-        public bool Admin { get { return Sets.Any(s => s.Hive == RegistryHive.LocalMachine); } }
+        /// <summary>HKLM, and HKCU\Software\Policies too: that key is read-only for a standard token.</summary>
+        public bool Admin
+        {
+            get
+            {
+                return Sets.Any(s => s.Hive == RegistryHive.LocalMachine ||
+                                     s.Sub.StartsWith(@"Software\Policies\", StringComparison.OrdinalIgnoreCase));
+            }
+        }
     }
 
     /// <summary>
@@ -51,6 +64,14 @@ namespace WinCrashDoctor.Optimize
         {
             return new RegSet { Hive = RegistryHive.LocalMachine, Sub = sub, Name = name, Value = value, Default = null, Missing = null };
         }
+
+        /// <summary>HKLM value that exists by default: Restore writes <paramref name="def"/> back instead of deleting it.</summary>
+        private static RegSet LmDefault(string sub, string name, object value, object def)
+        {
+            return new RegSet { Hive = RegistryHive.LocalMachine, Sub = sub, Name = name, Value = value, Default = def, Missing = def };
+        }
+
+        private static RegSet BestEffort(RegSet s) { s.BestEffort = true; return s; }
 
         private static RegSet CuPolicy(string sub, string name, object value)
         {
@@ -124,7 +145,10 @@ namespace WinCrashDoctor.Optimize
                 Id = "widgets", Group = OptGroup.Search, Recommended = false,
                 Title = () => Localizer.S("opt_tweaks.turn_off_widgets_taskbar_news_and"),
                 Explanation = () => Localizer.S("opt_tweaks.removes_the_widgets_board_and_the"),
-                Sets = new[] { Lm(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0) }
+                // The "Allow widgets" policy (Dsh) is UCPD-protected on Windows 11 24H2+, so it is only tried.
+                // Its Policy CSP default (NewsAndInterests/AllowNewsAndInterests) is the same setting and stays writable.
+                Sets = new[] { LmDefault(@"SOFTWARE\Microsoft\PolicyManager\default\NewsAndInterests\AllowNewsAndInterests", "value", 0, 1),
+                               BestEffort(Lm(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0)) }
             },
 
             // ---------------- Copilot & AI
@@ -227,7 +251,7 @@ namespace WinCrashDoctor.Optimize
             return v != null && Convert.ToString(v) == Convert.ToString(s.Value);
         }
 
-        internal static bool IsApplied(Tweak t) { return t.Sets.All(Matches); }
+        internal static bool IsApplied(Tweak t) { return t.Sets.Where(s => !s.BestEffort).All(Matches); }
 
         /// <summary>Cards for the Optimiser page (same model as the Fixes page).</summary>
         public static List<RegistryFixItem> Items()
@@ -288,25 +312,37 @@ namespace WinCrashDoctor.Optimize
             if (t == null) { messageFr = Localizer.Ref("engine.opt_tweaks.unknown_setting"); messageEn = messageFr; return false; }
             foreach (RegSet s in t.Sets)
             {
-                ChangeRecorder.Registry(s.Hive, s.Sub, s.Name);
-                using (var bk = RegistryKey.OpenBaseKey(s.Hive, RegistryView.Registry64))
+                try { Write(s, apply ? s.Value : s.Default); }
+                catch (UnauthorizedAccessException ex)
                 {
-                    object target = apply ? s.Value : s.Default;
-                    if (target == null)
-                    {
-                        using (var k = bk.OpenSubKey(s.Sub, true))
-                            if (k != null) k.DeleteValue(s.Name, false);
-                    }
-                    else
-                    {
-                        using (var k = bk.CreateSubKey(s.Sub))
-                            k.SetValue(s.Name, target, s.Kind);
-                    }
+                    if (!s.BestEffort) throw;
+                    Log.Warn("Optional value refused by Windows (UCPD), skipped: " + s.Display + " — " + ex.Message);
                 }
             }
             messageFr = (apply ? "✓ Appliqué : " : "Rétabli : ") + t.Title();
             messageEn = (apply ? "✓ Applied: " : "Restored: ") + t.Title();
             return true;
+        }
+
+        /// <summary>Records the old value for the journal, then writes <paramref name="target"/> (null = delete the value).</summary>
+        private static void Write(RegSet s, object target)
+        {
+            // An optional value already as wanted is left alone: no pointless UCPD refusal, nothing for the journal to undo.
+            if (s.BestEffort && Convert.ToString(Read(s)) == Convert.ToString(target)) return;
+            ChangeRecorder.Registry(s.Hive, s.Sub, s.Name);
+            using (var bk = RegistryKey.OpenBaseKey(s.Hive, RegistryView.Registry64))
+            {
+                if (target == null)
+                {
+                    using (var k = bk.OpenSubKey(s.Sub, true))
+                        if (k != null) k.DeleteValue(s.Name, false);
+                }
+                else
+                {
+                    using (var k = bk.CreateSubKey(s.Sub))
+                        k.SetValue(s.Name, target, s.Kind);
+                }
+            }
         }
 
         /// <summary>Lets the journal undo changes to exactly the keys these settings write (and nothing else).</summary>

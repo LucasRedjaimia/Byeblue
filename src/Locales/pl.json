@@ -676,6 +676,7 @@
   "main_window.saved": "Zapisano: ",
   "main_window.could_not_save_the_file": "Nie udało się zapisać pliku: ",
   "main_window.elevation_cancelled": "Anulowano podniesienie uprawnień.",
+  "main_window.restart_as_admin_stops_the_test": "Trwa test stabilności lub benchmark.\n\nPonowne uruchomienie jako administrator zamknie i otworzy aplikację: test zostanie zatrzymany.\n\nTak: zatrzymaj test i uruchom ponownie jako administrator.\nNie: kontynuuj test.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinel włączony: monitorowanie w tle z zasobnika systemowego aktywne.",
   "health.sentinel_disabled": "Sentinel wyłączony.",
   "health.sentinel_active": "● Sentinel: aktywny",

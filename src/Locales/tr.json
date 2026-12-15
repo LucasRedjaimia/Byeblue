@@ -676,6 +676,7 @@
   "main_window.saved": "Kaydedildi: ",
   "main_window.could_not_save_the_file": "Dosya kaydedilemedi: ",
   "main_window.elevation_cancelled": "Yönetici yetkisi isteği iptal edildi.",
+  "main_window.restart_as_admin_stops_the_test": "Bir kararlılık testi veya benchmark çalışıyor.\n\nYönetici olarak yeniden başlatmak uygulamayı kapatıp yeniden açar: test durdurulur.\n\nEvet: testi durdur ve yönetici olarak yeniden başlat.\nHayır: test çalışmaya devam etsin.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinel etkinleştirildi: sistem tepsisinde arka plan izleme etkin.",
   "health.sentinel_disabled": "Sentinel devre dışı bırakıldı.",
   "health.sentinel_active": "● Sentinel: Etkin",

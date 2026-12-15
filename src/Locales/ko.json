@@ -676,6 +676,7 @@
   "main_window.saved": "저장됨: ",
   "main_window.could_not_save_the_file": "파일을 저장할 수 없어요: ",
   "main_window.elevation_cancelled": "권한 상승이 취소됐어요.",
+  "main_window.restart_as_admin_stops_the_test": "안정성 테스트나 벤치마크가 실행 중이에요.\n\n관리자로 다시 시작하면 앱이 닫혔다가 다시 열려서 테스트가 중지돼요.\n\n예: 테스트를 중지하고 관리자로 다시 시작.\n아니요: 테스트 계속 실행.",
   "health.sentinel_enabled_background_tray_monitor": "센티널 사용: 트레이에서 백그라운드 모니터링 중이에요.",
   "health.sentinel_disabled": "센티널 사용 안 함.",
   "health.sentinel_active": "● 센티널: 켜짐",

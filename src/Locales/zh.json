@@ -676,6 +676,7 @@
   "main_window.saved": "已保存： ",
   "main_window.could_not_save_the_file": "无法保存文件： ",
   "main_window.elevation_cancelled": "已取消提权。",
+  "main_window.restart_as_admin_stops_the_test": "稳定性测试或基准测试正在运行。\n\n以管理员身份重新启动会关闭并重新打开应用：测试将被停止。\n\n是：停止测试并以管理员身份重新启动。\n否：继续运行测试。",
   "health.sentinel_enabled_background_tray_monitor": "哨兵已启用：后台托盘监控已激活。",
   "health.sentinel_disabled": "哨兵已禁用。",
   "health.sentinel_active": "● 哨兵：已启用",

@@ -676,6 +676,7 @@
   "main_window.saved": "Salvo: ",
   "main_window.could_not_save_the_file": "Não foi possível salvar o arquivo: ",
   "main_window.elevation_cancelled": "Elevação cancelada.",
+  "main_window.restart_as_admin_stops_the_test": "Um teste de estabilidade ou benchmark está em andamento.\n\nReiniciar como administrador fecha e reabre o aplicativo: o teste será interrompido.\n\nSim: parar o teste e reiniciar como administrador.\nNão: deixar o teste continuar.",
   "health.sentinel_enabled_background_tray_monitor": "Sentinela ativada na bandeja do sistema.",
   "health.sentinel_disabled": "Sentinela desativada.",
   "health.sentinel_active": "● Sentinela: Ativa",

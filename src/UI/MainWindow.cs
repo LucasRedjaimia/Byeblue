@@ -1832,6 +1832,20 @@ namespace WinCrashDoctor
 
         private void OnElevateClick(object sender, RoutedEventArgs e)
         {
+            // Relaunching closes this process: a change being written would be cut, so wait for it.
+            if (_fixInProgress)
+            {
+                SetToast(Localizer.S("main_window.another_operation_is_already_running_wai"), "WarnFg");
+                return;
+            }
+            // A stability test or benchmark would be killed too: ask first, before the UAC prompt.
+            if (_stressRunner.IsRunning || _benchRunning)
+            {
+                var ans = MessageBox.Show(this,
+                    Localizer.S("main_window.restart_as_admin_stops_the_test"),
+                    "Dump Finder", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                if (ans != MessageBoxResult.Yes) return;
+            }
             if (Elevation.RestartAppElevated())
             {
                 // Same as the tray "Quit": a real exit. The Closing handler must not hide to tray,
