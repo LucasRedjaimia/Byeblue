@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byeblue : comprendre pourquoi ton PC Windows plante</title>
+<meta name="description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, nomme le pilote ou le composant en cause dans un écran bleu et l’explique simplement.">
+<link rel="canonical" href="https://lucasredjaimia.github.io/Byeblue/fr/">
+<link rel="alternate" hreflang="en" href="https://lucasredjaimia.github.io/Byeblue/">
+<link rel="alternate" hreflang="fr" href="https://lucasredjaimia.github.io/Byeblue/fr/">
+<link rel="alternate" hreflang="x-default" href="https://lucasredjaimia.github.io/Byeblue/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Byeblue : comprendre pourquoi ton PC Windows plante">
+<meta property="og:description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, nomme le pilote ou le composant en cause dans un écran bleu et l’explique simplement.">
+<meta property="og:url" content="https://lucasredjaimia.github.io/Byeblue/fr/">
+<meta property="og:image" content="https://lucasredjaimia.github.io/Byeblue/img/fr-app.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<div class="sky">
+<nav>
+  <a class="brand" href="./"><img src="../icon.svg" width="34" height="34" alt="">Byeblue</a>
+  <a class="wide" href="#steps">Comment ça marche</a>
+  <a class="wide" href="#diagnosis">Le diagnostic</a>
+  <a class="wide" href="#ai">Avec ton IA</a>
+  <a class="wide" href="#privacy">Vie privée</a>
+  <span class="gap"></span>
+  <a class="lang" href="../" lang="en" hreflang="en">EN</a>
+  <a class="lang" href="./" lang="fr" hreflang="fr" aria-current="page">FR</a>
+  <button type="button" id="theme" aria-label="Passer du mode clair au mode sombre"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+  <a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest">Télécharger</a>
+</nav>
+<header class="first">
+  <div>
+    <h1>Ton PC plante. <span>Voilà pourquoi.</span></h1>
+    <p class="lead">Byeblue lit ce que Windows laisse derrière lui après un écran bleu, nomme la cause la plus probable et te l’explique simplement.</p>
+    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Télécharger pour Windows</a></div>
+    <small>Gratuit et open source. Windows 10 et 11, 64 bits. Rien à installer.</small>
+    <a href="https://github.com/LucasRedjaimia/Byeblue">Voir le code sur GitHub →</a>
+  </div>
+  <figure class="shot">
+    <div class="win"><img src="../img/fr-app.png" width="1800" height="1290" alt="La page Crashs de Byeblue, avec une liste de cinq écrans bleus"></div>
+    <div class="score">
+      <svg viewBox="0 0 96 96" role="img" aria-label="Score de stabilité : 51 sur 100"><g fill="none" stroke-width="9" stroke-linecap="round" transform="rotate(-90 48 48)"><circle cx="48" cy="48" r="41" stroke="#2A3142"/><circle cx="48" cy="48" r="41" stroke="#FF7A6E" stroke-dasharray="131.4 257.6"/></g><text x="48" y="58" text-anchor="middle" font-size="29" font-weight="700" fill="#F4F6FB" font-family="Segoe UI,system-ui,sans-serif">51</text></svg>
+      <div><i>Instable</i><b>Pilote graphique</b><p>La cause probable de ces écrans bleus.</p></div>
+      <span class="bit" style="right:-6px;top:14px;width:30px;height:30px;animation-delay:-0s"></span>
+      <span class="bit" style="right:4px;top:-18px;width:20px;height:20px;animation-delay:-1.7s"></span>
+      <span class="bit" style="right:30px;top:-30px;width:14px;height:14px;animation-delay:-3.4s"></span>
+      <span class="bit" style="right:-26px;top:40px;width:12px;height:12px;animation-delay:-5.1s"></span>
+    </div>
+  </figure>
+</header>
+</div>
+<main>
+<section class="band plain" id="steps">
+  <h2>De l’écran bleu à l’explication.</h2>
+  <div class="steps">
+    <article class="step"><em>1</em><h3>Ouvre Byeblue</h3><p>Il parcourt les 30 derniers jours et donne un score de stabilité à ton PC. Il n’y a rien à régler.</p><div><img src="../img/fr-score.png" width="1340" height="558" alt="Score de stabilité de 51 sur 100 et graphique des 30 derniers jours" loading="lazy"></div></article>
+    <article class="step"><em>2</em><h3>Choisis un crash</h3><p>Écrans bleus, redémarrages soudains, jeux figés : chacun a sa date et le pilote en cause.</p><div><img src="../img/fr-list.png" width="748" height="546" alt="Liste de cinq écrans bleus avec leur date et leur pilote" loading="lazy"></div></article>
+    <article class="step"><em>3</em><h3>Teste ton matériel</h3><p>Processeur, mémoire, carte graphique et disque tournent sous charge, et les résultats sont contrôlés.</p><div><img src="../img/fr-test.png" width="934" height="487" alt="Résultat d’un test rapide : aucune erreur, sept étapes réussies" loading="lazy"></div></article>
+    <article class="step"><em>4</em><h3>Applique un correctif</h3><p>Des réglages Windows connus, triés selon ton matériel. Les réglages modifiés s’annulent depuis l’historique.</p><div><img src="../img/fr-fixes.png" width="1314" height="540" alt="Liste de correctifs, chacun avec son état et un bouton" loading="lazy"></div></article>
+  </div>
+  <p class="note">Captures réelles, prises sur le PC où Byeblue est développé.</p>
+</section>
+<section class="band" id="diagnosis">
+  <div class="duo">
+    <div>
+      <h2>Ce que veut dire 0x116.</h2>
+      <p class="lead">Windows te donne un code. Byeblue te dit ce qu’il y a derrière. En voici un vrai.</p>
+      <dl>
+        <div><dt>Code d’arrêt<code>VIDEO_TDR_FAILURE</code></dt><dd>La carte graphique a cessé de répondre et Windows n’a pas réussi à relancer son pilote.</dd></div>
+        <div><dt>Module fautif<code>nvlddmkm.sys</code></dt><dd>Le pilote graphique NVIDIA.</dd></div>
+        <div><dt>Causes fréquentes</dt><dd>Le pilote lui-même, un undervolt ou un overclock trop agressif, l’alimentation, ou une fonction d’affichage de Windows appelée MPO.</dd></div>
+        <div><dt>D’où ça vient<code>.dmp</code></dt><dd>Le fichier enregistré par Windows pendant le crash. Byeblue le lit sur ton PC.</dd></div>
+      </dl>
+      <p class="note">Byeblue indique les causes probables. Il ne peut pas prouver qu’un composant est défectueux.</p>
+    </div>
+    <div class="tall"><img src="../img/fr-detail.png" width="576" height="967" alt="Détail d’un crash dans Byeblue : explication en clair, module fautif, code et pilotes sur la pile" loading="lazy"></div>
+  </div>
+</section>
+<section class="band plain" id="ai">
+  <div class="duo">
+    <div><h2>Ton IA peut lire tes crashs.</h2><p class="lead">Connecte Byeblue à Claude, Gemini CLI ou Antigravity, et pose tes questions. Si l’assistant propose un correctif, rien ne change tant que tu n’as pas cliqué sur Oui.</p><p class="note">Facultatif. Les détails des crashs partent alors chez le fournisseur de cet assistant. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md#mcp-server">Comment ça marche</a> (en anglais)</p></div>
+    <div>
+      <div class="chat">
+        <div class="me">Pourquoi mon PC plante tout le temps ?</div>
+        <div class="tool"><img src="../icon.svg" width="34" height="34" alt=""><div><b>Byeblue</b><span>Lecture de tes crashs</span></div></div>
+        <div>Cinq écrans bleus en un mois, tous liés au pilote graphique. Commence par le réinstaller, puis retire ton undervolt et relance le test de stabilité.</div>
+      </div>
+      <p class="note">Exemple de conversation.</p>
+    </div>
+  </div>
+</section>
+<section class="band" id="privacy">
+  <h2>Gratuit. Pas de version payante.</h2>
+  <div class="two">
+    <div class="box"><h3>Ce que tu as</h3><ul><li>Les écrans bleus expliqués</li><li>Les tests de stabilité et les capteurs en direct</li><li>Des correctifs annulables</li><li>Le nettoyage et les programmes au démarrage</li><li>14 langues, clavier et lecteur d’écran</li></ul></div>
+    <div class="box"><h3>Ce qu’il ne fait pas</h3><ul><li>Pas de compte</li><li>Pas de pub, pas de télémétrie</li><li>Aucun changement sans ton accord</li><li>Aucun pilote installé par l’app</li></ul><p>Au lancement, il demande à GitHub s’il existe une nouvelle version ; tu peux désactiver cette vérification. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Toutes ses connexions possibles</a> (en anglais)</p></div>
+  </div>
+</section>
+<section class="band plain" id="help">
+  <div class="ask">
+    <div><h2>Windows va peut-être t’avertir.</h2><p class="lead">Byeblue n’est pas encore signé, donc Windows ne reconnaît pas les nouvelles versions. Télécharge-le uniquement depuis sa page GitHub.</p></div>
+    <div><details open><summary>« Windows a protégé votre ordinateur »</summary><p>Choisis Informations complémentaires, puis Exécuter quand même.</p></details>
+    <details><summary>Le navigateur dit que le fichier est rarement téléchargé</summary><p>Ouvre le menu à côté du téléchargement et conserve le fichier.</p></details>
+    <details><summary>Smart App Control le bloque</summary><p>Ne désactive pas cette protection pour Byeblue. Attends une version signée.</p></details>
+    <details><summary>Mon antivirus nomme une menace</summary><p>N’ouvre pas le fichier. <a href="https://github.com/LucasRedjaimia/Byeblue/issues">Signale-le</a> avec le nom exact.</p></details>
+    <details><summary>Qui développe Byeblue ?</summary><p>Une seule personne, avec l’aide de Claude, un assistant IA. Le code, son historique et les tests automatiques sont <a href="https://github.com/LucasRedjaimia/Byeblue">publics</a>.</p></details></div>
+  </div>
+</section>
+<section class="band sky end">
+  <div class="box"><svg class="face" viewBox="0 0 150 120" aria-hidden="true"><path d="M0 16H96V40H112V72H96V96H112V120H0Z" fill="#1F5CF0"/><path d="M0 16H96V28H0Z" fill="#5C97FF" opacity=".55"/><g fill="#fff"><path d="M28 48h12v16H28zM64 48h12v16H64zM24 78h8v8h-8zM32 86h40v8H32zM72 78h8v8h-8z"/></g><g fill="#5A90FC"><path d="M112 8h16v16h-16zM120 56h16v16h-16z"/></g><g fill="#A9C5FF"><path d="M136 28h10v10h-10zM130 88h10v10h-10z"/></g></svg>
+    <h2>Adieu, écran bleu.</h2>
+    <p>Ouvre Byeblue et regarde ton dernier crash.</p>
+    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Télécharger pour Windows</a></div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="cols">
+    <div><a class="brand" href="./"><img src="../icon.svg" width="30" height="30" alt="">Byeblue</a></div>
+    <div><strong>Projet</strong><a href="https://github.com/LucasRedjaimia/Byeblue">Code source</a><a href="https://github.com/LucasRedjaimia/Byeblue/releases">Toutes les versions</a><a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/mac/README.md">Aperçu Mac</a></div>
+    <div><strong>Aide</strong><a href="https://github.com/LucasRedjaimia/Byeblue/issues">Signaler un problème</a><a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Vie privée</a><a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/CODE_SIGNING_POLICY.md">Politique de signature</a></div>
+  </div>
+  <p>Logiciel libre sous licence MIT. Byeblue s’appelait Dump Finder jusqu’à la version 6. Windows est une marque de Microsoft, qui n’est pas affiliée à ce projet.</p>
+</footer>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch{}};
+</script>
+</body>
+</html>

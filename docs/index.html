@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byeblue: find out why your Windows PC crashes</title>
+<meta name="description" content="Free, open source Windows app that reads crash dumps and event logs, names the driver or part involved in a blue screen, and explains it in plain words.">
+<link rel="canonical" href="https://lucasredjaimia.github.io/Byeblue/">
+<link rel="alternate" hreflang="en" href="https://lucasredjaimia.github.io/Byeblue/">
+<link rel="alternate" hreflang="fr" href="https://lucasredjaimia.github.io/Byeblue/fr/">
+<link rel="alternate" hreflang="x-default" href="https://lucasredjaimia.github.io/Byeblue/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Byeblue: find out why your Windows PC crashes">
+<meta property="og:description" content="Free, open source Windows app that reads crash dumps and event logs, names the driver or part involved in a blue screen, and explains it in plain words.">
+<meta property="og:url" content="https://lucasredjaimia.github.io/Byeblue/">
+<meta property="og:image" content="https://lucasredjaimia.github.io/Byeblue/img/en-app.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<div class="sky">
+<nav>
+  <a class="brand" href="./"><img src="icon.svg" width="34" height="34" alt="">Byeblue</a>
+  <a class="wide" href="#steps">How it works</a>
+  <a class="wide" href="#diagnosis">The diagnosis</a>
+  <a class="wide" href="#ai">With your AI</a>
+  <a class="wide" href="#privacy">Privacy</a>
+  <span class="gap"></span>
+  <a class="lang" href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+  <a class="lang" href="fr/" lang="fr" hreflang="fr">FR</a>
+  <button type="button" id="theme" aria-label="Switch between light and dark"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+  <a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest">Download</a>
+</nav>
+<header class="first">
+  <div>
+    <h1>Your PC crashed. <span>Here’s why.</span></h1>
+    <p class="lead">Byeblue reads what Windows leaves behind after a blue screen, names the most likely cause, and explains it in plain words.</p>
+    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Download for Windows</a></div>
+    <small>Free and open source. Windows 10 and 11, 64-bit. Nothing to install.</small>
+    <a href="https://github.com/LucasRedjaimia/Byeblue">See the code on GitHub →</a>
+  </div>
+  <figure class="shot">
+    <div class="win"><img src="img/en-app.png" width="1800" height="1290" alt="The Crashes page of Byeblue, with a list of five blue screens"></div>
+    <div class="score">
+      <svg viewBox="0 0 96 96" role="img" aria-label="Stability score: 51 out of 100"><g fill="none" stroke-width="9" stroke-linecap="round" transform="rotate(-90 48 48)"><circle cx="48" cy="48" r="41" stroke="#2A3142"/><circle cx="48" cy="48" r="41" stroke="#FF7A6E" stroke-dasharray="131.4 257.6"/></g><text x="48" y="58" text-anchor="middle" font-size="29" font-weight="700" fill="#F4F6FB" font-family="Segoe UI,system-ui,sans-serif">51</text></svg>
+      <div><i>Unstable</i><b>Graphics driver</b><p>The likely cause of these blue screens.</p></div>
+      <span class="bit" style="right:-6px;top:14px;width:30px;height:30px;animation-delay:-0s"></span>
+      <span class="bit" style="right:4px;top:-18px;width:20px;height:20px;animation-delay:-1.7s"></span>
+      <span class="bit" style="right:30px;top:-30px;width:14px;height:14px;animation-delay:-3.4s"></span>
+      <span class="bit" style="right:-26px;top:40px;width:12px;height:12px;animation-delay:-5.1s"></span>
+    </div>
+  </figure>
+</header>
+</div>
+<main>
+<section class="band plain" id="steps">
+  <h2>From blue screen to explanation.</h2>
+  <div class="steps">
+    <article class="step"><em>1</em><h3>Open Byeblue</h3><p>It goes through the last 30 days and gives your PC a stability score. There is nothing to set up.</p><div><img src="img/en-score.png" width="1340" height="558" alt="Stability score of 51 out of 100 and a chart of the last 30 days" loading="lazy"></div></article>
+    <article class="step"><em>2</em><h3>Pick a crash</h3><p>Blue screens, sudden reboots, frozen games: each one has its date and the driver involved.</p><div><img src="img/en-list.png" width="748" height="546" alt="List of five blue screens with their date and driver" loading="lazy"></div></article>
+    <article class="step"><em>3</em><h3>Test your hardware</h3><p>Processor, memory, graphics card and drive run under load, and the results are checked for errors.</p><div><img src="img/en-test.png" width="934" height="487" alt="Result of a quick test: no errors found, seven stages passed" loading="lazy"></div></article>
+    <article class="step"><em>4</em><h3>Apply a fix</h3><p>Well-known Windows settings, sorted for your hardware. Setting changes can be undone from the history.</p><div><img src="img/en-fixes.png" width="1314" height="540" alt="List of fixes, each with its state and a button" loading="lazy"></div></article>
+  </div>
+  <p class="note">Real screenshots, taken on the PC Byeblue is developed on.</p>
+</section>
+<section class="band" id="diagnosis">
+  <div class="duo">
+    <div>
+      <h2>What 0x116 means.</h2>
+      <p class="lead">Windows gives you a code. Byeblue tells you what is behind it. Here is a real one.</p>
+      <dl>
+        <div><dt>Stop code<code>VIDEO_TDR_FAILURE</code></dt><dd>The graphics card stopped responding and Windows could not restart its driver.</dd></div>
+        <div><dt>Module at fault<code>nvlddmkm.sys</code></dt><dd>The NVIDIA graphics driver.</dd></div>
+        <div><dt>Common causes</dt><dd>The driver itself, an undervolt or overclock that goes too far, the power supply, or a Windows display feature called MPO.</dd></div>
+        <div><dt>Where it comes from<code>.dmp</code></dt><dd>The file Windows saved during the crash. Byeblue reads it on your PC.</dd></div>
+      </dl>
+      <p class="note">Byeblue points to likely causes. It cannot prove that a part is faulty.</p>
+    </div>
+    <div class="tall"><img src="img/en-detail.png" width="576" height="967" alt="Crash details in Byeblue: plain explanation, module at fault, code and drivers on the stack" loading="lazy"></div>
+  </div>
+</section>
+<section class="band plain" id="ai">
+  <div class="duo">
+    <div><h2>Your AI can read your crashes.</h2><p class="lead">Connect Byeblue to Claude, Gemini CLI or Antigravity, and ask your questions. If the assistant suggests a fix, nothing changes until you click Yes.</p><p class="note">Optional. Crash details then go to that assistant’s provider. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md#mcp-server">How it works</a></p></div>
+    <div>
+      <div class="chat">
+        <div class="me">Why does my PC keep crashing?</div>
+        <div class="tool"><img src="icon.svg" width="34" height="34" alt=""><div><b>Byeblue</b><span>Reading your crashes</span></div></div>
+        <div>Five blue screens in a month, all from the graphics driver. Start by reinstalling it, then remove your undervolt and run the stability test again.</div>
+      </div>
+      <p class="note">Example conversation.</p>
+    </div>
+  </div>
+</section>
+<section class="band" id="privacy">
+  <h2>Free. No paid version.</h2>
+  <div class="two">
+    <div class="box"><h3>What you get</h3><ul><li>Blue screens explained</li><li>Stability tests and live sensors</li><li>Fixes you can undo</li><li>Cleanup and startup programs</li><li>14 languages, keyboard and screen reader support</li></ul></div>
+    <div class="box"><h3>What it does not do</h3><ul><li>No account</li><li>No ads, no telemetry</li><li>No change without your approval</li><li>No driver installed by the app</li></ul><p>At launch, it asks GitHub if there is a newer version; you can turn that off. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Every connection it can make</a></p></div>
+  </div>
+</section>
+<section class="band plain" id="help">
+  <div class="ask">
+    <div><h2>Windows may warn you.</h2><p class="lead">Byeblue is not signed yet, so Windows does not recognise new versions. Download it only from its GitHub page.</p></div>
+    <div><details open><summary>“Windows protected your PC”</summary><p>Choose More info, then Run anyway.</p></details>
+    <details><summary>The browser says the file is not commonly downloaded</summary><p>Open the menu next to the download and keep the file.</p></details>
+    <details><summary>Smart App Control blocks it</summary><p>Do not turn that protection off for Byeblue. Wait for a signed version.</p></details>
+    <details><summary>My antivirus names a threat</summary><p>Do not open the file. <a href="https://github.com/LucasRedjaimia/Byeblue/issues">Report it</a> with the exact name.</p></details>
+    <details><summary>Who makes Byeblue?</summary><p>One person, with the help of Claude, an AI assistant. The code, its history and the automatic tests are <a href="https://github.com/LucasRedjaimia/Byeblue">public</a>.</p></details></div>
+  </div>
+</section>
+<section class="band sky end">
+  <div class="box"><svg class="face" viewBox="0 0 150 120" aria-hidden="true"><path d="M0 16H96V40H112V72H96V96H112V120H0Z" fill="#1F5CF0"/><path d="M0 16H96V28H0Z" fill="#5C97FF" opacity=".55"/><g fill="#fff"><path d="M28 48h12v16H28zM64 48h12v16H64zM24 78h8v8h-8zM32 86h40v8H32zM72 78h8v8h-8z"/></g><g fill="#5A90FC"><path d="M112 8h16v16h-16zM120 56h16v16h-16z"/></g><g fill="#A9C5FF"><path d="M136 28h10v10h-10zM130 88h10v10h-10z"/></g></svg>
+    <h2>Bye, blue screen.</h2>
+    <p>Open Byeblue and look at your last crash.</p>
+    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Download for Windows</a></div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="cols">
+    <div><a class="brand" href="./"><img src="icon.svg" width="30" height="30" alt="">Byeblue</a></div>
+    <div><strong>Project</strong><a href="https://github.com/LucasRedjaimia/Byeblue">Source code</a><a href="https://github.com/LucasRedjaimia/Byeblue/releases">All versions</a><a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/mac/README.md">Mac preview</a></div>
+    <div><strong>Help</strong><a href="https://github.com/LucasRedjaimia/Byeblue/issues">Report a problem</a><a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/CODE_SIGNING_POLICY.md">Code signing policy</a></div>
+  </div>
+  <p>Free software under the MIT license. Byeblue was called Dump Finder until version 6. Windows is a trademark of Microsoft, which is not affiliated with this project.</p>
+</footer>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch{}};
+</script>
+</body>
+</html>
