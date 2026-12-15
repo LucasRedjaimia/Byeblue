@@ -351,7 +351,7 @@ namespace WinCrashDoctor
         {
             string path = node.FullPath;
             string size = OptSpace.Human(node.Bytes);
-            if (MessageBox.Show(this, Localizer.F("space.confirm_recycle", node.Name, size), "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (!Confirm(Localizer.F("space.confirm_recycle", node.Name, size), defaultYes: false))
                 return;
             SpaceScan scan = CurrentScan;
             OptSpace.RecycleResult result;
@@ -388,7 +388,7 @@ namespace WinCrashDoctor
 
         private void UninstallProgram(InstalledProgram prog)
         {
-            if (MessageBox.Show(this, Localizer.F("space.confirm_uninstall", prog.Name), "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (!Confirm(Localizer.F("space.confirm_uninstall", prog.Name), defaultYes: false))
                 return;
             string error;
             if (OptSpace.LaunchUninstaller(prog, out error)) SetToast(Localizer.F("space.uninstall_started", prog.Name), "SuccessFg");

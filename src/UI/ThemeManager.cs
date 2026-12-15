@@ -64,23 +64,23 @@ namespace WinCrashDoctor
             }
             if (dark)
             {
-                // "Ink" dark palette: neutral-violet greys, indigo brand, coral reserved for faults.
-                r["BgShell"]       = Hex("#100F18"); // window backdrop when Mica is unavailable
-                r["BgWindow"]      = Hex("#0B0B12"); // content canvas
-                r["BgSidebar"]     = Hex("#100F18");
-                r["BgCard"]        = Hex("#16151F");
-                r["BgSubtle"]      = Hex("#1F1D2B");
-                r["BgInput"]       = Hex("#12111A");
-                r["BorderCard"]    = Hex("#252334");
-                r["BorderStrong"]  = Hex("#353149");
+                // Dark palette: cool blue-greys, blue brand, coral reserved for faults.
+                r["BgShell"]       = Hex("#0E1118"); // window backdrop when Mica is unavailable
+                r["BgWindow"]      = Hex("#0A0C12"); // content canvas
+                r["BgSidebar"]     = Hex("#0E1118");
+                r["BgCard"]        = Hex("#141821");
+                r["BgSubtle"]      = Hex("#1C212D");
+                r["BgInput"]       = Hex("#10131B");
+                r["BorderCard"]    = Hex("#222836");
+                r["BorderStrong"]  = Hex("#323A4D");
 
-                r["TextPrimary"]   = Hex("#F2F1F7");
-                r["TextSecondary"] = Hex("#A6A3B8");
-                r["TextMuted"]     = Hex("#8C88A3"); // ≥ 4.5:1 on every dark surface (BgSubtle included)
+                r["TextPrimary"]   = Hex("#F0F3F9");
+                r["TextSecondary"] = Hex("#A3ABBC");
+                r["TextMuted"]     = Hex("#8A93A8"); // ≥ 4.5:1 on every dark surface (BgSubtle included)
 
-                r["Accent"]        = Hex("#6A55F0"); // white button text 5:1
-                r["AccentSoftBg"]  = Hex("#221C44");
-                r["AccentText"]    = Hex("#A99CFF");
+                r["Accent"]        = Hex("#2A66F0"); // white button text 5:1
+                r["AccentSoftBg"]  = Hex("#14264D");
+                r["AccentText"]    = Hex("#86ADFF");
                 r["OnAccent"]      = Hex("#FFFFFF");
 
                 r["SuccessFg"]     = Hex("#3DD68C");
@@ -97,35 +97,35 @@ namespace WinCrashDoctor
 
                 r["HoverOverlay"]  = Hex("#0FFFFFFF");
                 r["PressOverlay"]  = Hex("#1AFFFFFF");
-                r["FocusRing"]     = Hex("#A99CFF");
-                r["ToastBg"]       = Hex("#1F1D2B");
-                r["ScrimBg"]       = Hex("#99050409");
+                r["FocusRing"]     = Hex("#86ADFF");
+                r["ToastBg"]       = Hex("#1C212D");
+                r["ScrimBg"]       = Hex("#9904060A");
 
-                r["ChartBg"]       = Hex("#100F18");
-                r["ChartGrid"]     = Hex("#232133");
-                r["ChartPower"]    = Hex("#A99CFF");
+                r["ChartBg"]       = Hex("#0E1118");
+                r["ChartGrid"]     = Hex("#202634");
+                r["ChartPower"]    = Hex("#86ADFF");
                 r["ChartTemp"]     = Hex("#F5B544");
                 r["ChartSeries3"]  = Hex("#4FD1A5");
                 r["ChartSeries4"]  = Hex("#FF7A9C");
             }
             else
             {
-                r["BgShell"]       = Hex("#EFEDF6");
-                r["BgWindow"]      = Hex("#F8F7FC");
-                r["BgSidebar"]     = Hex("#EFEDF6");
+                r["BgShell"]       = Hex("#ECF0F7");
+                r["BgWindow"]      = Hex("#F7F9FC");
+                r["BgSidebar"]     = Hex("#ECF0F7");
                 r["BgCard"]        = Hex("#FFFFFF");
-                r["BgSubtle"]      = Hex("#F1EFF8");
-                r["BgInput"]       = Hex("#FAFAFD");
-                r["BorderCard"]    = Hex("#E5E2EF");
-                r["BorderStrong"]  = Hex("#CFCAE0");
+                r["BgSubtle"]      = Hex("#EEF2F9");
+                r["BgInput"]       = Hex("#FAFBFD");
+                r["BorderCard"]    = Hex("#DFE5EF");
+                r["BorderStrong"]  = Hex("#C5CEDF");
 
-                r["TextPrimary"]   = Hex("#14121F");
-                r["TextSecondary"] = Hex("#55516A");
-                r["TextMuted"]     = Hex("#66627C"); // ≥ 4.5:1 on BgShell / BgSubtle
+                r["TextPrimary"]   = Hex("#10151F");
+                r["TextSecondary"] = Hex("#4C566A");
+                r["TextMuted"]     = Hex("#5C667B"); // ≥ 4.5:1 on BgShell / BgSubtle
 
-                r["Accent"]        = Hex("#5B47F5");
-                r["AccentSoftBg"]  = Hex("#ECE9FF");
-                r["AccentText"]    = Hex("#4632D8");
+                r["Accent"]        = Hex("#1F5AE8");
+                r["AccentSoftBg"]  = Hex("#E4EDFF");
+                r["AccentText"]    = Hex("#1548C4");
                 r["OnAccent"]      = Hex("#FFFFFF");
 
                 r["SuccessFg"]     = Hex("#0B7A4C");
@@ -140,15 +140,15 @@ namespace WinCrashDoctor
                 r["DangerSoftBg"]  = Hex("#FDEEEC");
                 r["DangerBorder"]  = Hex("#F5C4BF");
 
-                r["HoverOverlay"]  = Hex("#0A14121F");
-                r["PressOverlay"]  = Hex("#1414121F");
-                r["FocusRing"]     = Hex("#5B47F5");
+                r["HoverOverlay"]  = Hex("#0A10151F");
+                r["PressOverlay"]  = Hex("#1410151F");
+                r["FocusRing"]     = Hex("#1F5AE8");
                 r["ToastBg"]       = Hex("#FFFFFF");
-                r["ScrimBg"]       = Hex("#6614121F");
+                r["ScrimBg"]       = Hex("#6610151F");
 
-                r["ChartBg"]       = Hex("#FAFAFD");
-                r["ChartGrid"]     = Hex("#E5E2EF");
-                r["ChartPower"]    = Hex("#5B47F5");
+                r["ChartBg"]       = Hex("#FAFBFD");
+                r["ChartGrid"]     = Hex("#DFE5EF");
+                r["ChartPower"]    = Hex("#1F5AE8");
                 r["ChartTemp"]     = Hex("#C27A00");
                 r["ChartSeries3"]  = Hex("#0E8A62");
                 r["ChartSeries4"]  = Hex("#C2185B");

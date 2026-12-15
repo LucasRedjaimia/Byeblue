@@ -739,11 +739,7 @@ namespace WinCrashDoctor
         {
             if (!BackupManager.HasSnapshot()) return;
             string dt = BackupManager.GetSnapshotDateDisplay();
-            var ans = MessageBox.Show(this,
-                Localizer.F("health.restore_all_registry_keys_to_their", dt),
-                "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-            if (ans != MessageBoxResult.Yes) return;
+            if (!Confirm(Localizer.F("health.restore_all_registry_keys_to_their", dt))) return;
 
             using (IDisposable fixLock = TryBeginFix(sender))
             {

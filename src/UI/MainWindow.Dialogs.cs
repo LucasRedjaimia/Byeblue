@@ -1,0 +1,155 @@
+using System;
+using System.Media;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+
+namespace WinCrashDoctor
+{
+    /// <summary>Yes / No questions in the app's own style (they used to be plain Windows message boxes).</summary>
+    public partial class MainWindow
+    {
+        private Border _dialogScrim;
+
+        /// <summary>
+        /// Asks a Yes / No question and waits for the answer. The first paragraph of the message is shown as the
+        /// title. Escape answers No. defaultYes: which answer Enter gives.
+        /// </summary>
+        private bool Confirm(string message, bool warning = false, bool defaultYes = true)
+        {
+            Window dlg = BuildConfirmDialog(message, warning, defaultYes);
+            // Asked from the tray or while minimized: there is no visible window to sit on.
+            if (IsVisible && WindowState != WindowState.Minimized)
+            {
+                dlg.Owner = this;
+                dlg.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+            else
+            {
+                dlg.Topmost = true;
+                dlg.ShowInTaskbar = true;
+            }
+            if (warning) SystemSounds.Exclamation.Play();
+            _dialogScrim.Visibility = Visibility.Visible;
+            try { return dlg.ShowDialog() == true; }
+            finally { _dialogScrim.Visibility = Visibility.Collapsed; }
+        }
+
+        private UIElement BuildDialogScrim()
+        {
+            _dialogScrim = ResBg(new Border { Visibility = Visibility.Collapsed }, "ScrimBg");
+            return _dialogScrim;
+        }
+
+        private Window BuildConfirmDialog(string message, bool warning, bool defaultYes)
+        {
+            var dlg = new Window
+            {
+                Title = "Byeblue",
+                Icon = Icon,
+                WindowStyle = WindowStyle.None,
+                AllowsTransparency = true,
+                Background = Brushes.Transparent,
+                ResizeMode = ResizeMode.NoResize,
+                ShowInTaskbar = false,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                FontFamily = FontFamily,
+                Language = Language,
+                UseLayoutRounding = true
+            };
+            dlg.Resources.MergedDictionaries.Add(Resources);   // same palette and control styles
+            TextOptions.SetTextFormattingMode(dlg, TextFormattingMode.Ideal);
+
+            string text = message.Replace("\r\n", "\n").Trim();
+            int cut = text.IndexOf("\n\n", StringComparison.Ordinal);
+            string title = cut < 0 ? text : text.Substring(0, cut);
+            string body = cut < 0 ? "" : text.Substring(cut).Trim();
+
+            Border card = ResBorder(ResBg(new Border
+            {
+                Width = 460,
+                Margin = new Thickness(40),   // room for the shadow
+                CornerRadius = new CornerRadius(14),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(24, 22, 24, 20),
+                Effect = new DropShadowEffect { BlurRadius = 36, ShadowDepth = 10, Direction = 270, Opacity = 0.4, Color = Colors.Black }
+            }, "BgCard"), "BorderStrong");
+            card.MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed) dlg.DragMove(); };
+
+            var head = new Grid();
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Border tile = MakeIconTile(warning ? Glyph.Warning : Glyph.Info, warning ? "WarnSoftBg" : "AccentSoftBg", warning ? "WarnFg" : "AccentText", 36);
+            tile.Margin = new Thickness(0, 0, 14, 0);
+            tile.VerticalAlignment = VerticalAlignment.Top;
+            head.Children.Add(tile);
+
+            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            texts.Children.Add(ResFg(new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, LineHeight = 21 }, "TextPrimary"));
+            if (body.Length > 0)
+            {
+                texts.Children.Add(new ScrollViewer   // the list of apps to remove can be long
+                {
+                    MaxHeight = Math.Max(160, SystemParameters.WorkArea.Height - 320),
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    Focusable = false,
+                    Margin = new Thickness(0, 8, 0, 0),
+                    Content = ResFg(new TextBlock { Text = body, FontSize = 13, TextWrapping = TextWrapping.Wrap, LineHeight = 19.5 }, "TextSecondary")
+                });
+            }
+            Grid.SetColumn(texts, 1);
+            head.Children.Add(texts);
+
+            Button yes = defaultYes
+                ? CreatePrimaryButton(Localizer.S("sysinfo.yes"), "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 13)
+                : CreateFlatButton(Localizer.S("sysinfo.yes"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(18, 7, 18, 7), 13);
+            Button no = defaultYes
+                ? CreateFlatButton(Localizer.S("sysinfo.no"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(18, 7, 18, 7), 13)
+                : CreatePrimaryButton(Localizer.S("sysinfo.no"), "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 13);
+            yes.MinWidth = no.MinWidth = 88;
+            no.Margin = new Thickness(8, 0, 0, 0);
+            yes.IsDefault = defaultYes;
+            no.IsDefault = !defaultYes;
+            no.IsCancel = true;
+            yes.Click += (s, e) => dlg.DialogResult = true;
+            // Screen readers announce the focused button: give them the question with it.
+            AutomationProperties.SetHelpText(yes, text);
+            AutomationProperties.SetHelpText(no, text);
+
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 22, 0, 0) };
+            buttons.Children.Add(yes);
+            buttons.Children.Add(no);
+
+            var content = new StackPanel();
+            content.Children.Add(head);
+            content.Children.Add(buttons);
+            card.Child = content;
+            dlg.Content = card;
+            dlg.Loaded += (s, e) => (defaultYes ? yes : no).Focus();
+            return dlg;
+        }
+
+        /// <summary>Screenshot harness: a question shown without waiting; close it with HideConfirmForCapture.</summary>
+        public Window ShowConfirmForCapture(bool warning)
+        {
+            Window dlg = warning
+                ? BuildConfirmDialog(Localizer.S("main_window.restart_as_admin_stops_the_test"), true, false)
+                : BuildConfirmDialog(Localizer.F("running_copies.older_running", "6.6.2", UpdateChecker.CurrentVersionText), false, true);
+            dlg.Owner = this;
+            dlg.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            _dialogScrim.Visibility = Visibility.Visible;
+            dlg.Show();
+            return dlg;
+        }
+
+        public void HideConfirmForCapture(Window dlg)
+        {
+            dlg.Close();
+            _dialogScrim.Visibility = Visibility.Collapsed;
+        }
+    }
+}

@@ -59,14 +59,14 @@ namespace WinCrashDoctor
             left.Children.Add(toggle);
 
             Image logo = new Image { Width = 20, Height = 20, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
-            logo.SetResourceReference(Image.SourceProperty, "BrandLogo");
+            logo.SetResourceReference(Image.SourceProperty, "BrandLogoSmall");
             RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
             left.Children.Add(logo);
 
             TextBlock word = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
             word.Inlines.Add(new System.Windows.Documents.Run("Bye") { FontWeight = FontWeights.Bold });
             var blue = new System.Windows.Documents.Run("blue") { FontWeight = FontWeights.Medium };
-            blue.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "TextSecondary");
+            blue.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "AccentText");
             word.Inlines.Add(blue);
             ResFg(word, "TextPrimary");
             left.Children.Add(word);

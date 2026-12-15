@@ -1045,7 +1045,7 @@ namespace WinCrashDoctor
                 : "";
             string msg = string.Format(Localizer.S("stress.expected_duration_the_pc_will_be"),
                 StressText.PlanTitle(plan.Kind, plan.Level.HasValue ? (int)plan.Level.Value : -1), FormatStressDuration(plan.TotalSec), diskLine);
-            if (forced == null && MessageBox.Show(this, msg, "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return;
+            if (forced == null && !Confirm(msg)) return;
 
             _stressSeries.Clear();
             _stressStageShown = -1;
