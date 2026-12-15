@@ -115,6 +115,7 @@ namespace WinCrashDoctor
                     {
                         if (captureCollapsed) sWin.SetSidebarCollapsedForCapture(true);
                         await System.Threading.Tasks.Task.Delay(3200);
+                        Window overDialog = null;   // a question window, drawn over the main one
                         Action<string> capture = (fileName) =>
                         {
                             sWin.UpdateLayout();
@@ -122,6 +123,14 @@ namespace WinCrashDoctor
                             int h = (int)sWin.ActualHeight; if (h <= 0) h = 810;
                             var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
                             rtb.Render(sWin);
+                            if (overDialog != null)
+                            {
+                                double ow = overDialog.ActualWidth, oh = overDialog.ActualHeight;
+                                var dv = new System.Windows.Media.DrawingVisual();
+                                using (var dc = dv.RenderOpen())
+                                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(overDialog), null, new Rect((w - ow) / 2, (h - oh) / 2, ow, oh));
+                                rtb.Render(dv);
+                            }
                             var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
                             enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
                             using (var fs = System.IO.File.Create(System.IO.Path.Combine(outDir, fileName)))
@@ -225,6 +234,13 @@ namespace WinCrashDoctor
                             await shot(-1, "v6_12_bienvenue_3.png");
                             sWin.EndOnboarding();
 
+                            foreach (bool warning in new[] { false, true })
+                            {
+                                overDialog = sWin.ShowConfirmForCapture(warning);
+                                await shot(-1, warning ? "v6_15_question_avertissement.png" : "v6_15_question.png");
+                                sWin.HideConfirmForCapture(overDialog);
+                                overDialog = null;
+                            }
                             sWin.ShowToastPreviewForCapture();
                             await shot(-1, "v6_13_toasts.png");
                             sWin.ShowUpdateForCapture();

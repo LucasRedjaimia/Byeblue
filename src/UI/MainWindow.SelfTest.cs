@@ -192,6 +192,18 @@ namespace WinCrashDoctor
             HandleShortcut(Key.D2, ModifierKeys.Control);
             await Settle();
 
+            // ---- Yes / No questions: named buttons, default answer focused, Yes / No / Escape give the right answer
+            foreach (bool defaultYes in new[] { true, false })
+                foreach (string answer in new[] { "yes", "no", "escape" })
+                {
+                    string seenInDialog = "";
+                    Task probe = ProbeConfirm(answer, defaultYes, r => seenInDialog = r);
+                    bool result = Confirm("Title?\n\nBody", warning: false, defaultYes: defaultYes);
+                    await probe;
+                    expect("Question (" + (defaultYes ? "Oui" : "Non") + " par défaut), réponse " + answer + (seenInDialog.Length > 0 ? " : " + seenInDialog : ""),
+                        seenInDialog.Length == 0 && result == (answer == "yes") && _dialogScrim.Visibility != Visibility.Visible);
+                }
+
             // ---- Crash rows: buttons for UI Automation, Invoke selects, Esc closes the panel
             var rows = _crashListPanel.Children.OfType<ClickableCard>().ToList();
             if (rows.Count >= 2)
@@ -257,6 +269,46 @@ namespace WinCrashDoctor
         {
             Func<byte, double> ch = v => { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); };
             return 0.2126 * ch(c.R) + 0.7152 * ch(c.G) + 0.0722 * ch(c.B);
+        }
+
+        /// <summary>Checks the question opened by Confirm, then answers it. Reports what is wrong ("" = nothing).</summary>
+        private async Task ProbeConfirm(string answer, bool defaultYes, Action<string> report)
+        {
+            await Task.Delay(400);   // Confirm blocks its caller, not the dispatcher
+            Window dlg = OwnedWindows.Cast<Window>().FirstOrDefault(w => w.IsVisible);
+            if (dlg == null) { report("fenêtre absente"); return; }
+            var wrong = new List<string>();
+            CollectNameless(dlg, wrong, "question", new int[1]);
+            var buttons = new List<Button>();
+            CollectButtons(dlg, buttons);
+            Button yes = buttons.FirstOrDefault(b => !b.IsCancel), no = buttons.FirstOrDefault(b => b.IsCancel);
+            if (buttons.Count != 2 || yes == null || no == null) wrong.Add("boutons : " + buttons.Count);
+            else
+            {
+                if (yes.IsDefault != defaultYes || no.IsDefault == defaultYes) wrong.Add("bouton par défaut");
+                if (FocusManager.GetFocusedElement(dlg) != (defaultYes ? yes : no)) wrong.Add("focus");
+                if (_dialogScrim.Visibility != Visibility.Visible) wrong.Add("fond non assombri");
+            }
+            report(string.Join(", ", wrong));
+            if (answer == "escape" || yes == null || no == null)
+            {
+                // Escape reaches IsCancel buttons through the access key of the window, as a real key press does.
+                System.Windows.Input.AccessKeyManager.ProcessKey(PresentationSource.FromVisual(dlg), "\x001B", false);
+                await Task.Delay(50);
+                if (dlg.IsVisible) { report("Échap sans effet"); dlg.Close(); }
+                return;
+            }
+            ((IInvokeProvider)new ButtonAutomationPeer(answer == "yes" ? yes : no).GetPattern(PatternInterface.Invoke)).Invoke();
+        }
+
+        private static void CollectButtons(DependencyObject root, List<Button> found)
+        {
+            for (int i = 0, n = VisualTreeHelper.GetChildrenCount(root); i < n; i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(root, i);
+                if (child is Button) found.Add((Button)child);
+                else CollectButtons(child, found);
+            }
         }
 
         /// <summary>Visible, enabled-or-not buttons whose UI Automation name is empty.</summary>

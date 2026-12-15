@@ -36,8 +36,8 @@ namespace WinCrashDoctor.Stress
             string tone = rec.AnyFailure ? "bad" : (rec.Certified || (!cert && rec.Completed && rec.Stages.All(s => s.Outcome == StressOutcome.Passed)) ? "good" : "warn");
             sb.Append("<!doctype html><html lang=\"").Append(Localizer.Code(Localizer.Current)).Append("\"><head><meta charset=\"utf-8\">");
             sb.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>").Append(H(title)).Append(" · Byeblue</title><style>");
-            sb.Append(":root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--mut:#5b6573;--line:#e3e6ea;--good:#137a3a;--goodbg:#e6f4ea;--warn:#8a5a00;--warnbg:#fff4d6;--bad:#b42318;--badbg:#fde8e6;--acc:#4b55c8}");
-            sb.Append("@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--fg:#e8eaed;--mut:#a0a8b4;--line:#2c3038;--good:#5fd38a;--goodbg:#173322;--warn:#f0c060;--warnbg:#3a2f14;--bad:#ff8a80;--badbg:#3b1d1b;--acc:#9aa2ff}}");
+            sb.Append(":root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--mut:#5b6573;--line:#e3e6ea;--good:#137a3a;--goodbg:#e6f4ea;--warn:#8a5a00;--warnbg:#fff4d6;--bad:#b42318;--badbg:#fde8e6;--acc:#1f5ae8}");
+            sb.Append("@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--fg:#e8eaed;--mut:#a0a8b4;--line:#2c3038;--good:#5fd38a;--goodbg:#173322;--warn:#f0c060;--warnbg:#3a2f14;--bad:#ff8a80;--badbg:#3b1d1b;--acc:#86adff}}");
             sb.Append("body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 'Segoe UI',system-ui,sans-serif}main{max-width:980px;margin:0 auto;padding:28px 16px}");
             sb.Append("h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 10px}.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0}");
             sb.Append(".verdict{font-size:17px;font-weight:600}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}");

@@ -298,7 +298,7 @@ namespace WinCrashDoctor
             string msg = Localizer.S("optimize.remove_these_apps_for_your_account")
                          + string.Join("\n", sel.Select(a => "• " + a.Title))
                          + Localizer.S("optimize.they_can_be_reinstalled_from_the");
-            if (MessageBox.Show(this, msg, "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!Confirm(msg)) return;
 
             List<string> removed = null, failed = null;
             using (IDisposable fixLock = TryBeginFix(_btnOptRemoveApps))

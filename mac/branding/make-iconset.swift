@@ -1,6 +1,7 @@
 // Renders branding/logo.svg into a macOS iconset (transparent corners). Regenerate Byeblue.icns with:
 //   mkdir -p /tmp/Byeblue.iconset && swift mac/branding/make-iconset.swift branding/logo.svg /tmp/Byeblue.iconset
 //   iconutil -c icns /tmp/Byeblue.iconset -o mac/branding/Byeblue.icns
+// On Windows, branding\make-icon.ps1 writes the same Byeblue.icns to branding\out.
 import AppKit
 let args = CommandLine.arguments
 guard let img = NSImage(contentsOf: URL(fileURLWithPath: args[1])) else { fatalError("cannot load svg") }

@@ -37,7 +37,7 @@ public static class ReportBuilder
           .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
           .Append("<title>Byeblue — ").Append(H(Loc.S("engine.report_builder.diagnostic_report"))).Append(" — ").Append(DateTime.Now.ToString("yyyy-MM-dd")).Append("</title>")
           // Same stylesheet as the Windows report (src/Core/ReportBuilder.cs), with the Mac system fonts.
-          .Append("<style>:root{--ink:#14121F;--muted:#6F6B85;--line:#E5E2EF;--soft:#F6F5FB;--brand:#5B47F5;--bad:#D33A33;--warn:#A86400;--ok:#0E8A57}")
+          .Append("<style>:root{--ink:#10151F;--muted:#5C667B;--line:#DFE5EF;--soft:#F3F6FB;--brand:#1F5AE8;--bad:#D33A33;--warn:#A86400;--ok:#0E8A57}")
           .Append("*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}")
           .Append("main{max-width:980px;margin:0 auto;padding:40px 24px 64px}")
           .Append("header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}")
@@ -55,13 +55,12 @@ public static class ReportBuilder
           .Append("</style></head><body><main>");
 
         sb.Append("<header><svg width=\"40\" height=\"40\" viewBox=\"0 0 512 512\" aria-hidden=\"true\"><defs>")
-          .Append("<linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1D1834\"/><stop offset=\"1\" stop-color=\"#0B0A13\"/></linearGradient>")
-          .Append("<linearGradient id=\"i\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#A495FF\"/><stop offset=\"1\" stop-color=\"#6A55F7\"/></linearGradient>")
-          .Append("<linearGradient id=\"f\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#FF5E62\"/><stop offset=\"1\" stop-color=\"#FFA24A\"/></linearGradient></defs>")
-          .Append("<rect x=\"16\" y=\"16\" width=\"480\" height=\"480\" rx=\"124\" fill=\"url(#b)\"/><rect x=\"112\" y=\"132\" width=\"288\" height=\"64\" rx=\"22\" fill=\"url(#i)\"/>")
-          .Append("<path d=\"M134 224H262L250 240L266 256L252 272L262 288H134a22 22 0 0 1-22-22V246a22 22 0 0 1 22-22Z\" fill=\"url(#i)\"/>")
-          .Append("<path d=\"M292 214H414a22 22 0 0 1 22 22v20a22 22 0 0 1-22 22H292L282 262L296 246L280 230Z\" fill=\"url(#f)\"/>")
-          .Append("<rect x=\"112\" y=\"316\" width=\"288\" height=\"64\" rx=\"22\" fill=\"url(#i)\" opacity=\".85\"/></svg>")
+          .Append("<linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#16223F\"/><stop offset=\"1\" stop-color=\"#080C17\"/></linearGradient>")
+          .Append("<linearGradient id=\"i\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5C97FF\"/><stop offset=\"1\" stop-color=\"#1F5CF0\"/></linearGradient></defs>")
+          .Append("<rect x=\"16\" y=\"16\" width=\"480\" height=\"480\" rx=\"124\" fill=\"url(#b)\"/><path d=\"M120 112H264V160H312V256H264V304H312V352H264V400H120A28 28 0 0 1 92 372V140A28 28 0 0 1 120 112Z\" fill=\"url(#i)\"/>")
+          .Append("<rect x=\"284\" y=\"108\" width=\"48\" height=\"48\" rx=\"8\" fill=\"#3F7DFA\"/><rect x=\"332\" y=\"180\" width=\"48\" height=\"48\" rx=\"8\" fill=\"#5A90FC\"/>")
+          .Append("<rect x=\"332\" y=\"280\" width=\"48\" height=\"48\" rx=\"8\" fill=\"#5A90FC\"/><rect x=\"284\" y=\"356\" width=\"48\" height=\"48\" rx=\"8\" fill=\"#3F7DFA\"/>")
+          .Append("<rect x=\"356\" y=\"120\" width=\"32\" height=\"32\" rx=\"6\" fill=\"#86ADFF\"/><rect x=\"404\" y=\"232\" width=\"32\" height=\"32\" rx=\"6\" fill=\"#A9C5FF\"/><rect x=\"356\" y=\"364\" width=\"32\" height=\"32\" rx=\"6\" fill=\"#86ADFF\"/></svg>")
           .Append("<div><h1>").Append(H(Loc.S("engine.report_builder.diagnostic_report"))).Append("</h1><p>Byeblue for Mac ").Append(Version).Append(" · ")
           .Append(H(DateTime.Now.ToString("f", Loc.Culture))).Append("</p></div></header>");
 

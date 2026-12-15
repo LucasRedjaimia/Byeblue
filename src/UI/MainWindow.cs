@@ -166,10 +166,7 @@ namespace WinCrashDoctor
         {
             if (!_forceExit && _stressRunner.IsRunning)
             {
-                var ans = MessageBox.Show(this,
-                    Localizer.S("main_window.a_stability_test_is_running_yes"),
-                    "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-                if (ans != MessageBoxResult.Yes)
+                if (!Confirm(Localizer.S("main_window.a_stability_test_is_running_yes"), warning: true))
                 {
                     e.Cancel = true;
                     return;
@@ -580,6 +577,7 @@ namespace WinCrashDoctor
             _rootGrid.Children.Add(_onboardingOverlay);
             BuildUpdateOverlay();
             _rootGrid.Children.Add(_updateOverlay);
+            _rootGrid.Children.Add(BuildDialogScrim());
             Content = _rootGrid;
 
             PopulateLocalizedDropdowns();
@@ -1623,10 +1621,7 @@ namespace WinCrashDoctor
             string proc = fixId == "chrome_graphite" ? "chrome" : fixId == "edge_graphite" ? "msedge" : null;
             if (proc == null || !DiagnosticsEngine.IsProcessRunning(proc)) return true;
             string name = proc == "chrome" ? "Google Chrome" : "Microsoft Edge";
-            var ans = MessageBox.Show(this,
-                Localizer.F("main_window.close_gracefully_to_apply_this_setting", name),
-                "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (ans != MessageBoxResult.Yes) return false;
+            if (!Confirm(Localizer.F("main_window.close_gracefully_to_apply_this_setting", name))) return false;
             await Task.Run(() => DiagnosticsEngine.CloseProcessGracefully(proc));
             return true;
         }
@@ -1841,10 +1836,7 @@ namespace WinCrashDoctor
             // A stability test or benchmark would be killed too: ask first, before the UAC prompt.
             if (_stressRunner.IsRunning || _benchRunning)
             {
-                var ans = MessageBox.Show(this,
-                    Localizer.S("main_window.restart_as_admin_stops_the_test"),
-                    "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
-                if (ans != MessageBoxResult.Yes) return;
+                if (!Confirm(Localizer.S("main_window.restart_as_admin_stops_the_test"), warning: true, defaultYes: false)) return;
             }
             if (Elevation.RestartAppElevated())
             {

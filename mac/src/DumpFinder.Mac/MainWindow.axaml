@@ -60,9 +60,9 @@
                   ToolTip.Tip="{Binding L[shell.collapse_expand_menu]}" AutomationProperties.Name="{Binding L[shell.menu]}">
             <PathIcon Data="{StaticResource Icon.GlobalNav}" Width="14" Height="14" />
           </Button>
-          <Image Source="{StaticResource BrandLogo}" Width="20" Height="20" Margin="0,0,9,0" VerticalAlignment="Center" />
+          <Image Source="{StaticResource BrandLogoSmall}" Width="20" Height="20" Margin="0,0,9,0" VerticalAlignment="Center" />
           <TextBlock FontSize="13" VerticalAlignment="Center">
-            <Run Text="Bye" FontWeight="Bold" /><Run Text="blue" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
+            <Run Text="Bye" FontWeight="Bold" /><Run Text="blue" FontWeight="Medium" Foreground="{DynamicResource AccentText}" />
           </TextBlock>
           <Border CornerRadius="8" Padding="6,1,6,2" Margin="9,1,0,0" VerticalAlignment="Center" Background="{DynamicResource BgSubtle}">
             <TextBlock Text="{Binding VersionBadge}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" />

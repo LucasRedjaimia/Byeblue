@@ -214,7 +214,7 @@ namespace WinCrashDoctor
             if (older.Count == 0) return;
             string versions = string.Join(", ", older.Select(c => c.Version.ToString(3)).Distinct());
             string msg = Localizer.F("running_copies.older_running", versions, UpdateChecker.CurrentVersionText);
-            if (MessageBox.Show(this, msg, "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
+            if (!Confirm(msg)) return;
             int closed = await Task.Run(() => RunningCopies.Close(older));
             SetToast(closed == older.Count ? Localizer.F("running_copies.closed", versions) : Localizer.S("running_copies.not_closed"), closed == older.Count ? "SuccessFg" : "WarnFg");
         }
