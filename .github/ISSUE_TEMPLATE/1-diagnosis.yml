@@ -1,0 +1,46 @@
+name: Was the diagnosis right? / Le diagnostic était-il juste ?
+description: Tell me what Byeblue said about your crash. Right or wrong, both help. / Dis-moi ce que Byeblue a dit de ton crash, juste ou faux.
+title: "Diagnosis: "
+labels: ["diagnosis"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Two minutes, in English or in French. This page is **public**: do not attach `.dmp` files, they can contain personal data.
+
+        Deux minutes, en français ou en anglais. Cette page est **publique** : ne joins pas de fichier `.dmp`, il peut contenir des données personnelles.
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Was it right? / C'était juste ?
+      options:
+        - Yes / Oui
+        - Partly / En partie
+        - No / Non
+        - I don't know yet / Je ne sais pas encore
+    validations:
+      required: true
+  - type: textarea
+    id: crash
+    attributes:
+      label: The crash / Le crash
+      description: |
+        In Byeblue, open the crash and click "Copy for forum", then paste here. It contains the crash date, the drivers involved, your hardware and your Windows version: read it before sending. The stop code alone (for example 0x116) is fine too.
+
+        Dans Byeblue, ouvre le crash, clique sur « Copier pour forum », puis colle ici. Le texte contient la date du crash, les pilotes en cause, ton matériel et ta version de Windows : relis-le avant l'envoi. Le code seul (par exemple 0x116) suffit aussi.
+    validations:
+      required: true
+  - type: textarea
+    id: cause
+    attributes:
+      label: The real cause, if you found it / La vraie cause, si tu l'as trouvée
+      description: What fixed the crashes? / Qu'est-ce qui a réglé les plantages ?
+  - type: textarea
+    id: unclear
+    attributes:
+      label: Anything unclear or missing? / Quelque chose de flou ou qui manque ?
+  - type: input
+    id: version
+    attributes:
+      label: Byeblue version / Version de Byeblue
+      placeholder: "7.0.1"
