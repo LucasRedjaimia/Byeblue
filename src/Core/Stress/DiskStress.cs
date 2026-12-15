@@ -38,7 +38,7 @@ namespace WinCrashDoctor.Stress
             }
         }
 
-        /// <summary>Where the test file goes: %TEMP% on its drive, "X:\DumpFinderTest" on any other drive.</summary>
+        /// <summary>Where the test file goes: %TEMP% on its drive, "X:\ByeblueTest" on any other drive.</summary>
         internal static string TestFolder(string drive, bool create)
         {
             if (string.Equals(drive, StressPlanner.TestDrive, StringComparison.OrdinalIgnoreCase)) return Path.GetTempPath();

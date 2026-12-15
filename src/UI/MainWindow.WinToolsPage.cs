@@ -182,7 +182,7 @@ namespace WinCrashDoctor
         private void LaunchAdminRepairConsole()
         {
             bool started = Elevation.Launch("cmd.exe",
-                "/k echo [Dump Finder] Lancement de la verification et reparation systeme... && echo. && sfc /scannow && echo. && echo [Dump Finder] Analyse du magasin de composants DISM... && DISM /Online /Cleanup-Image /RestoreHealth");
+                "/k echo [Byeblue] Lancement de la verification et reparation systeme... && echo. && sfc /scannow && echo. && echo [Byeblue] Analyse du magasin de composants DISM... && DISM /Online /Cleanup-Image /RestoreHealth");
             if (started)
                 SetToast(Localizer.S("win_tools.sfc_dism_repair_console_launched_as"), "SuccessFg");
             else

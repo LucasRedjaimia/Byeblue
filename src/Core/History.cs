@@ -46,7 +46,7 @@ namespace WinCrashDoctor
         private static readonly object Sync = new object();
 
         /// <summary>
-        /// Read-modify-write lock shared by every Dump Finder process of this session (main window, tray at logon,
+        /// Read-modify-write lock shared by every Byeblue process of this session (main window, tray at logon,
         /// MCP server, elevated child): a per-process lock alone let them overwrite each other's entries.
         /// </summary>
         private sealed class HistoryLock : IDisposable
@@ -255,7 +255,7 @@ namespace WinCrashDoctor
                     if (!File.Exists(path)) return null;
                     json = File.ReadAllText(path, Encoding.UTF8);
                 }
-                catch (IOException ex) // briefly locked by another Dump Finder process: retry
+                catch (IOException ex) // briefly locked by another Byeblue process: retry
                 {
                     if (attempt == 2) { Log.Warn(ex, path); return null; }
                     System.Threading.Thread.Sleep(150);

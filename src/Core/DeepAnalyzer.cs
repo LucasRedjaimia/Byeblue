@@ -181,7 +181,7 @@ namespace WinCrashDoctor
             try
             {
                 Process.Start(new ProcessStartInfo(SysTools.Path("cmd.exe"),
-                    "/k winget install --id " + WingetId + " -e --accept-source-agreements && echo. && echo WinDbg installe : revenez dans Dump Finder.")
+                    "/k winget install --id " + WingetId + " -e --accept-source-agreements && echo. && echo WinDbg installe : revenez dans Byeblue.")
                 { UseShellExecute = true });
                 return true;
             }

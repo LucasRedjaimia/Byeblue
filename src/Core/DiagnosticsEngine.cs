@@ -1640,7 +1640,7 @@ namespace WinCrashDoctor
                         return true;
 
                     case "sfc_repair_apply":
-                        // Crash dumps (%LOCALAPPDATA%\CrashDumps) are left alone: they are the evidence Dump Finder
+                        // Crash dumps (%LOCALAPPDATA%\CrashDumps) are left alone: they are the evidence Byeblue
                         // diagnoses from, and deleting them here used to wipe crashes not analysed yet.
                         if (!Elevation.Launch("cmd.exe", "/k echo === SFC /scannow === & sfc /scannow"))
                         {

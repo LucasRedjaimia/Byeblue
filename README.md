@@ -1,19 +1,19 @@
-# Dump Finder
+# Byeblue
 
-[![CI](https://github.com/LucasRedjaimia/DumpFinder/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRedjaimia/DumpFinder/actions/workflows/ci.yml)
+[![CI](https://github.com/LucasRedjaimia/Byeblue/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRedjaimia/Byeblue/actions/workflows/ci.yml)
 
-Dump Finder helps you understand why a Windows PC crashes (blue screens, GPU timeouts, sudden reboots) and suggests fixes.
+Byeblue helps you understand why a Windows PC crashes (blue screens, GPU timeouts, sudden reboots) and suggests fixes. It was called **Dump Finder** up to version 6.
 
-**[Download the latest version](https://github.com/LucasRedjaimia/DumpFinder/releases/latest)**: a single `DumpFinder-<version>.exe`, no installation needed (Windows 10 / 11, 64-bit).
+**[Download the latest version](https://github.com/LucasRedjaimia/Byeblue/releases/latest)**: a single `Byeblue-<version>.exe`, no installation needed (Windows 10 / 11, 64-bit).
 
 If Windows or your browser warns you about the download, see [Windows warnings](#windows-warnings).
 
-**Mac (preview)**: [Dump Finder for Mac](mac/README.md) for Apple Silicon is in early development, with its own versions: [Mac releases](https://github.com/LucasRedjaimia/DumpFinder/releases?q=mac-v&expanded=true).
+**Mac (preview)**: [Byeblue for Mac](mac/README.md) for Apple Silicon is in early development, with its own versions: [Mac releases](https://github.com/LucasRedjaimia/Byeblue/releases?q=mac-v&expanded=true).
 
 ## Features
 
 - **Crashes**: reads the Windows event logs and crash dumps (minidumps), identifies the driver or component involved and explains its common causes.
-- **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Dump Finder never writes the curve.
+- **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Byeblue never writes the curve.
 - **Stability test**: every test checks its own results.
   - **Tests**: CPU all cores (small / medium / large data set, Normal or Extreme, steady or variable load, integer / SIMD, auto or fixed threads, errors counted per core), CPU core by core (all cores, P-cores or E-cores, 1 or 2 threads per core), Linpack-like matrices (verified by a Freivalds check and run-to-run checksums), memory with presets (standard, extreme, walking bits, bit fade, spikes, heat), CPU + RAM together, GPU compute with a steady, variable or switching load (down to 200 ms), VRAM, Power (CPU + GPU at full load), CPU + GPU load spikes, storage on any drive, and "monitoring only" to record a game session. Quick and thorough suites, Bronze to Platinum **stability certificates** (CPU, memory, GPU, system, system without GPU, 1 h to 12 h) and custom schedules. Safety: thermal cutoffs (CPU, GPU, GPU hot spot, memory junction), stop on error or on a WHEA error, sound alerts. HTML report / certificate export.
   - **Monitoring**: every sensor LibreHardwareMonitor reads (CPU, GPU, motherboard Super I/O, memory, drives, power supply) with min / max / average, filters and a graph; recorded to CSV during a run. The last readings are saved every few seconds, so after a crash the result shows the "last known status".
@@ -29,26 +29,26 @@ At launch, the app checks GitHub for a newer version and shows what's new with a
 
 ## Windows warnings
 
-Releases are not signed yet, so Windows may not recognise a new version ([code signing policy](CODE_SIGNING_POLICY.md)). Download it only from the [releases of this repository](https://github.com/LucasRedjaimia/DumpFinder/releases), then:
+Releases are not signed yet, so Windows may not recognise a new version ([code signing policy](CODE_SIGNING_POLICY.md)). Download it only from the [releases of this repository](https://github.com/LucasRedjaimia/Byeblue/releases), then:
 
 - **The browser says the file is not commonly downloaded**: open the menu next to the download and choose to keep it.
 - **"Windows protected your PC"**: click **More info**, then **Run anyway**.
-- **Smart App Control blocks the app** (Windows 11): it has no exception for a single app. Do not turn it off for Dump Finder; wait for a signed version.
-- **The antivirus names a threat** (for example `Trojan:…`): do not run the file. Please [open an issue](https://github.com/LucasRedjaimia/DumpFinder/issues) with the exact name and the version.
+- **Smart App Control blocks the app** (Windows 11): it has no exception for a single app. Do not turn it off for Byeblue; wait for a signed version.
+- **The antivirus names a threat** (for example `Trojan:…`): do not run the file. Please [open an issue](https://github.com/LucasRedjaimia/Byeblue/issues) with the exact name and the version.
 
 To check a download, compare its SHA-256 with the one GitHub shows next to the file on the release page:
 
 ```powershell
-Get-FileHash .\DumpFinder-<version>.exe
+Get-FileHash .\Byeblue-<version>.exe
 ```
 
 ## Uninstall
 
-Dump Finder is a single file, with no installer:
+Byeblue is a single file, with no installer:
 
 1. Undo the changes you no longer want in **Tools › History**: deleting the app does not undo them.
 2. Turn off its start with Windows in the settings, if you had turned it on, and remove it from any AI client you connected.
-3. Close it, then delete the exe and the folder `%LOCALAPPDATA%\DumpFinder`.
+3. Close it, then delete the exe and the folder `%LOCALAPPDATA%\DumpFinder` (it keeps the app's former name, so settings and history carried over).
 
 ## Privacy
 
@@ -66,7 +66,7 @@ Requirements: [.NET 8 SDK](https://dotnet.microsoft.com/download) (the project t
 .\build.ps1
 ```
 
-The executable is written to the repository root: `DumpFinder.exe`.
+The executable is written to the repository root: `Byeblue.exe`.
 
 ## Tests
 
@@ -74,12 +74,12 @@ The app has built-in self-tests. Each one writes a report and returns the number
 
 | Command | Checks |
 |---|---|
-| `DumpFinder.exe --parse-selftest out.txt` | crash dump parsers on truncated / corrupted files (no exception, no hang); Afterburner curve and control memory decoding, active profile, curve analysis |
-| `DumpFinder.exe --detect-selftest out.txt` | detection rules (drivers, Windows versions, BIOS, NVMe), read-only |
-| `DumpFinder.exe --update-selftest out.txt` | version parsing, release link safety, one request to GitHub |
-| `DumpFinder.exe --optimize-selftest out.txt` | Optimise page; applies then undoes one harmless setting (Game Mode); Storage sizes, protection, Recycle Bin and undo in a temporary folder |
-| `DumpFinder.exe --stress-selftest out.txt [cpu,cpuopts,linpack,ram,ramopts,monitor,sensors,disk,gpu,bench]` | each stress engine and option set, clean (must pass) and with an injected fault (must fail) |
-| `DumpFinder.exe --ui-selftest out.txt` | opens the window: text contrast of both themes (WCAG AA), a screen-reader name on every control, keyboard shortcuts |
+| `Byeblue.exe --parse-selftest out.txt` | crash dump parsers on truncated / corrupted files (no exception, no hang); Afterburner curve and control memory decoding, active profile, curve analysis |
+| `Byeblue.exe --detect-selftest out.txt` | detection rules (drivers, Windows versions, BIOS, NVMe), read-only |
+| `Byeblue.exe --update-selftest out.txt` | version parsing, release link safety, one request to GitHub |
+| `Byeblue.exe --optimize-selftest out.txt` | Optimise page; applies then undoes one harmless setting (Game Mode); Storage sizes, protection, Recycle Bin and undo in a temporary folder |
+| `Byeblue.exe --stress-selftest out.txt [cpu,cpuopts,linpack,ram,ramopts,monitor,sensors,disk,gpu,bench]` | each stress engine and option set, clean (must pass) and with an injected fault (must fail) |
+| `Byeblue.exe --ui-selftest out.txt` | opens the window: text contrast of both themes (WCAG AA), a screen-reader name on every control, keyboard shortcuts |
 
 `dotnet run --project tools/I18nTool -- --check src src/Locales` checks the translations (missing keys, placeholders, plural forms).
 
@@ -99,7 +99,7 @@ When translating:
 
 To add a language: add a value to `AppLang` (`src/Core/Models.cs`, append only), a row to the `Codes`, `Cultures` and `Natives` tables in `src/Infrastructure/Localizer.cs`, and the two JSON files.
 
-To check that longer texts fit, `DumpFinder.exe --screenshot <folder> --lang qps` captures every page in a pseudo-language (English with accents, about 40% longer, each text in `[ ]`): a missing `]` shows a cut text.
+To check that longer texts fit, `Byeblue.exe --screenshot <folder> --lang qps` captures every page in a pseudo-language (English with accents, about 40% longer, each text in `[ ]`): a missing `]` shows a cut text.
 
 `tools/I18nTool` helps with this work: `--check` validates every language, `--split` / `--merge` cut a language file into chunks for translators and put them back together, `--add` merges new keys. Its usage is described at the top of `tools/I18nTool/Program.cs`.
 
@@ -110,7 +110,7 @@ Several translations (Polish, Dutch, Turkish, Russian, Ukrainian, Chinese, Japan
 `data/detection.json` holds the detection tables: NVIDIA driver releases with a known problem (and minimum releases per GPU family), DRAM-less NVMe models and the Windows build affected by the HMB issue, Windows end-of-servicing dates per build and edition, and the catalog of risky kernel drivers.
 
 - It is **data only**: version numbers, model tokens, dates, driver file names, and Locales keys (`detection_checks.*`, `risky_drivers.*`) for every explanation, never free text. Every field is validated; a file that does not match the schema is ignored as a whole.
-- The copy in the repository is embedded in the exe as the default. When "check for updates at launch" is on (Settings › Updates), the app also downloads `https://raw.githubusercontent.com/LucasRedjaimia/DumpFinder/main/data/detection.json` (10 s timeout, 256 KB max) and uses it only if it is valid and its `version` is higher; it is cached in `%LOCALAPPDATA%\DumpFinder\data`.
+- The copy in the repository is embedded in the exe as the default. When "check for updates at launch" is on (Settings › Updates), the app also downloads `https://raw.githubusercontent.com/LucasRedjaimia/Byeblue/main/data/detection.json` (10 s timeout, 256 KB max) and uses it only if it is valid and its `version` is higher; it is cached in `%LOCALAPPDATA%\DumpFinder\data`.
 - It cannot widen what the app acts on: only drivers of the **embedded** catalog can be disabled or reverted. A driver added by a downloaded copy is shown as a warning under Hardware › Conflicts, without a fix button.
 
 To update it: edit the file, increase `version` by one and set `updated` (`yyyy-MM-dd`), add any new explanation as a key in all `src/Locales/<code>.json` files (a key that does not exist in `en.json` makes the file invalid), run `--update-selftest`, then merge to `main`. Installed apps pick it up at their next launch; a new key or a new disableable driver needs a new release of the app.
@@ -121,8 +121,8 @@ The Windows and Mac apps have **separate version numbers** and tags, because the
 
 | App | Tags | Release title | Script |
 |---|---|---|---|
-| Windows | `v6.2.0` | Dump Finder 6.2.0 | `release.ps1` (below) |
-| Mac | `mac-v0.1.0` | Dump Finder for Mac 0.1.0 | `mac/release.sh` (see [mac/README.md](mac/README.md)) |
+| Windows | `v6.2.0` | Byeblue 6.2.0 | `release.ps1` (below) |
+| Mac | `mac-v0.1.0` | Byeblue for Mac 0.1.0 | `mac/release.sh` (see [mac/README.md](mac/README.md)) |
 
 The Windows release is always the one marked **Latest** on GitHub: installed Windows apps check `/releases/latest` for updates. `release.ps1` passes `--latest` and `mac/release.sh` passes `--latest=false`; a Mac release must never be marked Latest by hand either.
 
@@ -131,7 +131,7 @@ Requirements: [GitHub CLI](https://cli.github.com/), signed in (`gh auth login`)
 1. Run `.\release.ps1 -Version 6.1.0`. The first time, the script creates `release-notes\v6.1.0.md` and stops.
 2. Write the new features and fixes in that file (Markdown).
 3. Run `.\release.ps1 -Version 6.1.0` again. The script bumps the version number, checks that the app builds, commits, tags and pushes, then starts the [Release (Windows)](.github/workflows/release.yml) workflow. Add `-Draft` to get a draft release.
-4. The workflow builds the exe from the tag and publishes the release, with the exe named after its version (`DumpFinder-6.1.0.exe`) so downloaded updates never take an older version's file name. If it fails, start it again from the Actions page on the same tag.
+4. The workflow builds the exe from the tag and publishes the release, with the exe named after its version (`Byeblue-6.1.0.exe`) so downloaded updates never take an older version's file name. If it fails, start it again from the Actions page on the same tag.
 
 ### Turn on signing
 

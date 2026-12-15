@@ -1,5 +1,5 @@
 <!-- Window shell, same structure as the Windows app (src/UI/MainWindow.cs BuildLayout + MainWindow.Shell.cs):
-     title bar (menu toggle, logo, "DumpFinder" wordmark, version pill), sidebar 236 / 68 px with the same
+     title bar (menu toggle, logo, "Byeblue" wordmark, version pill), sidebar 236 / 68 px with the same
      7 sections, an elevated canvas with a rounded top-left corner, a quiet status line and bottom-right toasts. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,7 +8,7 @@
         xmlns:pages="using:DumpFinder.Mac.Pages"
         x:Class="DumpFinder.Mac.MainWindow"
         x:DataType="local:MainViewModel"
-        Title="Dump Finder"
+        Title="Byeblue"
         Width="1240" Height="820" MinWidth="900" MinHeight="600"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="PreferSystemChrome"
@@ -62,7 +62,7 @@
           </Button>
           <Image Source="{StaticResource BrandLogo}" Width="20" Height="20" Margin="0,0,9,0" VerticalAlignment="Center" />
           <TextBlock FontSize="13" VerticalAlignment="Center">
-            <Run Text="Dump" FontWeight="Bold" /><Run Text="Finder" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
+            <Run Text="Bye" FontWeight="Bold" /><Run Text="blue" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
           </TextBlock>
           <Border CornerRadius="8" Padding="6,1,6,2" Margin="9,1,0,0" VerticalAlignment="Center" Background="{DynamicResource BgSubtle}">
             <TextBlock Text="{Binding VersionBadge}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" />

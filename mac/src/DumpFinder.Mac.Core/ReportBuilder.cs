@@ -35,7 +35,7 @@ public static class ReportBuilder
         var sb = new StringBuilder();
         sb.Append("<!doctype html><html lang=\"").Append(Loc.Current).Append("\"><head><meta charset=\"utf-8\">")
           .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-          .Append("<title>Dump Finder — ").Append(H(Loc.S("engine.report_builder.diagnostic_report"))).Append(" — ").Append(DateTime.Now.ToString("yyyy-MM-dd")).Append("</title>")
+          .Append("<title>Byeblue — ").Append(H(Loc.S("engine.report_builder.diagnostic_report"))).Append(" — ").Append(DateTime.Now.ToString("yyyy-MM-dd")).Append("</title>")
           // Same stylesheet as the Windows report (src/Core/ReportBuilder.cs), with the Mac system fonts.
           .Append("<style>:root{--ink:#14121F;--muted:#6F6B85;--line:#E5E2EF;--soft:#F6F5FB;--brand:#5B47F5;--bad:#D33A33;--warn:#A86400;--ok:#0E8A57}")
           .Append("*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}")
@@ -62,7 +62,7 @@ public static class ReportBuilder
           .Append("<path d=\"M134 224H262L250 240L266 256L252 272L262 288H134a22 22 0 0 1-22-22V246a22 22 0 0 1 22-22Z\" fill=\"url(#i)\"/>")
           .Append("<path d=\"M292 214H414a22 22 0 0 1 22 22v20a22 22 0 0 1-22 22H292L282 262L296 246L280 230Z\" fill=\"url(#f)\"/>")
           .Append("<rect x=\"112\" y=\"316\" width=\"288\" height=\"64\" rx=\"22\" fill=\"url(#i)\" opacity=\".85\"/></svg>")
-          .Append("<div><h1>").Append(H(Loc.S("engine.report_builder.diagnostic_report"))).Append("</h1><p>Dump Finder for Mac ").Append(Version).Append(" · ")
+          .Append("<div><h1>").Append(H(Loc.S("engine.report_builder.diagnostic_report"))).Append("</h1><p>Byeblue for Mac ").Append(Version).Append(" · ")
           .Append(H(DateTime.Now.ToString("f", Loc.Culture))).Append("</p></div></header>");
 
         // Summary
@@ -166,7 +166,7 @@ public static class ReportBuilder
         var hw = r.Hardware;
         var root = new JsonObject
         {
-            ["app"] = "Dump Finder for Mac",
+            ["app"] = "Byeblue for Mac",
             ["version"] = Version,
             ["generated"] = DateTime.Now.ToString("o", CultureInfo.InvariantCulture),
             ["score"] = s.Score,
@@ -203,7 +203,7 @@ public static class ReportBuilder
         var hw = r.Hardware;
         var crashes = Recent(s).ToList();
         var sb = new StringBuilder();
-        sb.AppendLine("## Dump Finder for Mac — " + Loc.S("engine.report_builder.diagnostic_report"));
+        sb.AppendLine("## Byeblue for Mac — " + Loc.S("engine.report_builder.diagnostic_report"));
         sb.AppendLine();
         sb.AppendLine($"**{s.Score} / 100** · {Level(s.Score).Text} · {s.VerdictTitle}");
         sb.AppendLine();
@@ -232,7 +232,7 @@ public static class ReportBuilder
     {
         var hw = r.Hardware;
         var sb = new StringBuilder();
-        sb.AppendLine($"Dump Finder for Mac {Version} — {Loc.S("engine.report_builder.diagnostic_report")} — {r.ScannedAt.LocalDateTime.ToString("g", Loc.Culture)}");
+        sb.AppendLine($"Byeblue for Mac {Version} — {Loc.S("engine.report_builder.diagnostic_report")} — {r.ScannedAt.LocalDateTime.ToString("g", Loc.Culture)}");
         sb.AppendLine($"{hw.MachineName} ({hw.ModelId}) · {hw.Chip} · {hw.Memory} · {hw.OsVersion}");
         if (r.Boot.BootTime is { } bt) sb.AppendLine($"{Loc.S("engine.report_builder.last_boot")}: {bt.LocalDateTime.ToString("g", Loc.Culture)} · {r.Boot.BootReason} · {r.Boot.ShutdownReason}");
         sb.AppendLine();

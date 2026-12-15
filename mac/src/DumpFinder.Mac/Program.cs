@@ -11,7 +11,7 @@ internal static class Program
         // Development check of the notification bridge (run from the .app bundle).
         if (args.Length > 0 && args[0] == "--notify-test")
         {
-            bool ok = MacNative.Notify("Dump Finder", "Test notification");
+            bool ok = MacNative.Notify("Byeblue", "Test notification");
             Thread.Sleep(1500);
             Console.WriteLine($"posted={ok} delivered={MacNative.DeliveredCount()}");
             return ok ? 0 : 1;

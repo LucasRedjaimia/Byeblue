@@ -2,13 +2,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:DumpFinder.Mac"
              x:Class="DumpFinder.Mac.App"
-             Name="Dump Finder"
+             Name="Byeblue"
              RequestedThemeVariant="Default">
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://DumpFinder/Themes/Tokens.axaml" />
-        <ResourceInclude Source="avares://DumpFinder/Themes/Icons.axaml" />
+        <ResourceInclude Source="avares://Byeblue/Themes/Tokens.axaml" />
+        <ResourceInclude Source="avares://Byeblue/Themes/Icons.axaml" />
       </ResourceDictionary.MergedDictionaries>
       <local:IconConverter x:Key="Icon" />
       <local:IndentConverter x:Key="Indent" />
@@ -47,6 +47,6 @@
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="avares://DumpFinder/Themes/Controls.axaml" />
+    <StyleInclude Source="avares://Byeblue/Themes/Controls.axaml" />
   </Application.Styles>
 </Application>

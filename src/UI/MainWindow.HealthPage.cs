@@ -741,7 +741,7 @@ namespace WinCrashDoctor
             string dt = BackupManager.GetSnapshotDateDisplay();
             var ans = MessageBox.Show(this,
                 Localizer.F("health.restore_all_registry_keys_to_their", dt),
-                "Dump Finder", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
             if (ans != MessageBoxResult.Yes) return;
 
@@ -767,7 +767,7 @@ namespace WinCrashDoctor
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("========================================================================");
-            sb.AppendLine("  DUMP FINDER 6 — FULL SYSTEM DIAGNOSTIC REPORT");
+            sb.AppendLine("  BYEBLUE 6 — FULL SYSTEM DIAGNOSTIC REPORT");
             sb.AppendLine("  Date        : " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)); // unambiguous in an English report
             sb.AppendLine("========================================================================");
             sb.AppendLine("CPU           : " + res.Hardware.CpuName);

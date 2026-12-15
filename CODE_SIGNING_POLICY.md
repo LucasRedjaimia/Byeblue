@@ -6,13 +6,13 @@
 
 ## What is signed
 
-Only `DumpFinder-<version>.exe`, the Windows app, attached to the [releases of this repository](https://github.com/LucasRedjaimia/DumpFinder/releases). The publisher Windows shows will be **SignPath Foundation**.
+Only `Byeblue-<version>.exe`, the Windows app, attached to the [releases of this repository](https://github.com/LucasRedjaimia/Byeblue/releases). The publisher Windows shows will be **SignPath Foundation**.
 
 - The exe is built by [GitHub Actions](.github/workflows/release.yml) on a GitHub-hosted machine, from a version tag that is on the `main` branch. An exe built on a developer's PC is never signed.
 - Third-party libraries are embedded unmodified in the exe. They are listed in the [README](README.md#third-party-components).
 - Once signing is on, the workflow does not publish a release whose signature is missing or invalid.
 
-Dump Finder for Mac is not covered by this policy.
+Byeblue for Mac is not covered by this policy.
 
 ## Roles
 
@@ -29,4 +29,4 @@ See the [privacy policy](PRIVACY.md).
 
 ## Report a problem
 
-If a signed file looks wrong or does something it should not, [open an issue](https://github.com/LucasRedjaimia/DumpFinder/issues).
+If a signed file looks wrong or does something it should not, [open an issue](https://github.com/LucasRedjaimia/Byeblue/issues).

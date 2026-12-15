@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Publishes a new Dump Finder for Mac version on GitHub: bumps the Mac version, builds and signs the .app,
-# commits, tags mac-v<version>, pushes and creates the GitHub release with DumpFinder-mac-<version>.zip.
+# Publishes a new Byeblue for Mac version on GitHub: bumps the Mac version, builds and signs the .app,
+# commits, tags mac-v<version>, pushes and creates the GitHub release with Byeblue-mac-<version>.zip.
 #
 # Usage:  mac/release.sh 0.2.0 [--draft]
 #   Release notes are read from mac/release-notes/v<version>.md (Markdown). If the file does not exist yet,
@@ -52,22 +52,22 @@ grep -q "<Version>$VERSION</Version>" "$PROJ" || { echo "Version pattern not fou
 
 # 4. Build, self-test, sign (and notarize when DEVELOPER_ID + NOTARY_PROFILE are set)
 "$MAC/build.sh"
-ZIP="$MAC/out/DumpFinder-mac-$VERSION.zip"
-BUILT="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$MAC/out/Dump Finder.app/Contents/Info.plist")"
+ZIP="$MAC/out/Byeblue-mac-$VERSION.zip"
+BUILT="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$MAC/out/Byeblue.app/Contents/Info.plist")"
 [[ "$BUILT" == "$VERSION" ]] || { echo "Built app reports $BUILT, expected $VERSION" >&2; exit 1; }
 
 # 5. Commit, tag, push (only the Mac folder: Windows files are released by release.ps1)
 git add -A mac
 # Nothing to commit when the version was already set (e.g. the first release): tag the current commit.
-git diff --cached --quiet -- mac || git commit -m "Dump Finder for Mac $VERSION"
-git tag -a "$TAG" -m "Dump Finder for Mac $VERSION"
+git diff --cached --quiet -- mac || git commit -m "Byeblue for Mac $VERSION"
+git tag -a "$TAG" -m "Byeblue for Mac $VERSION"
 git push origin HEAD
 git push origin "$TAG"
 
 # 6. GitHub release with the zipped .app, never marked Latest
-gh release create "$TAG" "$ZIP" --title "Dump Finder for Mac $VERSION" --notes-file "$NOTES" \
+gh release create "$TAG" "$ZIP" --title "Byeblue for Mac $VERSION" --notes-file "$NOTES" \
     --verify-tag --latest=false $DRAFT
 
 echo
-echo "Released Dump Finder for Mac $VERSION ($TAG)"
+echo "Released Byeblue for Mac $VERSION ($TAG)"
 echo "SHA-256 of $(basename "$ZIP"): $(shasum -a 256 "$ZIP" | cut -d' ' -f1)"

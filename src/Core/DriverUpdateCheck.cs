@@ -150,7 +150,7 @@ namespace WinCrashDoctor
             object session = Activator.CreateInstance(sessionType);
             try
             {
-                Set(session, "ClientApplicationID", "Dump Finder");
+                Set(session, "ClientApplicationID", "Byeblue");
                 object searcher = Call(session, "CreateUpdateSearcher");
                 Set(searcher, "ServerSelection", 2); // ssWindowsUpdate: the public catalog, even on a WSUS-managed PC
                 Set(searcher, "Online", true);

@@ -158,7 +158,7 @@ public sealed partial class MainViewModel
     public bool UpdateVisible => Update is not null;
     /// <summary>Capture harness: shows the card for a sample release.</summary>
     public void PreviewUpdate(UpdateInfo info) => Update = info;
-    public string UpdateTitle => Update is null ? "" : "Dump Finder " + Update.Version.ToString(3);
+    public string UpdateTitle => Update is null ? "" : "Byeblue " + Update.Version.ToString(3);
     public string UpdateSub => Update is null ? "" : Loc.S("updates.you_are_using_version") + UpdateChecker.CurrentVersionText
         + (Update.PublishedAt is { } d ? Loc.S("updates.released_on") + d.ToString("d", Loc.Culture) : "");
     public string UpdateDownloadText => Update is null ? "" : Loc.S("updates.download") + Update.Version.ToString(3);

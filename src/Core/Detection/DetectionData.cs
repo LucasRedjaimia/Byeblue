@@ -160,7 +160,7 @@ namespace WinCrashDoctor.Detection
                     ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
                 using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = MaxBytes + 1 })
                 {
-                    http.DefaultRequestHeaders.UserAgent.ParseAdd("DumpFinder-UpdateCheck");
+                    http.DefaultRequestHeaders.UserAgent.ParseAdd("Byeblue-UpdateCheck");
                     using (HttpResponseMessage resp = await http.GetAsync(RawUrl, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
                     {
                         if (!resp.IsSuccessStatusCode) return null;

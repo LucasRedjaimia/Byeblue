@@ -18,7 +18,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
-      - src/DumpFinder.csproj
+      - src/Byeblue.csproj
 
 permissions:
   contents: read
@@ -54,19 +54,19 @@ jobs:
           dotnet-version: 8.0.x
 
       # No package cache here, unlike CI: a release restores its packages from nuget.org.
-      - name: Build Dump Finder
+      - name: Build Byeblue
         id: build
         shell: pwsh
         run: |
-          dotnet build src/DumpFinder.csproj -c Release -nologo -v:minimal -warnaserror -o out
+          dotnet build src/Byeblue.csproj -c Release -nologo -v:minimal -warnaserror -o out
           if ($LASTEXITCODE -ne 0) { throw "Build failed" }
-          $fileVersion = [version](Get-Item out/DumpFinder.exe).VersionInfo.FileVersion
+          $fileVersion = [version](Get-Item out/Byeblue.exe).VersionInfo.FileVersion
           $version = $fileVersion.ToString(3)
           if ($env:GITHUB_REF -like 'refs/tags/*' -and $env:GITHUB_REF_NAME -ne "v$version") {
             throw "Tag $env:GITHUB_REF_NAME does not match the built version $version"
           }
           New-Item -ItemType Directory -Force release | Out-Null
-          Copy-Item out/DumpFinder.exe "release/DumpFinder-$version.exe"
+          Copy-Item out/Byeblue.exe "release/Byeblue-$version.exe"
           "version=$version" >> $env:GITHUB_OUTPUT
 
       # The full self-tests run in CI on every push to main; this only checks that this very exe starts and works.
@@ -76,7 +76,7 @@ jobs:
           VERSION: ${{ steps.build.outputs.version }}
         run: |
           $report = Join-Path $PWD 'parse.txt'
-          $p = Start-Process -FilePath (Resolve-Path "release/DumpFinder-$env:VERSION.exe") -ArgumentList '--parse-selftest', $report -PassThru -NoNewWindow
+          $p = Start-Process -FilePath (Resolve-Path "release/Byeblue-$env:VERSION.exe") -ArgumentList '--parse-selftest', $report -PassThru -NoNewWindow
           $null = $p.Handle
           $p.WaitForExit()
           if (Test-Path $report) { Get-Content $report -Encoding utf8 }
@@ -119,7 +119,7 @@ jobs:
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          $s = Get-AuthenticodeSignature "signed/DumpFinder-$env:VERSION.exe"
+          $s = Get-AuthenticodeSignature "signed/Byeblue-$env:VERSION.exe"
           Write-Host "Status: $($s.Status) · $($s.StatusMessage)"
           Write-Host "Signed by: $($s.SignerCertificate.Subject)"
           if ($s.Status -eq 'Valid') { exit 0 }
@@ -161,16 +161,16 @@ jobs:
           SIGNED: ${{ needs.sign.result == 'success' }}
           DRAFT: ${{ inputs.draft }}
         run: |
-          exe="asset/DumpFinder-$VERSION.exe"
+          exe="asset/Byeblue-$VERSION.exe"
           cp "release-notes/v$VERSION.md" notes.md
           if [ "$SIGNED" = true ]; then
             printf '\n\n[Code signing policy](https://github.com/%s/blob/main/CODE_SIGNING_POLICY.md)\n' "$GITHUB_REPOSITORY" >> notes.md
           fi
-          args=(--title "Dump Finder $VERSION" --notes-file notes.md --verify-tag --latest)
+          args=(--title "Byeblue $VERSION" --notes-file notes.md --verify-tag --latest)
           if [ "$DRAFT" = true ]; then args+=(--draft); fi
           gh release create "v$VERSION" "$exe" --repo "$GITHUB_REPOSITORY" "${args[@]}"
           {
-            echo "Dump Finder $VERSION (signed: $SIGNED, draft: $DRAFT)"
+            echo "Byeblue $VERSION (signed: $SIGNED, draft: $DRAFT)"
             echo
             echo "SHA-256: \`$(sha256sum "$exe" | cut -d' ' -f1)\`"
           } >> "$GITHUB_STEP_SUMMARY"

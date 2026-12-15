@@ -1,4 +1,4 @@
-// gpu-stress: Metal load for Dump Finder's stability test (Windows: Direct3D 11 compute in src/Core/Stress/GpuStress.cs).
+// gpu-stress: Metal load for Byeblue's stability test (Windows: Direct3D 11 compute in src/Core/Stress/GpuStress.cs).
 // Usage: gpu-stress <seconds>
 // Runs the same deterministic compute kernel again and again over a large buffer and compares every pass with the
 // first one: a GPU that computes a different result for the same input is unstable (heat, power, faulty silicon).

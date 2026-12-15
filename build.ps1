@@ -1,17 +1,17 @@
-# Builds Dump Finder (.NET Framework 4.8, single exe) with the .NET SDK.
+# Builds Byeblue (.NET Framework 4.8, single exe) with the .NET SDK.
 # Usage: .\build.ps1 [-Configuration Release|Debug] [-Zip] [-Icon]
 #   -Icon  regenerates src\Assets\dumpfinder.ico from branding\make-icon.ps1 first
 param(
     [ValidateSet("Release", "Debug")][string]$Configuration = "Release",
     [switch]$NoZip,   # kept for compatibility: no zip is the default now
-    [switch]$Zip,     # also write DumpFinder_v<version>.zip
+    [switch]$Zip,     # also write Byeblue_v<version>.zip
     [switch]$Icon
 )
 
 $ErrorActionPreference = "Stop"
 $projDir   = $PSScriptRoot
-$csproj    = Join-Path $projDir "src\DumpFinder.csproj"
-$outExe    = Join-Path $projDir "DumpFinder.exe"
+$csproj    = Join-Path $projDir "src\Byeblue.csproj"
+$outExe    = Join-Path $projDir "Byeblue.exe"
 # Kept for existing MCP client configs that still point at the legacy name.
 $compatExe = Join-Path $projDir "WinCrashDoctor.exe"
 
@@ -27,14 +27,14 @@ if ($Icon) {
 }
 
 # 2. Stop running instances so the executables are not locked
-Get-Process DumpFinder, WinCrashDoctor -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-Process Byeblue, DumpFinder, WinCrashDoctor -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 300
 
 # 3. Build
 & $dotnet build $csproj -c $Configuration -nologo -v:minimal
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed with exit code $LASTEXITCODE" }
 
-$built = Join-Path $projDir "src\bin\$Configuration\DumpFinder.exe"
+$built = Join-Path $projDir "src\bin\$Configuration\Byeblue.exe"
 if (-not (Test-Path $built)) { throw "Build output not found: $built" }
 
 # 4. Publish next to the script (+ legacy mirror) and zip
@@ -49,7 +49,7 @@ foreach ($target in $outExe, $compatExe) {
 
 $version = (Get-Item $outExe).VersionInfo.ProductVersion
 if ($Zip -and -not $NoZip) {
-    $zipPath = Join-Path $projDir ("DumpFinder_v{0}.zip" -f $version)
+    $zipPath = Join-Path $projDir ("Byeblue_v{0}.zip" -f $version)
     Compress-Archive -Path $outExe -DestinationPath $zipPath -Force
 }
 

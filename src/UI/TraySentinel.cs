@@ -65,7 +65,7 @@ namespace WinCrashDoctor
             _miScan.Text = Localizer.S("tray_sentinel.rescan_system");
             _miExit.Text = Localizer.S("tray_sentinel.quit");
             if (_notifyIcon != null)
-                _notifyIcon.Text = "Dump Finder — " + Localizer.S("tray_sentinel.sentinel_active");
+                _notifyIcon.Text = "Byeblue — " + Localizer.S("tray_sentinel.sentinel_active");
         }
 
         /// <summary>
@@ -85,7 +85,7 @@ namespace WinCrashDoctor
             _minimizedHintShown = true;
             _notifyIcon.ShowBalloonTip(
                 2800,
-                "Dump Finder",
+                "Byeblue",
                 Localizer.S("tray_sentinel.sentinel_active_in_the_background_0"),
                 ToolTipIcon.Info);
         }

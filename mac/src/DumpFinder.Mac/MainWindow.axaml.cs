@@ -245,7 +245,7 @@ public partial class MainWindow : Window, IPlatform
     }
 
     /// <summary>A made-up release to render the update card (capture only, never offered).</summary>
-    static UpdateInfo SampleUpdate() => new(new Version(9, 9, 0), "mac-v9.9.0", "Dump Finder for Mac 9.9.0",
+    static UpdateInfo SampleUpdate() => new(new Version(9, 9, 0), "mac-v9.9.0", "Byeblue for Mac 9.9.0",
         "## What's new\n- Sample release notes rendered as on Windows\n  - nested bullet\n- **Bold** and `code` are dropped, [links](https://example.com) keep their text\n\n## Fixes\n- Another line",
         UpdateChecker.RepoUrl + "/releases", UpdateChecker.RepoUrl + "/releases", DateTime.Now);
 

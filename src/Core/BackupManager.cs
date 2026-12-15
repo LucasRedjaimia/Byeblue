@@ -151,7 +151,7 @@ namespace WinCrashDoctor
                 using (ManagementClass mc = new ManagementClass(scope, path, new ObjectGetOptions()))
                 {
                     ManagementBaseObject inParams = mc.GetMethodParameters("CreateRestorePoint");
-                    inParams["Description"] = "Dump Finder Safety Point (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")";
+                    inParams["Description"] = "Byeblue Safety Point (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")";
                     inParams["RestorePointType"] = 12; // MODIFY_SETTINGS
                     inParams["EventType"] = 100;       // BEGIN_SYSTEM_CHANGE
                     ManagementBaseObject outParams = mc.InvokeMethod("CreateRestorePoint", inParams, null);

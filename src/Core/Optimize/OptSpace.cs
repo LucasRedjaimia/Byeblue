@@ -291,7 +291,7 @@ namespace WinCrashDoctor.Optimize
             ".wslconfig", ".npmrc", ".pypirc"
         };
 
-        /// <summary>Profile folders kept with everything inside: keys, credentials, Windows' and Store apps' data, Dump Finder's data.</summary>
+        /// <summary>Profile folders kept with everything inside: keys, credentials, Windows' and Store apps' data, Byeblue's data.</summary>
         private static readonly string[] ProfileTree =
         {
             ".ssh", ".gnupg", ".aws", ".azure", ".kube",

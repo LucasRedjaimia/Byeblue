@@ -1,4 +1,4 @@
-# Publishes a new Dump Finder version on GitHub: bumps the version, checks that it builds, commits, tags, pushes,
+# Publishes a new Byeblue version on GitHub: bumps the version, checks that it builds, commits, tags, pushes,
 # then starts the "Release (Windows)" workflow on the tag. The workflow (.github/workflows/release.yml) builds the
 # published exe from the tagged source, has it signed when signing is set up, and creates the GitHub release.
 # The exe built here is never published. Users get the "new version" card at next launch.
@@ -75,26 +75,26 @@ Set-InFile "src\Core\McpServer.cs" 'ServerVersion = "[\d\.]+"' "ServerVersion = 
 # 4. Build (a check before tagging: GitHub builds the published exe)
 & (Join-Path $root "build.ps1") -NoZip
 if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Build failed" }
-$exe = Join-Path $root "DumpFinder.exe"
+$exe = Join-Path $root "Byeblue.exe"
 $built = (Get-Item $exe).VersionInfo.FileVersion
 if ($built -ne "$Version.0") { throw "Built exe reports $built, expected $Version.0" }
 
 # 5. Commit, tag, push
 Invoke-Native "git add" { git add -A }
 Invoke-Native "git commit" { git commit -m "Version $Version" }
-Invoke-Native "git tag" { git tag -a "v$Version" -m "Dump Finder $Version" }
+Invoke-Native "git tag" { git tag -a "v$Version" -m "Byeblue $Version" }
 Invoke-Native "git push" { git push origin HEAD }
 Invoke-Native "git push (tag)" { git push origin "v$Version" }
 
-# 6. Build, sign and publish on GitHub, from the tag. The exe is named after its version (DumpFinder-6.4.1.exe, like
-# the Mac zip). With one name for every release, browsers saved updates as "DumpFinder (1).exe", "DumpFinder (2).exe"…
-# next to the old DumpFinder.exe, and opening DumpFinder.exe started the old version again. Installed apps take the
+# 6. Build, sign and publish on GitHub, from the tag. The exe is named after its version (Byeblue-6.4.1.exe, like
+# the Mac zip). With one name for every release, browsers saved updates as "Byeblue (1).exe", "Byeblue (2).exe"…
+# next to the old Byeblue.exe, and opening Byeblue.exe started the old version again. Installed apps take the
 # first .exe asset whatever its name, so every version (6.0 and later) still finds it.
 $draftValue = if ($Draft) { "true" } else { "false" }
 Invoke-Native "gh workflow run" { & $gh workflow run release.yml --repo $repoSlug --ref "v$Version" -f "draft=$draftValue" }
 
 Write-Output ""
-Write-Output "Tag v$Version pushed. GitHub is now building and publishing Dump Finder ${Version}:"
+Write-Output "Tag v$Version pushed. GitHub is now building and publishing Byeblue ${Version}:"
 Write-Output "https://github.com/$repoSlug/actions/workflows/release.yml"
 Write-Output "The release is public once that run is green. If signing is set up, approve the request on SignPath first."
 Write-Output "If the run failed, start it again from that page (Run workflow, tag v$Version): do not run this script again."

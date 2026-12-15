@@ -11,6 +11,7 @@ namespace WinCrashDoctor
     {
         public static AppLang Current = AppLang.FR;
 
+        /// <summary>Named after the former name of the app and kept: settings, history and undo data carry over.</summary>
         public static string AppDataDir
         {
             get

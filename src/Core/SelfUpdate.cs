@@ -11,13 +11,13 @@ using System.Threading.Tasks;
 namespace WinCrashDoctor
 {
     /// <summary>
-    /// In-app update: downloads the new DumpFinder.exe from this repository's GitHub release, checks it, puts it in
+    /// In-app update: downloads the new Byeblue.exe from this repository's GitHub release, checks it, puts it in
     /// place of the running exe (same path, so the startup entry and MCP configurations keep working) and restarts.
     ///
     /// Windows refuses to delete a running exe but lets it be renamed on the same volume: the running file becomes
     /// "&lt;name&gt;.old_&lt;random&gt;.exe", the new one takes its name, and the next launch deletes the old one.
     /// Checks before anything is replaced: the file comes from this repository (redirects only to GitHub's download
-    /// hosts), its SHA-256 equals the digest GitHub publishes for the asset, and it is a Dump Finder exe of exactly
+    /// hosts), its SHA-256 equals the digest GitHub publishes for the asset, and it is a Byeblue exe of exactly
     /// the announced version. Anything wrong leaves the current exe untouched.
     /// </summary>
     public static class SelfUpdate
@@ -63,7 +63,7 @@ namespace WinCrashDoctor
                 using (var handler = new HttpClientHandler { AllowAutoRedirect = false })
                 using (var http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) })
                 {
-                    http.DefaultRequestHeaders.UserAgent.ParseAdd("DumpFinder-Update");
+                    http.DefaultRequestHeaders.UserAgent.ParseAdd("Byeblue-Update");
                     Uri url = new Uri(u.ExeUrl);
                     for (int hop = 0; ; hop++)
                     {
@@ -111,7 +111,7 @@ namespace WinCrashDoctor
             }
         }
 
-        /// <summary>Null when the file is the announced exe: size, SHA-256 digest, Dump Finder product, exact version.</summary>
+        /// <summary>Null when the file is the announced exe: size, SHA-256 digest, Byeblue product, exact version.</summary>
         public static string Verify(string file, UpdateInfo u)
         {
             var fi = new FileInfo(file);
@@ -120,7 +120,7 @@ namespace WinCrashDoctor
             if (!string.Equals(hash, u.ExeSha256, StringComparison.OrdinalIgnoreCase)) return "SHA-256 " + hash + " ≠ " + u.ExeSha256;
             FileVersionInfo v;
             try { v = FileVersionInfo.GetVersionInfo(file); } catch (Exception ex) { return "not an exe: " + ex.Message; }
-            if (v.ProductName != "Dump Finder") return "product " + v.ProductName;
+            if (v.ProductName != "Byeblue") return "product " + v.ProductName;
             Version fileVersion = UpdateChecker.ParseVersion(v.FileVersion);
             if (fileVersion == null || fileVersion != u.Version) return "version " + v.FileVersion + " ≠ " + u.Version;
             return null;

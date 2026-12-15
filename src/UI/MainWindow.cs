@@ -103,7 +103,7 @@ namespace WinCrashDoctor
             MinHeight = Math.Min(540, Math.Max(300, workArea.Height));
             Width = Math.Max(MinWidth, Math.Min(1240, workArea.Width));
             Height = Math.Max(MinHeight, Math.Min(820, workArea.Height));
-            Title = "Dump Finder";
+            Title = "Byeblue";
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ApplyLanguageTypography();
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
@@ -120,7 +120,7 @@ namespace WinCrashDoctor
             try
             {
                 Icon = System.Windows.Media.Imaging.BitmapFrame.Create(
-                    new Uri("pack://application:,,,/DumpFinder;component/Assets/dumpfinder.ico", UriKind.Absolute));
+                    new Uri("pack://application:,,,/Byeblue;component/Assets/dumpfinder.ico", UriKind.Absolute));
             }
             catch (Exception ex) { Log.Warn(ex); }
 
@@ -168,7 +168,7 @@ namespace WinCrashDoctor
             {
                 var ans = MessageBox.Show(this,
                     Localizer.S("main_window.a_stability_test_is_running_yes"),
-                    "Dump Finder", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                    "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (ans != MessageBoxResult.Yes)
                 {
                     e.Cancel = true;
@@ -1043,7 +1043,7 @@ namespace WinCrashDoctor
 
         private void RefreshStaticLabels()
         {
-            Title = "Dump Finder";
+            Title = "Byeblue";
 
             _navLabels[TabHome].Text = Localizer.S("main_window.home");
             _navLabels[TabCrashes].Text = Localizer.S("crashes.crashes");
@@ -1625,7 +1625,7 @@ namespace WinCrashDoctor
             string name = proc == "chrome" ? "Google Chrome" : "Microsoft Edge";
             var ans = MessageBox.Show(this,
                 Localizer.F("main_window.close_gracefully_to_apply_this_setting", name),
-                "Dump Finder", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (ans != MessageBoxResult.Yes) return false;
             await Task.Run(() => DiagnosticsEngine.CloseProcessGracefully(proc));
             return true;
@@ -1792,7 +1792,7 @@ namespace WinCrashDoctor
         {
             string reg =
                 "Windows Registry Editor Version 5.00\r\n\r\n" +
-                "; Dump Finder v6 Registry Pack\r\n" +
+                "; Byeblue v6 Registry Pack\r\n" +
                 "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\Dwm]\r\n" +
                 "\"OverlayTestMode\"=dword:00000005\r\n" +
                 "\"OverlayMinFPS\"=dword:00000000\r\n\r\n" +
@@ -1805,14 +1805,14 @@ namespace WinCrashDoctor
                 "[HKEY_CURRENT_USER\\System\\GameConfigStore]\r\n" +
                 "\"GameDVR_Enabled\"=dword:00000000\r\n";
 
-            SaveRegSnippet("dumpfinder_pack", reg);
+            SaveRegSnippet("byeblue_pack", reg);
         }
 
         private void OnSaveReportClick(object sender, RoutedEventArgs e)
         {
             SaveFileDialog sfd = new SaveFileDialog
             {
-                FileName = "DumpFinder_Report_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".txt",
+                FileName = "Byeblue_Report_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".txt",
                 Filter = "Text Report (*.txt)|*.txt"
             };
             if (sfd.ShowDialog(this) == true)
@@ -1843,7 +1843,7 @@ namespace WinCrashDoctor
             {
                 var ans = MessageBox.Show(this,
                     Localizer.S("main_window.restart_as_admin_stops_the_test"),
-                    "Dump Finder", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                    "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
                 if (ans != MessageBoxResult.Yes) return;
             }
             if (Elevation.RestartAppElevated())

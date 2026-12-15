@@ -135,7 +135,7 @@ namespace WinCrashDoctor.Detection
 
         /// <summary>
         /// Drivers found on this PC that only the downloaded data knows: shown under Hardware › Conflicts as a
-        /// read-only warning (no fix button, no op), since Dump Finder only disables drivers of its embedded catalog.
+        /// read-only warning (no fix button, no op), since Byeblue only disables drivers of its embedded catalog.
         /// </summary>
         public static IEnumerable<ConflictCheckItem> WarningItems()
         {
@@ -206,7 +206,7 @@ namespace WinCrashDoctor.Detection
         }
 
         /// <summary>
-        /// Startup type the driver had before Dump Finder disabled it, read from the change journal (a driver that
+        /// Startup type the driver had before Byeblue disabled it, read from the change journal (a driver that
         /// loaded at boot, Start 0/1/2, must not come back as "demand start"). 3 when unknown.
         /// </summary>
         private static int StartBeforeDisable(string service)

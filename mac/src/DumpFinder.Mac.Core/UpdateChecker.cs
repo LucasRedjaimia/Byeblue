@@ -22,7 +22,7 @@ public sealed record NoteLine(string Text, bool Heading, int Indent, bool Spacer
 public static partial class UpdateChecker
 {
     public const string Owner = "LucasRedjaimia";
-    public const string Repo = "DumpFinder";
+    public const string Repo = "Byeblue";
     public const string RepoUrl = "https://github.com/" + Owner + "/" + Repo;
     public const string TagPrefix = "mac-v";
     const string ReleasesApi = "https://api.github.com/repos/" + Owner + "/" + Repo + "/releases?per_page=30";
@@ -50,7 +50,7 @@ public static partial class UpdateChecker
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("DumpFinder-UpdateCheck");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("Byeblue-UpdateCheck");
             http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             using var resp = await http.GetAsync(ReleasesApi, ct).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode) return null;

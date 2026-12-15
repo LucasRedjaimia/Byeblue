@@ -48,7 +48,7 @@ namespace WinCrashDoctor
         public List<CurveTip> Tips = new List<CurveTip>();
     }
 
-    /// <summary>Everything Dump Finder can read about the GPU curve: saved profiles, stock curve, the live one.</summary>
+    /// <summary>Everything Byeblue can read about the GPU curve: saved profiles, stock curve, the live one.</summary>
     public sealed class GpuCurveInfo
     {
         public string GpuId;               // VEN_10DE&DEV_…&BUS_…, the Afterburner profile name

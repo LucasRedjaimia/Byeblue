@@ -41,7 +41,7 @@ namespace WinCrashDoctor.Optimize
                 sb.AppendLine("   " + (e.Enabled ? "ON " : "off") + " · " + e.Name + " · " + (e.Publisher ?? "?") + " · " + e.Scope + (e.Admin ? " (admin)" : ""));
                 expect("op retrouvée pour « " + e.Name + " »", OptOps.Title(e.Op(true)) != null && OptOps.NeedsAdmin(e.Op(true)) == e.Admin);
             }
-            var fake = new StartupEntry { Scope = "cu", Name = "DumpFinder-introuvable-" + Guid.NewGuid().ToString("N") };
+            var fake = new StartupEntry { Scope = "cu", Name = "Byeblue-introuvable-" + Guid.NewGuid().ToString("N") };
             string fr, en;
             expect("entrée de démarrage inexistante refusée", !OptStartup.Execute(fake.Op(true), out fr, out en));
 

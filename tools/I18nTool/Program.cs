@@ -1,4 +1,4 @@
-﻿// I18nTool: localization helper for Dump Finder's src/Locales (not shipped with the app).
+﻿// I18nTool: localization helper for Byeblue's src/Locales (not shipped with the app).
 // Run with: dotnet run --project tools/I18nTool -- <mode> ...
 //   --check  <srcDir> <localesDir>          keys used in code exist in en.json; every language has every key;
 //                                           placeholders and plural forms are valid (exit code 1 on any problem; used by CI)
