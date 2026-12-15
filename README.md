@@ -2,7 +2,11 @@
 
 [![CI](https://github.com/LucasRedjaimia/Byeblue/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRedjaimia/Byeblue/actions/workflows/ci.yml)
 
-Byeblue helps you understand why a Windows PC crashes (blue screens, GPU timeouts, sudden reboots) and suggests fixes. It was called **Dump Finder** up to version 6.
+Byeblue is a free, open-source Windows app that helps you understand why a PC crashes (blue screens, GPU timeouts, sudden reboots) and suggests fixes.
+
+![Byeblue's Crashes page: a list of five blue screens, and for the selected one the faulting driver (nvlddmkm.sys), an explanation in plain words and the values read from the dump file](docs/crash-diagnosis.png)
+
+*Blue screens recorded on the developer's own PC, as Byeblue shows them.*
 
 **[Download the latest version](https://github.com/LucasRedjaimia/Byeblue/releases/latest)**: a single `Byeblue-<version>.exe`, no installation needed (Windows 10 / 11, 64-bit).
 
@@ -10,22 +14,25 @@ If Windows or your browser warns you about the download, see [Windows warnings](
 
 **Mac (preview)**: [Byeblue for Mac](mac/README.md) for Apple Silicon is in early development, with its own versions: [Mac releases](https://github.com/LucasRedjaimia/Byeblue/releases?q=mac-v&expanded=true).
 
-## Features
+Byeblue was called **Dump Finder** up to version 6.
 
-- **Crashes**: reads the Windows event logs and crash dumps (minidumps), identifies the driver or component involved and explains its common causes.
-- **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Byeblue never writes the curve.
-- **Stability test**: every test checks its own results.
-  - **Tests**: CPU all cores (small / medium / large data set, Normal or Extreme, steady or variable load, integer / SIMD, auto or fixed threads, errors counted per core), CPU core by core (all cores, P-cores or E-cores, 1 or 2 threads per core), Linpack-like matrices (verified by a Freivalds check and run-to-run checksums), memory with presets (standard, extreme, walking bits, bit fade, spikes, heat), CPU + RAM together, GPU compute with a steady, variable or switching load (down to 200 ms), VRAM, Power (CPU + GPU at full load), CPU + GPU load spikes, storage on any drive, and "monitoring only" to record a game session. Quick and thorough suites, Bronze to Platinum **stability certificates** (CPU, memory, GPU, system, system without GPU, 1 h to 12 h) and custom schedules. Safety: thermal cutoffs (CPU, GPU, GPU hot spot, memory junction), stop on error or on a WHEA error, sound alerts. HTML report / certificate export.
-  - **Monitoring**: every sensor LibreHardwareMonitor reads (CPU, GPU, motherboard Super I/O, memory, drives, power supply) with min / max / average, filters and a graph; recorded to CSV during a run. The last readings are saved every few seconds, so after a crash the result shows the "last known status".
-  - **Benchmarks**: CPU single / multi thread, memory bandwidth, cache and RAM latency, storage, compared with previous runs.
-  - **System**: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
-- **Fixes**: well-known Windows settings that stabilise a PC (TDR, MPO, NVMe SSD HMB…), all reversible.
-- **Optimise**: official Windows settings, preinstalled apps, startup programs, temporary file cleanup, and **Storage**: the largest programs (with their own uninstaller), folders (drill-down of the user folder or a whole drive) and files, each with Show in Explorer and Move to Recycle Bin (undoable from Tools › History). Windows, programs, the profile's standard folders, AppData's Microsoft parts and keys only get Show in Explorer.
-- **AI assistant** (optional, with your own API key) and an MCP server.
-- Interface in 14 languages: English, French, Spanish, German, Italian, Portuguese, Polish, Dutch, Turkish, Russian, Ukrainian, Simplified Chinese, Japanese and Korean.
-- Keyboard and screen readers: every control has a name for Narrator / NVDA, **Ctrl+1…7** open the sections, **F5** runs a new scan, **Esc** closes the crash details; Windows contrast themes are followed.
+## What it does
 
-At launch, the app checks GitHub for a newer version and shows what's new with a download link. No update is downloaded or installed automatically. The same check refreshes the [detection data](#detection-data). It can be turned off in **Settings › Updates**.
+- **Explains crashes.** It reads the Windows event logs and crash dumps, names the driver or component involved and lists its common causes.
+- **Checks the hardware.** BIOS, memory, graphics card, SSDs and drivers known to cause problems.
+- **Tests stability.** It puts the processor, memory, graphics card and drives under load, and checks the results for errors.
+- **Applies fixes.** Well-known Windows settings that stabilise a PC, all reversible.
+- **Cleans up.** Temporary files, startup programs, preinstalled apps and the largest files and folders.
+
+An AI assistant is optional and needs your own API key; everything above works without it. The interface is available in 14 languages. See [Features in detail](#features-in-detail) for the full list.
+
+![Stability test page: the list of tests, live CPU and GPU readings, and the result of the last quick test, with 7 of 7 stages passed and no errors found](docs/stability-test.png)
+
+*The stability test, with the result of a real 24-minute quick test on the same PC.*
+
+![Hardware page: BIOS version, memory speed, Resizable BAR and PCIe link, each marked Healthy](docs/hardware.png)
+
+*The hardware checks on the same PC.*
 
 ## Windows warnings
 
@@ -54,9 +61,26 @@ Byeblue is a single file, with no installer:
 
 No account, no telemetry. The [privacy policy](PRIVACY.md) lists every connection the app makes and what it sends.
 
+At launch, the app checks GitHub for a newer version and shows what's new with a download link. No update is downloaded or installed automatically. The same check refreshes the [detection data](#detection-data). It can be turned off in **Settings › Updates**.
+
 ## Code signing policy
 
 Windows releases are not signed yet; an application to SignPath Foundation is being prepared. See the [code signing policy](CODE_SIGNING_POLICY.md) for what will be signed, how it is built and who approves it.
+
+## Features in detail
+
+- **Crashes**: reads the Windows event logs and crash dumps (minidumps), identifies the driver or component involved and explains its common causes.
+- **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Byeblue never writes the curve.
+- **Stability test**: every test checks its own results.
+  - **Tests**: CPU all cores (small / medium / large data set, Normal or Extreme, steady or variable load, integer / SIMD, auto or fixed threads, errors counted per core), CPU core by core (all cores, P-cores or E-cores, 1 or 2 threads per core), Linpack-like matrices (verified by a Freivalds check and run-to-run checksums), memory with presets (standard, extreme, walking bits, bit fade, spikes, heat), CPU + RAM together, GPU compute with a steady, variable or switching load (down to 200 ms), VRAM, Power (CPU + GPU at full load), CPU + GPU load spikes, storage on any drive, and "monitoring only" to record a game session. Quick and thorough suites, Bronze to Platinum **stability certificates** (CPU, memory, GPU, system, system without GPU, 1 h to 12 h) and custom schedules. Safety: thermal cutoffs (CPU, GPU, GPU hot spot, memory junction), stop on error or on a WHEA error, sound alerts. HTML report / certificate export.
+  - **Monitoring**: every sensor LibreHardwareMonitor reads (CPU, GPU, motherboard Super I/O, memory, drives, power supply) with min / max / average, filters and a graph; recorded to CSV during a run. The last readings are saved every few seconds, so after a crash the result shows the "last known status".
+  - **Benchmarks**: CPU single / multi thread, memory bandwidth, cache and RAM latency, storage, compared with previous runs.
+  - **System**: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
+- **Fixes**: well-known Windows settings that stabilise a PC (TDR, MPO, NVMe SSD HMB…), all reversible.
+- **Optimise**: official Windows settings, preinstalled apps, startup programs, temporary file cleanup, and **Storage**: the largest programs (with their own uninstaller), folders (drill-down of the user folder or a whole drive) and files, each with Show in Explorer and Move to Recycle Bin (undoable from Tools › History). Windows, programs, the profile's standard folders, AppData's Microsoft parts and keys only get Show in Explorer.
+- **AI assistant** (optional, with your own API key) and an MCP server.
+- Interface in 14 languages: English, French, Spanish, German, Italian, Portuguese, Polish, Dutch, Turkish, Russian, Ukrainian, Simplified Chinese, Japanese and Korean.
+- Keyboard and screen readers: every control has a name for Narrator / NVDA, **Ctrl+1…7** open the sections, **F5** runs a new scan, **Esc** closes the crash details; Windows contrast themes are followed.
 
 ## Build
 
