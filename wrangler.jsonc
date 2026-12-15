@@ -1,0 +1,10 @@
+// Settings for the presentation site (docs/) on Cloudflare. The app does not use this file.
+{
+  "name": "byeblue",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./docs" },
+  "routes": [
+    { "pattern": "byeblue.app", "custom_domain": true },
+    { "pattern": "www.byeblue.app", "custom_domain": true }
+  ]
+}
