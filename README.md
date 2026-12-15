@@ -10,7 +10,7 @@ Byeblue is a free, open-source Windows app that helps you understand why a PC cr
 
 **[Download the latest version](https://github.com/LucasRedjaimia/Byeblue/releases/latest)**: a single `Byeblue-<version>.exe`, no installation needed (Windows 10 / 11, 64-bit).
 
-**[See the presentation page](https://lucasredjaimia.github.io/Byeblue/)** (also [in French](https://lucasredjaimia.github.io/Byeblue/fr/)).
+**[See the presentation page](https://byeblue.app/)** (also [in French](https://byeblue.app/fr/)).
 
 If Windows or your browser warns you about the download, see [Windows warnings](#windows-warnings).
 

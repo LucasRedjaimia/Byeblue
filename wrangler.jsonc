@@ -3,6 +3,7 @@
   "name": "byeblue",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./docs" },
+  "previews": {},
   "routes": [
     { "pattern": "byeblue.app", "custom_domain": true },
     { "pattern": "www.byeblue.app", "custom_domain": true }
