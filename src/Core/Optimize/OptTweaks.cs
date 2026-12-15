@@ -132,23 +132,13 @@ namespace WinCrashDoctor.Optimize
                 Sets = new[] { Cu(@"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1) }
             },
 
-            // ---------------- Search & widgets
+            // ---------------- Search
             new Tweak
             {
                 Id = "bing_search", Group = OptGroup.Search, Recommended = true,
                 Title = () => Localizer.S("opt_tweaks.remove_bing_results_from_start_search"),
                 Explanation = () => Localizer.S("opt_tweaks.search_only_looks_on_the_pc"),
                 Sets = new[] { CuPolicy(@"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1), CuPolicy(@"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", 0) }
-            },
-            new Tweak
-            {
-                Id = "widgets", Group = OptGroup.Search, Recommended = false,
-                Title = () => Localizer.S("opt_tweaks.turn_off_widgets_taskbar_news_and"),
-                Explanation = () => Localizer.S("opt_tweaks.removes_the_widgets_board_and_the"),
-                // The "Allow widgets" policy (Dsh) is UCPD-protected on Windows 11 24H2+, so it is only tried.
-                // Its Policy CSP default (NewsAndInterests/AllowNewsAndInterests) is the same setting and stays writable.
-                Sets = new[] { LmDefault(@"SOFTWARE\Microsoft\PolicyManager\default\NewsAndInterests\AllowNewsAndInterests", "value", 0, 1),
-                               BestEffort(Lm(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0)) }
             },
 
             // ---------------- Copilot & AI
@@ -221,12 +211,30 @@ namespace WinCrashDoctor.Optimize
             }
         };
 
+        /// <summary>
+        /// Settings the app no longer offers. They cannot be applied any more; they are listed only on a PC where an
+        /// earlier version applied them, to put the Windows default back (card or journal).
+        /// Widgets: recent Windows 11 builds protect the "Allow widgets" policy (Dsh) from other apps with the UCPD
+        /// driver. 6.6.2 wrote the same setting through its Policy CSP default, which went around that protection.
+        /// </summary>
+        internal static readonly Tweak[] Retired =
+        {
+            new Tweak
+            {
+                Id = "widgets", Group = OptGroup.Search, Recommended = false,
+                Title = () => Localizer.S("opt_tweaks.turn_off_widgets_taskbar_news_and"),
+                Explanation = () => Localizer.S("opt_tweaks.widgets_no_longer_offered"),
+                Sets = new[] { LmDefault(@"SOFTWARE\Microsoft\PolicyManager\default\NewsAndInterests\AllowNewsAndInterests", "value", 0, 1),
+                               BestEffort(Lm(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0)) }
+            },
+        };
+
         public static string GroupName(OptGroup g)
         {
             switch (g)
             {
                 case OptGroup.Ads: return Localizer.S("opt_tweaks.ads_and_suggestions");
-                case OptGroup.Search: return Localizer.S("opt_tweaks.search_and_widgets");
+                case OptGroup.Search: return Localizer.S("opt_tweaks.search");
                 case OptGroup.Ai: return Localizer.S("opt_tweaks.copilot_and_ai");
                 case OptGroup.Privacy: return Localizer.S("opt_tweaks.privacy");
                 default: return Localizer.S("opt_tweaks.gaming");
@@ -257,7 +265,7 @@ namespace WinCrashDoctor.Optimize
         public static List<RegistryFixItem> Items()
         {
             var list = new List<RegistryFixItem>();
-            foreach (Tweak t in All)
+            foreach (Tweak t in All.Concat(Retired.Where(IsApplied)))
             {
                 bool applied = IsApplied(t);
                 list.Add(new RegistryFixItem
@@ -284,7 +292,7 @@ namespace WinCrashDoctor.Optimize
 
         public static OptGroup GroupOf(string itemId)
         {
-            Tweak t = All.FirstOrDefault(x => Prefix + x.Id == itemId);
+            Tweak t = All.Concat(Retired).FirstOrDefault(x => Prefix + x.Id == itemId);
             return t != null ? t.Group : OptGroup.Ads;
         }
 
@@ -296,7 +304,7 @@ namespace WinCrashDoctor.Optimize
             apply = op.EndsWith("_apply", StringComparison.Ordinal);
             if (!op.StartsWith(Prefix, StringComparison.Ordinal) || (!apply && !op.EndsWith("_restore", StringComparison.Ordinal))) return null;
             string id = op.Substring(Prefix.Length, op.Length - Prefix.Length - (apply ? 6 : 8));
-            return All.FirstOrDefault(t => t.Id == id);
+            return (apply ? All : All.Concat(Retired)).FirstOrDefault(t => t.Id == id);   // retired settings can only be restored
         }
 
         public static bool IsOp(string op) { bool a; return op != null && FromOp(op, out a) != null; }
@@ -348,7 +356,7 @@ namespace WinCrashDoctor.Optimize
         /// <summary>Lets the journal undo changes to exactly the keys these settings write (and nothing else).</summary>
         public static bool IsTweakKey(string keyPath)
         {
-            return keyPath != null && All.Any(t => t.Sets.Any(s => string.Equals(s.FullKey, keyPath, StringComparison.OrdinalIgnoreCase)));
+            return keyPath != null && All.Concat(Retired).Any(t => t.Sets.Any(s => string.Equals(s.FullKey, keyPath, StringComparison.OrdinalIgnoreCase)));
         }
     }
 }

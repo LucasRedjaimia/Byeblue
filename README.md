@@ -153,6 +153,8 @@ Users see the new version the next time they open the app.
 ## Third-party components
 
 - [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0): CPU temperature, through the [PawnIO](https://pawnio.eu/) driver.
+  It brings [PawnIO modules](https://github.com/namazso/PawnIO.Modules) (LGPL-2.1), [DiskInfoToolkit](https://github.com/Blacktempel/DiskInfoToolkit), [RAMSPDToolkit](https://github.com/Blacktempel/RAMSPDToolkit) and [BlackSharp](https://github.com/Blacktempel/BlackSharp) (MPL-2.0), and [HidSharp](https://software.seekye.com/hidsharp) (Apache-2.0).
 - [Anthropic SDK for C#](https://github.com/anthropics/anthropic-sdk-csharp) (Apache-2.0).
-- [Costura.Fody](https://github.com/Fody/Costura) (MIT): bundles the dependencies into a single executable.
+- [.NET libraries](https://github.com/dotnet) from Microsoft (MIT): the `System.*`, `Microsoft.Bcl.*` and `Microsoft.Extensions.AI.Abstractions` packages the two libraries above depend on.
+- [Costura.Fody](https://github.com/Fody/Costura) and [Fody](https://github.com/Fody/Fody) (MIT): bundle the dependencies into a single executable.
 - Mac app: [Avalonia](https://github.com/AvaloniaUI/Avalonia) (MIT) for the interface, [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT) for the icons.

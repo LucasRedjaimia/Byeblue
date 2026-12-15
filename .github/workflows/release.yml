@@ -163,9 +163,14 @@ jobs:
         run: |
           exe="asset/Byeblue-$VERSION.exe"
           cp "release-notes/v$VERSION.md" notes.md
+          # Every download page links to the policy (a SignPath Foundation condition) and says whether the exe is signed.
+          policy="[Code signing policy](https://github.com/$GITHUB_REPOSITORY/blob/main/CODE_SIGNING_POLICY.md)"
           if [ "$SIGNED" = true ]; then
-            printf '\n\n[Code signing policy](https://github.com/%s/blob/main/CODE_SIGNING_POLICY.md)\n' "$GITHUB_REPOSITORY" >> notes.md
+            state="free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)."
+          else
+            state="this version is not signed yet."
           fi
+          printf '\n\n%s: %s\n' "$policy" "$state" >> notes.md
           args=(--title "Byeblue $VERSION" --notes-file notes.md --verify-tag --latest)
           if [ "$DRAFT" = true ]; then args+=(--draft); fi
           gh release create "v$VERSION" "$exe" --repo "$GITHUB_REPOSITORY" "${args[@]}"
