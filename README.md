@@ -83,7 +83,7 @@ The app has built-in self-tests. Each one writes a report and returns the number
 
 `dotnet run --project tools/I18nTool -- --check src src/Locales` checks the translations (missing keys, placeholders, plural forms).
 
-GitHub Actions runs the build, the translation check and the self-tests (without the GPU stress test) on every pull request and on `main`.
+GitHub Actions runs the build, the translation check and the self-tests (without the GPU stress test) on every pull request and on `main`. The Mac app is built only when its files, or the ones it shares with the Windows app, change.
 
 ## Translations
 
