@@ -1,5 +1,7 @@
-# Publishes a new Dump Finder version on GitHub: bumps the version, builds, commits, tags, pushes
-# and creates the GitHub release with DumpFinder.exe attached. Users get the "new version" card at next launch.
+# Publishes a new Dump Finder version on GitHub: bumps the version, checks that it builds, commits, tags, pushes,
+# then starts the "Release (Windows)" workflow on the tag. The workflow (.github/workflows/release.yml) builds the
+# published exe from the tagged source, has it signed when signing is set up, and creates the GitHub release.
+# The exe built here is never published. Users get the "new version" card at next launch.
 #
 # Usage:  .\release.ps1 -Version 6.1.0
 #   Release notes are read from release-notes\v<Version>.md (Markdown). If the file does not exist yet,
@@ -35,6 +37,9 @@ if ($originUrl -notmatch 'github\.com[:/](?<slug>[^/]+/[^/]+?)(\.git)?/?$') { th
 $repoSlug = $Matches['slug']
 try { Invoke-Native "gh auth status" { & $gh auth status } | Out-Null }
 catch { throw "GitHub CLI is not signed in. Run: gh auth login" }
+# The workflow refuses a tag that is not on main: stop before creating one.
+$branch = (git branch --show-current | Select-Object -First 1)
+if ($branch -ne "main") { throw "Release from main (current branch: $branch)" }
 
 # 1. Release notes
 $notesDir = Join-Path $root "release-notes"
@@ -67,7 +72,7 @@ Set-InFile "src\Program.cs" 'AssemblyVersion\("[\d\.]+"\)' "AssemblyVersion(""$V
 Set-InFile "src\Program.cs" 'AssemblyFileVersion\("[\d\.]+"\)' "AssemblyFileVersion(""$Version.0"")"
 Set-InFile "src\Core\McpServer.cs" 'ServerVersion = "[\d\.]+"' "ServerVersion = ""$Version"""
 
-# 4. Build
+# 4. Build (a check before tagging: GitHub builds the published exe)
 & (Join-Path $root "build.ps1") -NoZip
 if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Build failed" }
 $exe = Join-Path $root "DumpFinder.exe"
@@ -81,25 +86,15 @@ Invoke-Native "git tag" { git tag -a "v$Version" -m "Dump Finder $Version" }
 Invoke-Native "git push" { git push origin HEAD }
 Invoke-Native "git push (tag)" { git push origin "v$Version" }
 
-# 6. GitHub release with the exe, named after its version (DumpFinder-6.4.1.exe, like the Mac zip). With one name
-# for every release, browsers saved updates as "DumpFinder (1).exe", "DumpFinder (2).exe"… next to the old
-# DumpFinder.exe, and opening DumpFinder.exe started the old version again. Installed apps take the first .exe
-# asset whatever its name, so every version (6.0 and later) still finds it.
-# --latest: installed Windows apps read /releases/latest, so it must always be a Windows release
-# (Mac releases are published with --latest=false by mac/release.sh).
-$assetDir = Join-Path ([IO.Path]::GetTempPath()) ("dumpfinder-release-" + [Guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Force $assetDir | Out-Null
-$asset = Join-Path $assetDir "DumpFinder-$Version.exe"
-Copy-Item $exe $asset
-try
-{
-    $ghArgs = @("release", "create", "v$Version", $asset, "--repo", $repoSlug, "--title", "Dump Finder $Version", "--notes-file", $notes, "--verify-tag", "--latest")
-    if ($Draft) { $ghArgs += "--draft" }
-    Invoke-Native "gh release create" { & $gh @ghArgs }
-}
-finally { Remove-Item -Recurse -Force $assetDir -ErrorAction SilentlyContinue }
+# 6. Build, sign and publish on GitHub, from the tag. The exe is named after its version (DumpFinder-6.4.1.exe, like
+# the Mac zip). With one name for every release, browsers saved updates as "DumpFinder (1).exe", "DumpFinder (2).exe"…
+# next to the old DumpFinder.exe, and opening DumpFinder.exe started the old version again. Installed apps take the
+# first .exe asset whatever its name, so every version (6.0 and later) still finds it.
+$draftValue = if ($Draft) { "true" } else { "false" }
+Invoke-Native "gh workflow run" { & $gh workflow run release.yml --repo $repoSlug --ref "v$Version" -f "draft=$draftValue" }
 
-$hash = (Get-FileHash $exe -Algorithm SHA256).Hash
 Write-Output ""
-Write-Output "Released Dump Finder $Version"
-Write-Output "SHA-256 of DumpFinder-$Version.exe: $hash"
+Write-Output "Tag v$Version pushed. GitHub is now building and publishing Dump Finder ${Version}:"
+Write-Output "https://github.com/$repoSlug/actions/workflows/release.yml"
+Write-Output "The release is public once that run is green. If signing is set up, approve the request on SignPath first."
+Write-Output "If the run failed, start it again from that page (Run workflow, tag v$Version): do not run this script again."

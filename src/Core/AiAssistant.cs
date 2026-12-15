@@ -95,7 +95,8 @@ namespace WinCrashDoctor
                     sb.AppendLine(string.Format("- [{0}] ({1}) {2} => {3}", f.Id, f.Status, f.Title, f.CurrentValue));
             }
 
-            return sb.ToString();
+            // Sent to an online AI provider: no account name in paths, no full web addresses.
+            return Privacy.Redact(sb.ToString());
         }
 
         /// <summary>
