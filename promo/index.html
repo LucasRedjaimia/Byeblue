@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><title>Byeblue : vidéo de présentation</title>
+<style>body{margin:0;background:#0B0F18;color:#F4F6FB;font:16px "Segoe UI",sans-serif;display:grid;place-items:center;min-height:100vh;gap:10px}canvas{height:88vh;border-radius:18px}div{display:flex;gap:12px;align-items:center}button{font:inherit;padding:8px 18px;border:0;border-radius:10px;background:#1F5AE8;color:#fff}input{width:300px}</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div><button id="play">Lecture</button><input id="seek" type="range" min="0" max="31" step="0.01" value="0" aria-label="Position"></div>
+<script type="module">
+import { W, H, FPS, DURATION, LANG, WEB, DARK, CROP, load, draw } from './scenes.js';
+import { soundtrack } from './audio.js';
+import { mp4 } from './mp4.js';
+const NAME = WEB ? `loop-${LANG}-${DARK ? 'dark' : 'light'}.mp4` : `byeblue-presentation${LANG === 'fr' ? '' : '-' + LANG}.mp4`;
+const canvas = document.getElementById('c'), c = canvas.getContext('2d', { alpha: false });
+// What gets encoded: the whole frame, or the part kept for the website
+const frame = WEB ? new OffscreenCanvas(CROP.w, CROP.out) : canvas, fc = WEB && frame.getContext('2d', { alpha: false }); if (fc) fc.imageSmoothingQuality = 'high';
+const paint = t => { draw(c, t); if (fc) fc.drawImage(canvas, 0, CROP.y, W, CROP.h, 0, 0, CROP.w, CROP.out); };
+const ready = load().then(() => draw(c, 0));
+
+// Preview
+let ctx, src; const seek = document.getElementById('seek'), play = document.getElementById('play');
+seek.oninput = () => draw(c, +seek.value);
+play.onclick = async () => {
+  if (src) { src.stop(); src = null; play.textContent = 'Lecture'; return; }
+  ctx ??= new AudioContext(); const buffer = await (window.track ??= soundtrack()), from = +seek.value >= DURATION - .1 ? 0 : +seek.value; src = ctx.createBufferSource(); src.buffer = buffer; src.connect(ctx.destination); src.start(0, from); play.textContent = 'Pause'; const t0 = ctx.currentTime - from, me = src;
+  const loop = () => { if (src !== me) return; const t = ctx.currentTime - t0; if (t >= DURATION) { src = null; play.textContent = 'Lecture'; return; } seek.value = t; draw(c, t); requestAnimationFrame(loop); }; loop();
+};
+
+// Used by render.mjs
+window.shots = async (times, cols, scale) => {
+  await ready; const w = Math.round(W * scale), h = Math.round(H * scale), o = new OffscreenCanvas(cols * (w + 8), Math.ceil(times.length / cols) * (h + 8)), x = o.getContext('2d'); x.imageSmoothingQuality = 'high';
+  times.forEach((t, i) => { draw(c, t); const X = i % cols * (w + 8), Y = Math.floor(i / cols) * (h + 8); x.drawImage(canvas, X, Y, w, h); x.fillStyle = '#f0f'; x.font = '16px sans-serif'; x.fillText(t.toFixed(2), X + 6, Y + 18); });
+  await fetch('/save/shots.png', { method: 'POST', body: await o.convertToBlob() }); return o.width + 'x' + o.height;
+};
+window.render = async () => {
+  await ready; const vs = [], as = []; let vc, ac, fail; const error = e => fail = e, bytes = k => { const b = new Uint8Array(k.byteLength); k.copyTo(b); return b; };
+  const ve = new VideoEncoder({ output: (k, m) => { if (m?.decoderConfig) vc = m.decoderConfig; vs.push({ data: bytes(k), dur: 1, key: k.type === 'key', ts: k.timestamp }); }, error });
+  ve.configure({ codec: 'avc1.64002A', width: frame.width, height: frame.height, framerate: FPS, bitrate: WEB ? 11e5 : 14e6, bitrateMode: 'variable', latencyMode: 'quality', hardwareAcceleration: 'prefer-software', avc: { format: 'avc' } });
+  const N = Math.round(DURATION * FPS);
+  for (let i = 0; i < N && !fail; i++) {
+    paint(i / FPS); const f = new VideoFrame(frame, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); ve.encode(f, { keyFrame: i % (WEB ? 90 : 120) === 0 }); f.close();
+    while (ve.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 2)); if (i % 300 === 0) console.log(`image ${i}/${N}`);
+  }
+  await ve.flush(); if (fail) throw fail; if (vs.some((s, i) => i && s.ts <= vs[i - 1].ts)) throw new Error('reordered frames');
+  const cs = vc.colorSpace || {}, code = { bt709: 1, bt470bg: 5, smpte170m: 6, 'iec61966-2-1': 13 }; console.log('colour', JSON.stringify(cs));
+  const u8 = x => Array.from(ArrayBuffer.isView(x) ? new Uint8Array(x.buffer, x.byteOffset, x.byteLength) : new Uint8Array(x));
+  const video = { kind: 'video', scale: FPS, width: frame.width, height: frame.height, samples: vs, config: u8(vc.description), color: [code[cs.primaries] || 1, code[cs.transfer] || 1, code[cs.matrix] || 1, cs.fullRange] };
+  const save = async file => { await fetch('/save/' + NAME, { method: 'POST', body: file }); return `${vs.length} images, ${(file.length / 1e6).toFixed(2)} Mo`; };
+  if (WEB) { // silent, with two stills: the crash (shown while loading) and the diagnosis (reduced motion)
+    for (const [n, t] of [['crash', 1.5], ['diagnosis', 14.2]]) { paint(t); await fetch('/save/' + NAME.replace('.mp4', `-${n}.webp`), { method: 'POST', body: await frame.convertToBlob({ type: 'image/webp', quality: .86 }) }); }
+    return save(mp4([video]));
+  }
+  const buf = await soundtrack(), ch = [buf.getChannelData(0), buf.getChannelData(1)]; let peak = 0, sum = 0; for (const d of ch) for (const v of d) { peak = Math.max(peak, Math.abs(v)); sum += v * v; } console.log('audio peak', peak.toFixed(3), 'rms', Math.sqrt(sum / buf.length / 2).toFixed(3)); const gain = Math.min(1, .92 / peak);
+  const ae = new AudioEncoder({ output: (k, m) => { if (m?.decoderConfig) ac = m.decoderConfig; as.push({ data: bytes(k), dur: 1024, key: true }); }, error }); ae.configure({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 });
+  for (let i = 0; i < buf.length; i += 4800) { const n = Math.min(4800, buf.length - i), d = new Float32Array(n * 2); for (let k = 0; k < 2; k++) for (let j = 0; j < n; j++) d[k * n + j] = ch[k][i + j] * gain; ae.encode(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / .048), data: d })); }
+  await ae.flush(); if (fail) throw fail;
+  return save(mp4([video, { kind: 'audio', scale: 48000, bitrate: 192000, samples: as, config: u8(ac.description) }]));
+};
+/** Plays the finished file back and compares it with the source frames. */
+window.verify = async times => {
+  await ready; const v = document.createElement('video'); v.src = '/promo/' + NAME; v.muted = true; await new Promise((r, e) => { v.onloadeddata = r; v.onerror = () => e(new Error(v.error.message)); }); const s = .3, w = W * s, h = H * s, o = new OffscreenCanvas(times.length * (w + 8), h * 2 + 8), x = o.getContext('2d'), res = [];
+  for (const [i, t] of times.entries()) { v.currentTime = t + .004; await new Promise(r => v.onseeked = r); x.drawImage(v, i * (w + 8), 0, w, h); draw(c, Math.floor((t + .004) * FPS) / FPS); x.drawImage(canvas, i * (w + 8), h + 8, w, h); const a = x.getImageData(i * (w + 8), 0, w, h).data, b = x.getImageData(i * (w + 8), h + 8, w, h).data; let d = 0; for (let k = 0; k < a.length; k++) d += Math.abs(a[k] - b[k]); res.push((d / a.length).toFixed(2)); }
+  const au = await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await (await fetch(v.src)).arrayBuffer()); let last = 0; const e = []; for (let i = 0; i < au.length; i += 48000) { let q = 0; const d = au.getChannelData(0).subarray(i, i + 48000); for (const z of d) q += z * z; e.push(Math.sqrt(q / d.length).toFixed(2)); }
+  await fetch('/save/verify.png', { method: 'POST', body: await o.convertToBlob() }); return JSON.stringify({ duration: v.duration, size: v.videoWidth + 'x' + v.videoHeight, difference: res, audio: au.duration, rmsPerSecond: e.join(' ') });
+};
+window.loaded = true;
+</script></html>
