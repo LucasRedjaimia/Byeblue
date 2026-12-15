@@ -28,3 +28,6 @@ mac/out/
 
 # macOS Finder metadata
 .DS_Store
+
+# Presentation videos, 33 MB each (regenerate with node promo/render.mjs)
+promo/*.mp4
