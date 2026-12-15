@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>DumpFinder.Mac</RootNamespace>
-    <AssemblyName>DumpFinder</AssemblyName>
+    <AssemblyName>Byeblue</AssemblyName>
     <Version>0.3.1</Version>
     <!-- Apple Silicon only, like the Windows build is x64 only. -->
     <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>

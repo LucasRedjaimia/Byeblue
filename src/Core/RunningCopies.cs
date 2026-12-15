@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace WinCrashDoctor
 {
-    /// <summary>Another Dump Finder process running on this session: its exe and version.</summary>
+    /// <summary>Another Byeblue process running on this session: its exe and version.</summary>
     public sealed class RunningCopy
     {
         public int Pid;
@@ -15,13 +15,15 @@ namespace WinCrashDoctor
     }
 
     /// <summary>
-    /// Other Dump Finder processes, so a new version does not leave the old one running: after a manual update
+    /// Other Byeblue processes, so a new version does not leave the old one running: after a manual update
     /// the old exe often keeps living in the tray (Sentinel), and an in-app update must stop every process of the
-    /// exe it replaced. Only processes whose exe is Dump Finder (product name) are considered.
+    /// exe it replaced. Only processes whose exe is Byeblue (product name) are considered.
     /// </summary>
     public static class RunningCopies
     {
-        /// <summary>Dump Finder processes other than this one (exe names "DumpFinder…" or the legacy "WinCrashDoctor").</summary>
+        private static readonly string[] ExeNames = { "Byeblue", "DumpFinder", "WinCrashDoctor" };
+
+        /// <summary>Byeblue processes other than this one (exe names "Byeblue…", or the former "DumpFinder…" and "WinCrashDoctor").</summary>
         public static List<RunningCopy> Find()
         {
             var list = new List<RunningCopy>();
@@ -32,10 +34,10 @@ namespace WinCrashDoctor
                 {
                     if (p.Id == self) continue;
                     string name = p.ProcessName;
-                    if (!name.StartsWith("DumpFinder", StringComparison.OrdinalIgnoreCase) && !name.StartsWith("WinCrashDoctor", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!ExeNames.Any(n => name.StartsWith(n, StringComparison.OrdinalIgnoreCase))) continue;
                     string path = p.MainModule.FileName;              // throws for processes of another user or elevated ones
                     FileVersionInfo v = p.MainModule.FileVersionInfo;
-                    if (v.ProductName != "Dump Finder") continue;
+                    if (!UpdateChecker.IsOurProduct(v.ProductName)) continue;
                     list.Add(new RunningCopy { Pid = p.Id, Path = path, Version = UpdateChecker.ParseVersion(v.FileVersion) });
                 }
                 catch (Exception) { }
@@ -56,7 +58,7 @@ namespace WinCrashDoctor
             return copies.Where(c => paths.Any(p => !string.IsNullOrEmpty(p) && SamePath(c.Path, p))).ToList();
         }
 
-        /// <summary>Ends these processes (they are Dump Finder, its data files are written atomically). Returns how many ended.</summary>
+        /// <summary>Ends these processes (they are Byeblue, its data files are written atomically). Returns how many ended.</summary>
         public static int Close(IEnumerable<RunningCopy> copies)
         {
             int closed = 0;
@@ -72,7 +74,7 @@ namespace WinCrashDoctor
                     }
                 }
                 catch (ArgumentException) { closed++; }                        // already gone
-                catch (Exception ex) { Log.Warn(ex, "close Dump Finder " + c.Pid); }
+                catch (Exception ex) { Log.Warn(ex, "close Byeblue " + c.Pid); }
             }
             return closed;
         }

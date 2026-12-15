@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Dump Finder for Mac (mac/): its own version line, built and self-tested on Apple Silicon.
+  # Byeblue for Mac (mac/): its own version line, built and self-tested on Apple Silicon.
   mac-build-and-test:
     runs-on: macos-latest
     timeout-minutes: 20
@@ -49,12 +49,12 @@ jobs:
       - name: Scan the runner
         run: |
           set +e
-          "mac/out/Dump Finder.app/Contents/MacOS/DumpFinder" --report
+          "mac/out/Byeblue.app/Contents/MacOS/Byeblue" --report
           code=$?
           [ $code -lt 100 ] || exit 1
 
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: DumpFinder-mac
+          name: Byeblue-mac
           path: mac/out/*.zip

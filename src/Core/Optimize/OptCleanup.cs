@@ -19,7 +19,7 @@ namespace WinCrashDoctor.Optimize
 
     /// <summary>
     /// Disk cleanup limited to caches Windows rebuilds on its own. Crash dumps and error reports are never
-    /// touched: they are what Dump Finder diagnoses from.
+    /// touched: they are what Byeblue diagnoses from.
     /// </summary>
     public static class OptCleanup
     {

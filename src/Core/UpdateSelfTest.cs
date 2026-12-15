@@ -23,19 +23,19 @@ namespace WinCrashDoctor
             expect("V7.0.0.0 → 7.0.0", UpdateChecker.ParseVersion("V7.0.0.0") == new Version(7, 0, 0));
             expect("v6.1.0-beta → 6.1.0", UpdateChecker.ParseVersion("v6.1.0-beta") == new Version(6, 1, 0));
             expect("« latest » refusé", UpdateChecker.ParseVersion("latest") == null);
-            expect("lien du repo accepté", UpdateChecker.IsOwnUrl(UpdateChecker.RepoUrl + "/releases/download/v6.1.0/DumpFinder.exe"));
-            expect("lien externe refusé", !UpdateChecker.IsOwnUrl("https://evil.example/DumpFinder.exe"));
-            expect("autre repo refusé", !UpdateChecker.IsOwnUrl("https://github.com/" + UpdateChecker.Owner + "/DumpFinderX/releases"));
+            expect("lien du repo accepté", UpdateChecker.IsOwnUrl(UpdateChecker.RepoUrl + "/releases/download/v6.1.0/Byeblue.exe"));
+            expect("lien externe refusé", !UpdateChecker.IsOwnUrl("https://evil.example/Byeblue.exe"));
+            expect("autre repo refusé", !UpdateChecker.IsOwnUrl("https://github.com/" + UpdateChecker.Owner + "/ByeblueX/releases"));
 
-            string sample = "{\"tag_name\":\"v9.1.0\",\"name\":\"Dump Finder 9.1.0\",\"draft\":false,\"prerelease\":false," +
+            string sample = "{\"tag_name\":\"v9.1.0\",\"name\":\"Byeblue 9.1.0\",\"draft\":false,\"prerelease\":false," +
                             "\"html_url\":\"" + UpdateChecker.RepoUrl + "/releases/tag/v9.1.0\",\"published_at\":\"2026-11-11T10:00:00Z\",\"body\":\"- Nouveau\"," +
-                            "\"assets\":[{\"name\":\"DumpFinder.exe\",\"browser_download_url\":\"" + UpdateChecker.RepoUrl + "/releases/download/v9.1.0/DumpFinder.exe\"}]}";
+                            "\"assets\":[{\"name\":\"Byeblue.exe\",\"browser_download_url\":\"" + UpdateChecker.RepoUrl + "/releases/download/v9.1.0/Byeblue.exe\"}]}";
             UpdateInfo u = UpdateChecker.Parse(sample);
-            expect("release lue (9.1.0, lien vers l'exe)", u != null && u.Version == new Version(9, 1, 0) && u.DownloadUrl.EndsWith("/DumpFinder.exe") && u.Notes == "- Nouveau");
+            expect("release lue (9.1.0, lien vers l'exe)", u != null && u.Version == new Version(9, 1, 0) && u.DownloadUrl.EndsWith("/Byeblue.exe") && u.Notes == "- Nouveau");
             expect("pré-version ignorée", UpdateChecker.Parse(sample.Replace("\"prerelease\":false", "\"prerelease\":true")) == null);
-            // Since 6.4.1 the exe is published as DumpFinder-<version>.exe: the download button must still point to it.
-            UpdateInfo named = UpdateChecker.Parse(sample.Replace("DumpFinder.exe", "DumpFinder-9.1.0.exe"));
-            expect("exe nommé avec sa version (DumpFinder-9.1.0.exe) trouvé", named != null && named.DownloadUrl == UpdateChecker.RepoUrl + "/releases/download/v9.1.0/DumpFinder-9.1.0.exe");
+            // Since 6.4.1 the exe is published as Byeblue-<version>.exe: the download button must still point to it.
+            UpdateInfo named = UpdateChecker.Parse(sample.Replace("Byeblue.exe", "Byeblue-9.1.0.exe"));
+            expect("exe nommé avec sa version (Byeblue-9.1.0.exe) trouvé", named != null && named.DownloadUrl == UpdateChecker.RepoUrl + "/releases/download/v9.1.0/Byeblue-9.1.0.exe");
             UpdateInfo foreign = UpdateChecker.Parse(sample.Replace(UpdateChecker.RepoUrl + "/releases/download", "https://evil.example"));
             expect("asset hors repo remplacé par la page de la release", foreign != null && UpdateChecker.IsOwnUrl(foreign.DownloadUrl));
 
@@ -50,6 +50,8 @@ namespace WinCrashDoctor
             sb.AppendLine();
             sb.AppendLine("=== Démarrage avec Windows (clé Run, registre non touché) ===");
             AutostartCases(expect);
+            expect("ancien nom « Dump Finder » reconnu (démarrage repris, ancienne copie fermée), autre produit refusé",
+                UpdateChecker.IsOurProduct("Byeblue") && UpdateChecker.IsOurProduct("Dump Finder") && !UpdateChecker.IsOurProduct("Notepad"));
 
             sb.AppendLine();
             using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20)))
@@ -80,25 +82,25 @@ namespace WinCrashDoctor
         /// </summary>
         private static void AutostartCases(Action<string, bool> expect)
         {
-            const string installed = @"C:\Users\Me\Apps\Dump Finder\DumpFinder.exe";
-            const string copy = @"C:\Users\Me\Downloads\DumpFinder (3).exe";
-            const string devBuild = @"C:\Code\DumpFinder\src\bin\Release\DumpFinder.exe";
+            const string installed = @"C:\Users\Me\Apps\Byeblue\Byeblue.exe";
+            const string copy = @"C:\Users\Me\Downloads\Byeblue (3).exe";
+            const string devBuild = @"C:\Code\Byeblue\src\bin\Release\Byeblue.exe";
             string registered = Autostart.BuildCommand(installed);
             Func<string, bool> present = p => string.Equals(p, installed, StringComparison.OrdinalIgnoreCase);
             Func<string, bool> gone = p => false;
 
             expect("commande lue : chemin entre guillemets puis --tray", Autostart.ParseExePath(registered) == installed);
-            expect("commande lue : chemin sans guillemets puis --tray", Autostart.ParseExePath(@"C:\Apps\DumpFinder.exe --tray") == @"C:\Apps\DumpFinder.exe");
-            expect("commande mal formée refusée (guillemet non fermé)", Autostart.ParseExePath(@"""C:\Apps\DumpFinder.exe --tray") == null);
+            expect("commande lue : chemin sans guillemets puis --tray", Autostart.ParseExePath(@"C:\Apps\Byeblue.exe --tray") == @"C:\Apps\Byeblue.exe");
+            expect("commande mal formée refusée (guillemet non fermé)", Autostart.ParseExePath(@"""C:\Apps\Byeblue.exe --tray") == null);
             expect("commande mal formée refusée (pas un .exe)", Autostart.ParseExePath(@"""C:\Apps\notes.txt"" --tray") == null);
             expect("commande mal formée refusée (chemin vide)", Autostart.ParseExePath(@""""" --tray") == null);
-            expect("commande mal formée refusée (chemin relatif)", Autostart.ParseExePath(@"""DumpFinder.exe"" --tray") == null);
+            expect("commande mal formée refusée (chemin relatif)", Autostart.ParseExePath(@"""Byeblue.exe"" --tray") == null);
 
             expect("autre copie lancée, exe enregistré présent → entrée conservée", !Autostart.ShouldRepoint(registered, copy, present));
             expect("build de dev lancé, exe enregistré présent → entrée conservée", !Autostart.ShouldRepoint(registered, devBuild, present));
             expect("exe enregistré déplacé ou supprimé → entrée repointée", Autostart.ShouldRepoint(registered, copy, gone));
             expect("même exe (casse différente) → rien à réécrire", !Autostart.ShouldRepoint(registered, installed.ToUpperInvariant(), gone));
-            expect("entrée mal formée → repointée", Autostart.ShouldRepoint(@"""C:\Apps\DumpFinder.exe --tray", copy, present));
+            expect("entrée mal formée → repointée", Autostart.ShouldRepoint(@"""C:\Apps\Byeblue.exe --tray", copy, present));
             expect("option désactivée (pas d'entrée) → rien", !Autostart.ShouldRepoint(null, copy, gone));
             expect("valeur sans --tray (pas la nôtre) → rien", !Autostart.ShouldRepoint(@"""" + installed + @"""", copy, gone));
             expect("vérification du fichier en échec → entrée conservée",
@@ -113,8 +115,8 @@ namespace WinCrashDoctor
                 !Autostart.ShouldRepoint(registered, devBuild, present, p => v650, v650) && !Autostart.ShouldRepoint(registered, copy, present, p => v650, v640));
             expect("version de l'exe enregistré illisible → entrée conservée",
                 !Autostart.ShouldRepoint(registered, copy, present, p => null, v650) && !Autostart.ShouldRepoint(registered, copy, present, p => { throw new IOException(); }, v650));
-            expect("version lue sur un vrai exe (celui-ci)", Autostart.DumpFinderVersionOf(SelfUpdate.ExePath) == UpdateChecker.CurrentVersion
-                && Autostart.DumpFinderVersionOf(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe")) == null);
+            expect("version lue sur un vrai exe (celui-ci)", Autostart.ByeblueVersionOf(SelfUpdate.ExePath) == UpdateChecker.CurrentVersion
+                && Autostart.ByeblueVersionOf(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe")) == null);
 
             // Other running copies: the older ones (left by a manual update) and those of a replaced exe (in-app update).
             var copies = new[]
@@ -122,12 +124,12 @@ namespace WinCrashDoctor
                 new RunningCopy { Pid = 1, Path = copy, Version = v640 },
                 new RunningCopy { Pid = 2, Path = installed, Version = v650 },
                 new RunningCopy { Pid = 3, Path = devBuild, Version = null },
-                new RunningCopy { Pid = 4, Path = @"C:\Users\Me\Apps\Dump Finder\DumpFinder.old_1234abcd.exe", Version = v640 }
+                new RunningCopy { Pid = 4, Path = @"C:\Users\Me\Apps\Byeblue\Byeblue.old_1234abcd.exe", Version = v640 }
             };
             expect("copies plus anciennes trouvées (6.4.0), ni la même version ni une version illisible",
                 RunningCopies.OlderThan(copies, v650).Select(c => c.Pid).SequenceEqual(new[] { 1, 4 }));
             expect("copies d'un exe remplacé trouvées par leur chemin (actuel ou mis de côté)",
-                RunningCopies.From(copies, installed.ToUpperInvariant(), @"C:\Users\Me\Apps\Dump Finder\DumpFinder.old_1234abcd.exe").Select(c => c.Pid).SequenceEqual(new[] { 2, 4 }));
+                RunningCopies.From(copies, installed.ToUpperInvariant(), @"C:\Users\Me\Apps\Byeblue\Byeblue.old_1234abcd.exe").Select(c => c.Pid).SequenceEqual(new[] { 2, 4 }));
         }
 
         /// <summary>
@@ -146,7 +148,7 @@ namespace WinCrashDoctor
                 && UpdateChecker.Sha256Of("md5:" + hex) == null && UpdateChecker.Sha256Of("sha256:" + new string('g', 64)) == null && UpdateChecker.Sha256Of(null) == null);
 
             string withDigest = "{\"tag_name\":\"v9.1.0\",\"html_url\":\"" + UpdateChecker.RepoUrl + "/releases/tag/v9.1.0\",\"draft\":false,\"prerelease\":false," +
-                                "\"assets\":[{\"name\":\"DumpFinder-9.1.0.exe\",\"size\":9476096,\"digest\":\"sha256:" + hex + "\",\"browser_download_url\":\"" + UpdateChecker.RepoUrl + "/releases/download/v9.1.0/DumpFinder-9.1.0.exe\"}]}";
+                                "\"assets\":[{\"name\":\"Byeblue-9.1.0.exe\",\"size\":9476096,\"digest\":\"sha256:" + hex + "\",\"browser_download_url\":\"" + UpdateChecker.RepoUrl + "/releases/download/v9.1.0/Byeblue-9.1.0.exe\"}]}";
             UpdateInfo u = UpdateChecker.Parse(withDigest);
             UpdateInfo noDigest = UpdateChecker.Parse(withDigest.Replace(",\"digest\":\"sha256:" + hex + "\"", ""));
             UpdateInfo foreign = UpdateChecker.Parse(withDigest.Replace(UpdateChecker.RepoUrl + "/releases/download", "https://evil.example"));

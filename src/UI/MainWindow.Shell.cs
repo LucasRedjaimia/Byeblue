@@ -64,10 +64,10 @@ namespace WinCrashDoctor
             left.Children.Add(logo);
 
             TextBlock word = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
-            word.Inlines.Add(new System.Windows.Documents.Run("Dump") { FontWeight = FontWeights.Bold });
-            var finder = new System.Windows.Documents.Run("Finder") { FontWeight = FontWeights.Medium };
-            finder.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "TextSecondary");
-            word.Inlines.Add(finder);
+            word.Inlines.Add(new System.Windows.Documents.Run("Bye") { FontWeight = FontWeights.Bold });
+            var blue = new System.Windows.Documents.Run("blue") { FontWeight = FontWeights.Medium };
+            blue.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "TextSecondary");
+            word.Inlines.Add(blue);
             ResFg(word, "TextPrimary");
             left.Children.Add(word);
 

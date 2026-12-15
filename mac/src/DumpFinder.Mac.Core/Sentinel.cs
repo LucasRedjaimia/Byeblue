@@ -106,7 +106,7 @@ public static class LoginItem
 
     /// <summary>
     /// Called on every normal launch (Windows Autostart.RefreshPathIfEnabled, same rule). Repoints the agent at the
-    /// running binary when the registered one is gone (the app was moved or deleted) or is an older Dump Finder (a new
+    /// running binary when the registered one is gone (the app was moved or deleted) or is an older Byeblue (a new
     /// version unzipped somewhere else while the old app is still there). Another copy of the same or an older version
     /// (a second download, a dev build, `dotnet run`) never takes it over.
     /// </summary>
@@ -124,7 +124,7 @@ public static class LoginItem
     /// <summary>
     /// Pure decision behind <see cref="RefreshPathIfEnabled"/>. True only when the option is on, the agent does not
     /// already name <paramref name="currentExe"/>, and the binary it names is unusable (no path, file missing) or an
-    /// existing Dump Finder older than <paramref name="currentVersion"/>. An unknown version (not Dump Finder, not in
+    /// existing Byeblue older than <paramref name="currentVersion"/>. An unknown version (not Byeblue, not in
     /// an app bundle, unreadable) is left alone.
     /// </summary>
     public static bool ShouldRepoint(string? registeredExe, bool enabled, string currentExe, Func<string, bool> fileExists,
@@ -151,8 +151,8 @@ public static class LoginItem
     }
 
     /// <summary>
-    /// The version of a Dump Finder binary, read from its bundle (…/Dump Finder.app/Contents/MacOS/DumpFinder →
-    /// Contents/Info.plist): null when it is not inside a Dump Finder bundle or the version cannot be read.
+    /// The version of a Byeblue binary, read from its bundle (…/Byeblue.app/Contents/MacOS/Byeblue →
+    /// Contents/Info.plist): null when it is not inside a Byeblue bundle or the version cannot be read.
     /// </summary>
     public static Version? VersionOf(string exe)
     {

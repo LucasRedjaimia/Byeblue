@@ -12,7 +12,7 @@ namespace WinCrashDoctor
 {
     /// <summary>
     /// Result channel from an elevated copy of this exe back to the app, without any file in a user-writable folder:
-    /// the app creates a named pipe, starts "DumpFinder.exe &lt;argument&gt; &lt;pipe name&gt;" elevated, and only accepts
+    /// the app creates a named pipe, starts "Byeblue.exe &lt;argument&gt; &lt;pipe name&gt;" elevated, and only accepts
     /// the process it started (client process id check). The child writes text lines (typically one JSON line).
     /// Same design as FixRunner's elevated batch.
     /// </summary>

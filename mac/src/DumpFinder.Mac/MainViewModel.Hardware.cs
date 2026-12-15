@@ -96,7 +96,7 @@ public sealed partial class MainViewModel
         ExportJsonCommand = new(async () =>
         {
             if (_result is null || _summary is null) return;
-            var path = await _platform.SaveTextAsync($"DumpFinder_{DateTime.Now:yyyyMMdd_HHmm}", "json", ReportBuilder.Json(_result, _summary));
+            var path = await _platform.SaveTextAsync($"Byeblue_{DateTime.Now:yyyyMMdd_HHmm}", "json", ReportBuilder.Json(_result, _summary));
             if (path is not null) ShowToast("success", Loc.S("reports.json_export_saved") + Path.GetFileName(path));
         }, HasReport);
         CopyMarkdownCommand = new(async () =>
@@ -114,7 +114,7 @@ public sealed partial class MainViewModel
         SaveTextCommand = new(async () =>
         {
             if (ReportText.Length == 0) return;
-            var path = await _platform.SaveTextAsync($"DumpFinder_Report_{DateTime.Now:yyyyMMdd_HHmm}", "txt", ReportText);
+            var path = await _platform.SaveTextAsync($"Byeblue_Report_{DateTime.Now:yyyyMMdd_HHmm}", "txt", ReportText);
             if (path is not null) ShowToast("success", Loc.S("mac.toast.saved") + Path.GetFileName(path));
         }, HasReport);
         RenderTools();

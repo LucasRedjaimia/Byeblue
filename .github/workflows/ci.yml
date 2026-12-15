@@ -35,21 +35,21 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
 
       # Plain build (build.ps1 kills running processes and copies the exe to the repo root).
-      - name: Build Dump Finder
+      - name: Build Byeblue
         shell: pwsh
-        run: dotnet build src/DumpFinder.csproj -c Release -nologo -v:minimal -warnaserror -o out
+        run: dotnet build src/Byeblue.csproj -c Release -nologo -v:minimal -warnaserror -o out
 
       - name: Check translations (14 languages)
         shell: pwsh
         run: dotnet run --project tools/I18nTool -c Release -- --check src src/Locales
 
-      # DumpFinder.exe is a GUI (WinExe): PowerShell does not wait for it, so each self-test is started with
+      # Byeblue.exe is a GUI (WinExe): PowerShell does not wait for it, so each self-test is started with
       # Start-Process and its exit code (= number of failed checks) decides the result. They run at the same time
       # (the UI test first, alone): the step lasts as long as the longest one instead of the sum of all.
       - name: Self-tests
         shell: pwsh
         run: |
-          $exe = Resolve-Path out/DumpFinder.exe
+          $exe = Resolve-Path out/Byeblue.exe
           New-Item -ItemType Directory -Force reports | Out-Null
           $tests = @(
             @{ Name = 'parse';    Args = @('--parse-selftest',    'reports/parse.txt') },
@@ -97,5 +97,5 @@ jobs:
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: DumpFinder
-          path: out/DumpFinder.exe
+          name: Byeblue
+          path: out/Byeblue.exe

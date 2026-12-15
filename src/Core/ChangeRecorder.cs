@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace WinCrashDoctor
 {
-    /// <summary>One state captured just before Dump Finder changed it.</summary>
+    /// <summary>One state captured just before Byeblue changed it.</summary>
     public class ChangeRecord
     {
         /// <summary>"reg", "file", "power" or "recycle" (an item moved to the Recycle Bin: FilePath, BackupPath = its $I file).</summary>

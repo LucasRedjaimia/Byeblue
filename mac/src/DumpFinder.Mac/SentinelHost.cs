@@ -92,7 +92,7 @@ internal sealed class SentinelHost : IDisposable
         _miOpen.Header = Loc.Plain(Loc.S("tray_sentinel.open_dump_finder"));
         _miScan!.Header = Loc.Plain(Loc.S("tray_sentinel.rescan_system"));
         _miQuit!.Header = Loc.Plain(Loc.S("tray_sentinel.quit"));
-        if (_tray is not null) _tray.ToolTipText = "Dump Finder — " + Loc.S("tray_sentinel.sentinel_active");
+        if (_tray is not null) _tray.ToolTipText = "Byeblue — " + Loc.S("tray_sentinel.sentinel_active");
     }
 
     /// <summary>The bars of the logo in black on transparent: macOS tints a template image for the menu bar.</summary>
@@ -130,7 +130,7 @@ internal sealed class SentinelHost : IDisposable
         if (!_hintShown)
         {
             _hintShown = true;
-            MacNative.Notify("Dump Finder", Loc.S("tray_sentinel.sentinel_active_in_the_background_0"));
+            MacNative.Notify("Byeblue", Loc.S("tray_sentinel.sentinel_active_in_the_background_0"));
         }
         return true;
     }

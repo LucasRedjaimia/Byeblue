@@ -59,7 +59,7 @@ public static class Optimizer
             foreach (var plist in Directory.EnumerateFiles(dir, "*.plist"))
             {
                 var label = Path.GetFileNameWithoutExtension(plist);
-                if (label == LoginItem.Label) continue;   // Dump Finder's own login item: Settings › Monitoring
+                if (label == LoginItem.Label) continue;   // Byeblue's own login item: Settings › Monitoring
                 var (l, program) = ReadAgent(plist);
                 list.Add(new StartupAgent(l.Length > 0 ? l : label, program, plist, enabled));
             }

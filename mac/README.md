@@ -1,6 +1,6 @@
-# Dump Finder for Mac (prototype)
+# Byeblue for Mac (prototype)
 
-Apple Silicon version of Dump Finder: it explains why a Mac crashes or restarts and points at the usual culprits. It changes something only when you click a fix or an Optimize action, and every change can be undone from Tools › History. Network access: the update check (GitHub releases API, at launch, can be turned off in Settings) and, only when you click "Ask the AI", the AI provider you chose (Google Gemini, Anthropic Claude, or Ollama on this Mac). What goes to the AI goes through `Privacy.Redact` first.
+Apple Silicon version of Byeblue: it explains why a Mac crashes or restarts and points at the usual culprits. It changes something only when you click a fix or an Optimize action, and every change can be undone from Tools › History. Network access: the update check (GitHub releases API, at launch, can be turned off in Settings) and, only when you click "Ask the AI", the AI provider you chose (Google Gemini, Anthropic Claude, or Ollama on this Mac). What goes to the AI goes through `Privacy.Redact` first.
 
 ## What it reads
 
@@ -19,7 +19,7 @@ The rules and their texts live in [`data/mac-detection.json`](data/mac-detection
 
 ## Install
 
-1. Unzip `DumpFinder-mac-<version>.zip` from the [releases](https://github.com/LucasRedjaimia/DumpFinder/releases) (the `mac-v*` ones) and move **Dump Finder.app** to Applications. Open at login and the MCP server need it there: macOS runs an app opened from Downloads from a temporary copy.
+1. Unzip `Byeblue-mac-<version>.zip` from the [releases](https://github.com/LucasRedjaimia/Byeblue/releases) (the `mac-v*` ones) and move **Byeblue.app** to Applications. Open at login and the MCP server need it there: macOS runs an app opened from Downloads from a temporary copy.
 2. Open it. The app is not notarized yet, so macOS blocks it the first time: open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**, then confirm. Only once. (On macOS 14, right-click the app › Open also works.)
 
 ## Build and run
@@ -35,13 +35,13 @@ Command-line modes:
 
 | Command | Does |
 |---|---|
-| `DumpFinder --report` | Scans and prints a text report. Exit code: number of critical findings |
-| `DumpFinder --selftest` | Parsers and rules on synthetic inputs (no access to the Mac). Exit code: failed checks |
-| `DumpFinder --mcp` | MCP server for AI agents (JSON-RPC over stdio, headless, English) |
-| `DumpFinder --tray` | Login start of the Sentinel: no window, menu bar icon, a notification if a severe crash happened meanwhile (quits at once when the Sentinel is off) |
-| `DumpFinder --stress cpu\|ram\|disk\|gpu [seconds]` | Runs one stability-test stage in the terminal (the GPU stage needs `gpu-stress` next to the binary) |
-| `DumpFinder --notify-test` | Posts a test notification (run it from the .app: notifications need the bundle) |
-| `DumpFinder --screenshot <folder>` | Scans, saves every tab as a PNG, quits (the PNGs show this Mac's data) |
+| `Byeblue --report` | Scans and prints a text report. Exit code: number of critical findings |
+| `Byeblue --selftest` | Parsers and rules on synthetic inputs (no access to the Mac). Exit code: failed checks |
+| `Byeblue --mcp` | MCP server for AI agents (JSON-RPC over stdio, headless, English) |
+| `Byeblue --tray` | Login start of the Sentinel: no window, menu bar icon, a notification if a severe crash happened meanwhile (quits at once when the Sentinel is off) |
+| `Byeblue --stress cpu\|ram\|disk\|gpu [seconds]` | Runs one stability-test stage in the terminal (the GPU stage needs `gpu-stress` next to the binary) |
+| `Byeblue --notify-test` | Posts a test notification (run it from the .app: notifications need the bundle) |
+| `Byeblue --screenshot <folder>` | Scans, saves every tab as a PNG, quits (the PNGs show this Mac's data) |
 
 ## Package and release
 
@@ -50,7 +50,7 @@ The Mac app has its own version (`<Version>` in `src/DumpFinder.Mac/DumpFinder.M
 ```bash
 mac/build.sh
 ```
-Runs the self-test, then writes `mac/out/Dump Finder.app` (self-contained: no .NET needed on the user's Mac) and `mac/out/DumpFinder-mac-<version>.zip`. It is signed ad hoc, so macOS blocks a downloaded copy the first time: open System Settings › Privacy & Security and click "Open Anyway" (macOS 14 also accepts right-click › Open; macOS 15 and later do not). With an Apple Developer account, set `DEVELOPER_ID="Developer ID Application: Name (TEAMID)"` to sign it properly, plus `NOTARY_PROFILE=<profile>` (created with `xcrun notarytool store-credentials`) to notarize it.
+Runs the self-test, then writes `mac/out/Byeblue.app` (self-contained: no .NET needed on the user's Mac) and `mac/out/Byeblue-mac-<version>.zip`. It is signed ad hoc, so macOS blocks a downloaded copy the first time: open System Settings › Privacy & Security and click "Open Anyway" (macOS 14 also accepts right-click › Open; macOS 15 and later do not). With an Apple Developer account, set `DEVELOPER_ID="Developer ID Application: Name (TEAMID)"` to sign it properly, plus `NOTARY_PROFILE=<profile>` (created with `xcrun notarytool store-credentials`) to notarize it.
 
 ```bash
 mac/release.sh 0.2.0
@@ -74,13 +74,13 @@ The two apps have their own interface (WPF on Windows, Avalonia here) but look a
 | Logic | `src/Core/Stability.cs` (score, levels, 30-day timeline) is compiled from the Windows source file (`SharedWindowsSource` in the Core project). A shared file must stay free of Windows APIs: the Mac CI job fails otherwise. Mac crashes map onto the Windows categories: kernel panic = blue screen, watchdog / forced restart = unexpected reboot, Jetsam = memory exhaustion. |
 | Data | Settings and history in `~/Library/Application Support/DumpFinder` (`settings.json`, `history/scans.json`, `history/seen_crashes.json`), same fields as `%LOCALAPPDATA%\DumpFinder`. |
 
-`DumpFinder --screenshot <folder> [--theme light|dark] [--lang xx] [--collapsed]` captures every section and sub-tab, the introduction, the new-version card (with a sample release) and a short real run of the graphics stability stage, like the Windows capture harness. It never goes online and works on a temporary copy of the app data, so captures leave no scan, journal entry or test run behind. `DumpFinder --report [--lang xx] [--format text|html|json|md]` prints a report. Every export goes through `Privacy.Redact` (account name, computer name, web paths).
+`Byeblue --screenshot <folder> [--theme light|dark] [--lang xx] [--collapsed]` captures every section and sub-tab, the introduction, the new-version card (with a sample release) and a short real run of the graphics stability stage, like the Windows capture harness. It never goes online and works on a temporary copy of the app data, so captures leave no scan, journal entry or test run behind. `Byeblue --report [--lang xx] [--format text|html|json|md]` prints a report. Every export goes through `Privacy.Redact` (account name, computer name, web paths).
 
 ## Not done yet
 
 Parity with the Windows sections is complete. Notarization needs an Apple Developer account.
 
-Update check: it cannot use `/releases/latest` (always the Windows release). It lists the releases, keeps the newest published `mac-v*` one and opens its `DumpFinder-mac-*.zip` in the browser: nothing is downloaded or installed by the app. Unlike Windows, it does not refresh the detection data (that file is embedded on the Mac).
+Update check: it cannot use `/releases/latest` (always the Windows release). It lists the releases, keeps the newest published `mac-v*` one and opens its `Byeblue-mac-*.zip` in the browser: nothing is downloaded or installed by the app. Unlike Windows, it does not refresh the detection data (that file is embedded on the Mac).
 
 Font: the app uses Helvetica Neue, not SF. SF is a variable font and Avalonia's renderer drops the accent of composite capitals (É, Ü…) at SemiBold and Bold weights.
 
@@ -88,7 +88,7 @@ Font: the app uses Helvetica Neue, not SF. SF is a variable font and Avalonia's 
 
 Same as Windows: Settings › AI assistant picks Google Gemini (newest "flash" model), Anthropic Claude (official Anthropic SDK, Claude Opus 5.5 by default, effort medium, server-side refusal fallback) or Ollama on this Mac; "Ask the AI" streams the answer into the crash panel, a second click stops it. The key is stored in the login Keychain through `/usr/bin/security` (written on stdin, never as an argument), not in `settings.json`.
 
-`DumpFinder --mcp` is the Model Context Protocol server (same protocol layer as Windows). Its tools read this Mac: `mac_scan_system`, `mac_check_hardware_and_conflicts`, `mac_analyze_panic_report`, `mac_get_crash_detail`, `mac_list_fixes`, `mac_apply_fix`, `mac_export_report`; every answer is redacted. Settings › Integrations adds it to Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json`) or Antigravity (`~/.gemini/config/mcp_config.json`, the Windows location under the home folder), keeping the other servers and a `.bak` copy, or copies the `claude mcp add` / `gemini mcp add` command. The command points at the running binary, so register again after moving the app.
+`Byeblue --mcp` is the Model Context Protocol server (same protocol layer as Windows). Its tools read this Mac: `mac_scan_system`, `mac_check_hardware_and_conflicts`, `mac_analyze_panic_report`, `mac_get_crash_detail`, `mac_list_fixes`, `mac_apply_fix`, `mac_export_report`; every answer is redacted. Settings › Integrations adds it to Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json`) or Antigravity (`~/.gemini/config/mcp_config.json`, the Windows location under the home folder), keeping the other servers and a `.bak` copy, or copies the `claude mcp add` / `gemini mcp add` command. The command points at the running binary, so register again after moving the app.
 
 ## Sentinel
 
@@ -110,7 +110,7 @@ A fix is Recommended when the last 30 days point at it (a crash of that browser 
 
 Optimize: Settings (Finder and Apple advertising preferences, `defaults`), Startup (per-user LaunchAgents: disabling unloads the agent and moves its plist aside, nothing is deleted), Cleanup (app caches, old app logs, Xcode DerivedData moved to the Trash, so Undo puts them back; crash reports are never touched), Myths. Windows' Apps tab (removing preinstalled Store apps) has no Mac match.
 
-Optimize › Storage (Mac addition): one read-only pass over the apps (`/Applications`, `~/Applications`, with Spotlight's last-opened date) and the whole home folder (symlinks not followed; large files counted by the blocks they really use, so sparse VM disks show their true size), then three views: Apps, Folders (drill-down from `~`) and the 60 largest files. Each row has Show in Finder and Move to Trash (journaled, Undo in Tools › History). The home's standard folders, keys and shell configuration, the Library parts that hold accounts, keychains, mail and app data, iCloud Drive and Safari only get Show in Finder. Apps installed by an administrator go to the Trash through the Finder, which asks for the password (Put Back restores them). `DumpFinder --space [folder]` prints the same measure in the terminal.
+Optimize › Storage (Mac addition): one read-only pass over the apps (`/Applications`, `~/Applications`, with Spotlight's last-opened date) and the whole home folder (symlinks not followed; large files counted by the blocks they really use, so sparse VM disks show their true size), then three views: Apps, Folders (drill-down from `~`) and the 60 largest files. Each row has Show in Finder and Move to Trash (journaled, Undo in Tools › History). The home's standard folders, keys and shell configuration, the Library parts that hold accounts, keychains, mail and app data, iCloud Drive and Safari only get Show in Finder. Apps installed by an administrator go to the Trash through the Finder, which asks for the password (Put Back restores them). `Byeblue --space [folder]` prints the same measure in the terminal.
 
 MCP: `mac_list_fixes` and `mac_apply_fix` (dry run by default; with `confirm`, a native Allow / Don't Allow dialog whose default is Don't Allow, plus the password prompt for admin fixes; refused while the browser or Discord is open).
 

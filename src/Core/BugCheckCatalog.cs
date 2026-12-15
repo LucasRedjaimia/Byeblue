@@ -14,7 +14,7 @@ namespace WinCrashDoctor
         public int AddressParam { get; set; }
         /// <summary>True when the code usually points at hardware rather than software.</summary>
         public bool LikelyHardware { get; set; }
-        /// <summary>Dump Finder fix ids that commonly help, best first.</summary>
+        /// <summary>Byeblue fix ids that commonly help, best first.</summary>
         public string[] FixIds { get; set; }
 
         public string Hex { get { return string.Format("0x{0:X8}", Code); } }

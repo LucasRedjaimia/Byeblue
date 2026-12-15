@@ -8,6 +8,7 @@ namespace WinCrashDoctor
     public static class Autostart
     {
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        /// <summary>Former name of the app, kept: the entry of an existing installation is then taken over, not duplicated.</summary>
         private const string ValueName = "DumpFinder";
         public const string TrayArg = "--tray";
 
@@ -71,29 +72,29 @@ namespace WinCrashDoctor
 
         /// <summary>
         /// Called on every normal launch. Repoints the entry at the current exe when the registered exe is gone
-        /// (moved or deleted) or is an older Dump Finder (a new version downloaded by hand next to the old file).
+        /// (moved or deleted) or is an older Byeblue (a new version downloaded by hand next to the old file).
         /// Another copy of the same or an older version (a second download, a dev build) never takes it over.
         /// </summary>
         public static void RefreshPathIfEnabled()
         {
             string registered = RegisteredCommand;
-            if (ShouldRepoint(registered, Elevation.ExePath, File.Exists, DumpFinderVersionOf, UpdateChecker.CurrentVersion)) Set(true);
+            if (ShouldRepoint(registered, Elevation.ExePath, File.Exists, ByeblueVersionOf, UpdateChecker.CurrentVersion)) Set(true);
         }
 
-        /// <summary>The version of a Dump Finder exe, null when the file is not Dump Finder or cannot be read.</summary>
-        internal static Version DumpFinderVersionOf(string exe)
+        /// <summary>The version of a Byeblue exe, null when the file is not Byeblue or cannot be read.</summary>
+        internal static Version ByeblueVersionOf(string exe)
         {
             try
             {
                 var v = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe);
-                return v.ProductName == "Dump Finder" ? UpdateChecker.ParseVersion(v.FileVersion) : null;
+                return UpdateChecker.IsOurProduct(v.ProductName) ? UpdateChecker.ParseVersion(v.FileVersion) : null;
             }
             catch (Exception) { return null; }
         }
 
         /// <summary>
-        /// Same as the 3-argument decision, plus: an entry naming an existing but older Dump Finder is taken over
-        /// by <paramref name="currentVersion"/>. An unknown version (not Dump Finder, unreadable) is left alone.
+        /// Same as the 3-argument decision, plus: an entry naming an existing but older Byeblue is taken over
+        /// by <paramref name="currentVersion"/>. An unknown version (not Byeblue, unreadable) is left alone.
         /// </summary>
         internal static bool ShouldRepoint(string registeredCommand, string currentExe, Func<string, bool> fileExists,
                                            Func<string, Version> versionOf, Version currentVersion)
@@ -126,7 +127,7 @@ namespace WinCrashDoctor
         }
 
         /// <summary>
-        /// Extracts the exe path from a Run command: <c>"C:\path\DumpFinder.exe" --tray</c>. An unquoted path is
+        /// Extracts the exe path from a Run command: <c>"C:\path\Byeblue.exe" --tray</c>. An unquoted path is
         /// accepted when it is followed by the tray argument. Returns null for a malformed command.
         /// </summary>
         internal static string ParseExePath(string command)

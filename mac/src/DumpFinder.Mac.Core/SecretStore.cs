@@ -48,7 +48,7 @@ public static class SecretStore
             if (p is null) return false;
             _ = p.StandardOutput.ReadToEndAsync();
             _ = p.StandardError.ReadToEndAsync();
-            p.StandardInput.WriteLine($"add-generic-password -U -s {Service} -a {Account} -l \"Dump Finder AI key\" -w \"{key}\"");
+            p.StandardInput.WriteLine($"add-generic-password -U -s {Service} -a {Account} -l \"Byeblue AI key\" -w \"{key}\"");
             p.StandardInput.Close();
             if (!p.WaitForExit(10000)) { try { p.Kill(); } catch { /* gone */ } return false; }
             return Load() == key;

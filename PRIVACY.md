@@ -1,8 +1,8 @@
 # Privacy policy
 
-This page covers Dump Finder for Windows.
+This page covers Byeblue for Windows.
 
-Dump Finder has no account, no advertising and no telemetry. Its author receives nothing from your PC. Crash dumps, event logs and scan results stay on your PC, except in the cases below. What the app saves (settings, history, analyses) is in `%LOCALAPPDATA%\DumpFinder`; exported reports go where you save them.
+Byeblue has no account, no advertising and no telemetry. Its author receives nothing from your PC. Crash dumps, event logs and scan results stay on your PC, except in the cases below. What the app saves (settings, history, analyses) is in `%LOCALAPPDATA%\DumpFinder` (the app's former name); exported reports go where you save them.
 
 ## When the app uses the internet
 
@@ -26,16 +26,16 @@ API keys are encrypted with your Windows account (DPAPI) and are only sent to th
 
 ### MCP server
 
-If you connect Dump Finder to an AI client (Claude Desktop, Claude Code, Gemini CLI, Antigravity), that client can read scan results and crash details, and may send them to its own provider. Dump Finder is not connected to any client until you do it.
+If you connect Byeblue to an AI client (Claude Desktop, Claude Code, Gemini CLI, Antigravity), that client can read scan results and crash details, and may send them to its own provider. Byeblue is not connected to any client until you do it.
 
 ## Changes to your PC
 
 Fixes and optimisations are applied only when you ask for them. A connected AI client can request a fix, but nothing changes until you click Yes on screen. Changes are recorded in Tools › History.
 
-## Remove Dump Finder
+## Remove Byeblue
 
 See [Uninstall](README.md#uninstall) in the README.
 
 ## Questions
 
-[Open an issue](https://github.com/LucasRedjaimia/DumpFinder/issues) on GitHub.
+[Open an issue](https://github.com/LucasRedjaimia/Byeblue/issues) on GitHub.

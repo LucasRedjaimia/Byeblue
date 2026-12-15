@@ -110,9 +110,9 @@ namespace WinCrashDoctor
                 case "json":
                     return ReportBuilder.Json(data);
                 case "html":
-                    string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "DumpFinder", "reports");
+                    string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Byeblue", "reports");
                     Directory.CreateDirectory(dir);
-                    string path = Path.Combine(dir, "DumpFinder_" + now.ToString("yyyyMMdd_HHmm") + ".html");
+                    string path = Path.Combine(dir, "Byeblue_" + now.ToString("yyyyMMdd_HHmm") + ".html");
                     File.WriteAllText(path, ReportBuilder.Html(data), new UTF8Encoding(false));
                     return "HTML report saved: " + path;
                 default:

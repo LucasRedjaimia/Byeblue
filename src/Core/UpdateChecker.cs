@@ -31,9 +31,15 @@ namespace WinCrashDoctor
     public static class UpdateChecker
     {
         public const string Owner = "LucasRedjaimia";
-        public const string Repo = "DumpFinder";
+        public const string Repo = "Byeblue";
         public const string RepoUrl = "https://github.com/" + Owner + "/" + Repo;
         private const string LatestApi = "https://api.github.com/repos/" + Owner + "/" + Repo + "/releases/latest";
+
+        /// <summary>True for an exe of this app: "Byeblue", or "Dump Finder", its name up to 6.x.</summary>
+        public static bool IsOurProduct(string productName)
+        {
+            return productName == "Byeblue" || productName == "Dump Finder";
+        }
 
         public static Version CurrentVersion
         {
@@ -68,7 +74,7 @@ namespace WinCrashDoctor
                     ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
                 using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
                 {
-                    http.DefaultRequestHeaders.UserAgent.ParseAdd("DumpFinder-UpdateCheck");
+                    http.DefaultRequestHeaders.UserAgent.ParseAdd("Byeblue-UpdateCheck");
                     http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
                     using (HttpResponseMessage resp = await http.GetAsync(LatestApi, ct).ConfigureAwait(false))
                     {

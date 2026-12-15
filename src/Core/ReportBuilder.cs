@@ -54,7 +54,7 @@ namespace WinCrashDoctor
             var sb = new StringBuilder();
             sb.Append("<!doctype html><html lang=\"").Append(Localizer.Current.ToString().ToLowerInvariant()).Append("\"><head><meta charset=\"utf-8\">");
             sb.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
-            sb.Append("<title>Dump Finder — ").Append(H(Localizer.S("engine.report_builder.diagnostic_report"))).Append(" — ").Append(DateTime.Now.ToString("yyyy-MM-dd")).Append("</title>");
+            sb.Append("<title>Byeblue — ").Append(H(Localizer.S("engine.report_builder.diagnostic_report"))).Append(" — ").Append(DateTime.Now.ToString("yyyy-MM-dd")).Append("</title>");
             sb.Append("<style>")
               .Append(":root{--ink:#14121F;--muted:#6F6B85;--line:#E5E2EF;--soft:#F6F5FB;--brand:#5B47F5;--bad:#D33A33;--warn:#A86400;--ok:#0E8A57}")
               .Append("*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.55 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}")
@@ -82,7 +82,7 @@ namespace WinCrashDoctor
               .Append("<path d=\"M134 224H262L250 240L266 256L252 272L262 288H134a22 22 0 0 1-22-22V246a22 22 0 0 1 22-22Z\" fill=\"url(#i)\"/>")
               .Append("<path d=\"M292 214H414a22 22 0 0 1 22 22v20a22 22 0 0 1-22 22H292L282 262L296 246L280 230Z\" fill=\"url(#f)\"/>")
               .Append("<rect x=\"112\" y=\"316\" width=\"288\" height=\"64\" rx=\"22\" fill=\"url(#i)\" opacity=\".85\"/></svg>");
-            sb.Append("<div><h1>").Append(H(Localizer.S("engine.report_builder.diagnostic_report"))).Append("</h1><p>Dump Finder ").Append(Version).Append(" · ")
+            sb.Append("<div><h1>").Append(H(Localizer.S("engine.report_builder.diagnostic_report"))).Append("</h1><p>Byeblue ").Append(Version).Append(" · ")
               .Append(H(DateTime.Now.ToString("f", CultureInfo.CurrentUICulture))).Append("</p></div></header>");
 
             // Summary
@@ -201,7 +201,7 @@ namespace WinCrashDoctor
             var hw = res.Hardware;
             var doc = new Dictionary<string, object>
             {
-                { "generator", "Dump Finder " + Version },
+                { "generator", "Byeblue " + Version },
                 { "generatedAt", DateTime.Now.ToString("o") },
                 { "score", d.Score },
                 { "crashScore", d.CrashScore },
@@ -291,7 +291,7 @@ namespace WinCrashDoctor
             var hw = res.Hardware;
             var crashes = Recent(d).ToList();
             var sb = new StringBuilder();
-            sb.AppendLine("## " + Localizer.S("engine.report_builder.my_pc_diagnosis") + " — Dump Finder " + Version);
+            sb.AppendLine("## " + Localizer.S("engine.report_builder.my_pc_diagnosis") + " — Byeblue " + Version);
             sb.AppendLine();
             sb.AppendLine("**" + res.DiagnosisTitle + "**  ");
             sb.AppendLine(Localizer.S("engine.report_builder.stability_score") + Localizer.S("engine.report_builder.text") + d.Score + "/100**" + (d.WindowsIndex.HasValue ? " · " + Localizer.S("engine.report_builder.windows_index_2") + " " + d.WindowsIndex.Value.ToString("0.0") + "/10" : ""));

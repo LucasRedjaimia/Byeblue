@@ -45,12 +45,12 @@ public static class SelfTest
 
     // GitHub /releases list: a Windows release (latest), a draft and a pre-release Mac release, and the real one.
     const string ReleasesJson = """
-        [{"tag_name":"v7.0.0","draft":false,"prerelease":false,"html_url":"https://github.com/LucasRedjaimia/DumpFinder/releases/tag/v7.0.0","assets":[{"name":"DumpFinder.exe","browser_download_url":"https://github.com/LucasRedjaimia/DumpFinder/releases/download/v7.0.0/DumpFinder.exe"}]},
+        [{"tag_name":"v7.0.0","draft":false,"prerelease":false,"html_url":"https://github.com/LucasRedjaimia/Byeblue/releases/tag/v7.0.0","assets":[{"name":"Byeblue.exe","browser_download_url":"https://github.com/LucasRedjaimia/Byeblue/releases/download/v7.0.0/Byeblue.exe"}]},
          {"tag_name":"mac-v0.9.0","draft":true,"prerelease":false},
          {"tag_name":"mac-v0.3.0","draft":false,"prerelease":true},
-         {"tag_name":"mac-v0.2.0","name":"Dump Finder for Mac 0.2.0","body":"- notes","draft":false,"prerelease":false,"published_at":"2026-11-20T10:00:00Z",
-          "html_url":"https://github.com/LucasRedjaimia/DumpFinder/releases/tag/mac-v0.2.0",
-          "assets":[{"name":"DumpFinder-mac-0.2.0.zip","browser_download_url":"https://github.com/LucasRedjaimia/DumpFinder/releases/download/mac-v0.2.0/DumpFinder-mac-0.2.0.zip"}]},
+         {"tag_name":"mac-v0.2.0","name":"Byeblue for Mac 0.2.0","body":"- notes","draft":false,"prerelease":false,"published_at":"2026-11-20T10:00:00Z",
+          "html_url":"https://github.com/LucasRedjaimia/Byeblue/releases/tag/mac-v0.2.0",
+          "assets":[{"name":"Byeblue-mac-0.2.0.zip","browser_download_url":"https://github.com/LucasRedjaimia/Byeblue/releases/download/mac-v0.2.0/Byeblue-mac-0.2.0.zip"}]},
          {"tag_name":"mac-v0.1.0","draft":false,"prerelease":false}]
         """;
 
@@ -137,9 +137,9 @@ public static class SelfTest
         Check(UpdateChecker.ParseVersion("mac-v0.2.0") == new Version(0, 2, 0) && UpdateChecker.ParseVersion("v6.1.0-beta") == new Version(6, 1, 0)
               && UpdateChecker.ParseVersion("0.3") == new Version(0, 3, 0) && UpdateChecker.ParseVersion("latest") is null, "release tag parsing");
         var latest = UpdateChecker.PickLatest(ReleasesJson);
-        Check(latest is not null && latest.Version == new Version(0, 2, 0) && latest.DownloadUrl.EndsWith("DumpFinder-mac-0.2.0.zip", StringComparison.Ordinal),
+        Check(latest is not null && latest.Version == new Version(0, 2, 0) && latest.DownloadUrl.EndsWith("Byeblue-mac-0.2.0.zip", StringComparison.Ordinal),
               $"newest mac-v release, Windows / draft / pre-release ignored (got {latest?.Tag})");
-        Check(!UpdateChecker.IsOwnUrl("https://github.com/someone/DumpFinder/releases") && !UpdateChecker.IsOwnUrl(UpdateChecker.RepoUrl + ".evil.com/x")
+        Check(!UpdateChecker.IsOwnUrl("https://github.com/someone/Byeblue/releases") && !UpdateChecker.IsOwnUrl(UpdateChecker.RepoUrl + ".evil.com/x")
               && UpdateChecker.IsOwnUrl(UpdateChecker.RepoUrl + "/releases/tag/mac-v0.2.0"), "only links of this repository");
         var notes = UpdateChecker.NoteLines("# New\n- one\n  - two\n\n**bold** [link](https://x) `code`\n\n");
         Check(notes.Count == 5 && notes[0].Heading && notes[1].Text == "•  one" && notes[2].Indent == 16 && notes[3].Spacer && notes[4].Text == "bold link code",
@@ -210,7 +210,7 @@ public static class SelfTest
         try
         {
             var init = McpServer.Handle("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\"}}") ?? "";
-            Check(init.Contains("\"protocolVersion\":\"2025-06-18\"") && init.Contains("\"name\":\"dumpfinder\""), "MCP initialize");
+            Check(init.Contains("\"protocolVersion\":\"2025-06-18\"") && init.Contains("\"name\":\"byeblue\""), "MCP initialize");
             Check(McpServer.Handle("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}") is null, "MCP notifications get no answer");
             using var tools = JsonDocument.Parse(McpServer.Handle("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}")!);
             Check(tools.RootElement.GetProperty("result").GetProperty("tools").GetArrayLength() == 7, "MCP tools/list: 7 tools");
@@ -235,19 +235,20 @@ public static class SelfTest
         {
             var cfg = Path.Combine(tmpDir, "cfg.json");
             Directory.CreateDirectory(tmpDir);
-            File.WriteAllText(cfg, "{\"theme\":\"dark\",\"mcpServers\":{\"other\":{\"command\":\"x\"}}}");
-            McpServer.MergeServerIntoConfig(cfg, "/Applications/Dump Finder.app/Contents/MacOS/DumpFinder");
+            File.WriteAllText(cfg, "{\"theme\":\"dark\",\"mcpServers\":{\"other\":{\"command\":\"x\"},\"dumpfinder\":{\"command\":\"old\"}}}");
+            McpServer.MergeServerIntoConfig(cfg, "/Applications/Byeblue.app/Contents/MacOS/Byeblue");
             using (var merged = JsonDocument.Parse(File.ReadAllText(cfg)))
                 Check(merged.RootElement.GetProperty("theme").GetString() == "dark" && merged.RootElement.GetProperty("mcpServers").TryGetProperty("other", out _)
-                      && merged.RootElement.GetProperty("mcpServers").GetProperty("dumpfinder").GetProperty("args")[0].GetString() == "--mcp" && File.Exists(cfg + ".bak"),
-                      "MCP config merge keeps other servers");
+                      && !merged.RootElement.GetProperty("mcpServers").TryGetProperty("dumpfinder", out _)
+                      && merged.RootElement.GetProperty("mcpServers").GetProperty("byeblue").GetProperty("args")[0].GetString() == "--mcp" && File.Exists(cfg + ".bak"),
+                      "MCP config merge keeps other servers and replaces the former name");
             var bad = Path.Combine(tmpDir, "bad.json");
             File.WriteAllText(bad, "{ // comment\n \"mcpServers\": {} }");
             bool refused = false;
             try { McpServer.MergeServerIntoConfig(bad, "x"); } catch (InvalidDataException) { refused = true; }
             Check(refused && File.ReadAllText(bad).Contains("// comment"), "MCP config: non-standard JSON left untouched");
-            Check(McpServer.IsTranslocated("/private/var/folders/x/T/AppTranslocation/ABC/d/Dump Finder.app/Contents/MacOS/DumpFinder")
-                  && !McpServer.IsTranslocated("/Applications/Dump Finder.app/Contents/MacOS/DumpFinder"), "translocated app detected before registering");
+            Check(McpServer.IsTranslocated("/private/var/folders/x/T/AppTranslocation/ABC/d/Byeblue.app/Contents/MacOS/Byeblue")
+                  && !McpServer.IsTranslocated("/Applications/Byeblue.app/Contents/MacOS/Byeblue"), "translocated app detected before registering");
         }
         finally { try { Directory.Delete(tmpDir, true); } catch (IOException) { } }
 
@@ -262,8 +263,8 @@ public static class SelfTest
         {
             LoginItem.AgentsDir = sentinelDir;
             // exe1 does not exist (the app was moved), so the agent follows exe2.
-            string exe1 = Path.Combine(sentinelDir, "gone", "Dump Finder.app/Contents/MacOS/DumpFinder");
-            const string exe2 = "/Users/x/Apps/Dump & Finder.app/Contents/MacOS/DumpFinder";
+            string exe1 = Path.Combine(sentinelDir, "gone", "Byeblue.app/Contents/MacOS/Byeblue");
+            const string exe2 = "/Users/x/Apps/Dump & Finder.app/Contents/MacOS/Byeblue";
             bool on = LoginItem.Set(true, exe1) && LoginItem.IsEnabled;
             var plist = Path.Combine(sentinelDir, LoginItem.Label + ".plist");
             bool lint = !File.Exists("/usr/bin/plutil") || Proc.Run("/usr/bin/plutil", new[] { "-lint", plist }, 5000).ExitCode == 0;
@@ -271,12 +272,12 @@ public static class SelfTest
             bool moved = File.ReadAllText(plist).Contains("Dump &amp; Finder.app", StringComparison.Ordinal);
             bool lint2 = !File.Exists("/usr/bin/plutil") || Proc.Run("/usr/bin/plutil", new[] { "-lint", plist }, 5000).ExitCode == 0;
             bool off = LoginItem.Set(false, exe1) && !LoginItem.IsEnabled && !File.Exists(plist);
-            bool refused = !LoginItem.Set(true, "/private/var/folders/x/AppTranslocation/y/Dump Finder.app/Contents/MacOS/DumpFinder");
+            bool refused = !LoginItem.Set(true, "/private/var/folders/x/AppTranslocation/y/Byeblue.app/Contents/MacOS/Byeblue");
             Check(on && lint && moved && lint2 && off && refused, "login item: written, valid plist, follows the app, removed, refused when translocated");
 
 
-            // Repoint rule (Windows Autostart.ShouldRepoint): only a missing binary or an older Dump Finder gives the agent away
-            const string reg = "/Applications/Dump Finder.app/Contents/MacOS/DumpFinder", cur = "/Users/x/Downloads/Dump Finder.app/Contents/MacOS/DumpFinder";
+            // Repoint rule (Windows Autostart.ShouldRepoint): only a missing binary or an older Byeblue gives the agent away
+            const string reg = "/Applications/Byeblue.app/Contents/MacOS/Byeblue", cur = "/Users/x/Downloads/Byeblue.app/Contents/MacOS/Byeblue";
             var v030 = new Version(0, 3, 0); var v031 = new Version(0, 3, 1);
             Func<string, bool> yes = _ => true, no = _ => false;
             Check(!LoginItem.ShouldRepoint(reg, true, cur, yes, _ => v031, v031)
@@ -289,18 +290,18 @@ public static class SelfTest
             Check(LoginItem.ShouldRepoint(reg, true, cur, no, _ => null, v031)
                   && LoginItem.ShouldRepoint(reg, true, cur, yes, _ => v030, v031)
                   && LoginItem.ShouldRepoint(null, true, cur, yes, _ => null, v031)
-                  && LoginItem.ShouldRepoint("relative/DumpFinder", true, cur, yes, _ => null, v031),
-                  "login item: a missing binary, an older Dump Finder or an unusable entry is repointed");
-            Check(LoginItem.RegisteredExe(LoginItem.Plist("/Users/x/Dump & Finder.app/Contents/MacOS/DumpFinder")) == "/Users/x/Dump & Finder.app/Contents/MacOS/DumpFinder"
+                  && LoginItem.ShouldRepoint("relative/Byeblue", true, cur, yes, _ => null, v031),
+                  "login item: a missing binary, an older Byeblue or an unusable entry is repointed");
+            Check(LoginItem.RegisteredExe(LoginItem.Plist("/Users/x/Dump & Finder.app/Contents/MacOS/Byeblue")) == "/Users/x/Dump & Finder.app/Contents/MacOS/Byeblue"
                   && LoginItem.RegisteredExe("<plist><dict></dict></plist>") is null, "login item: registered binary read back from the plist");
-            var bundle = Path.Combine(sentinelDir, "v", "Dump Finder.app", "Contents");
+            var bundle = Path.Combine(sentinelDir, "v", "Byeblue.app", "Contents");
             Directory.CreateDirectory(Path.Combine(bundle, "MacOS"));
             File.WriteAllText(Path.Combine(bundle, "Info.plist"), "<plist><dict><key>CFBundleIdentifier</key><string>" + LoginItem.BundleId
                 + "</string><key>CFBundleShortVersionString</key><string>0.2.1</string></dict></plist>");
-            var bundleExe = Path.Combine(bundle, "MacOS", "DumpFinder");
+            var bundleExe = Path.Combine(bundle, "MacOS", "Byeblue");
             bool versionRead = LoginItem.VersionOf(bundleExe) == new Version(0, 2, 1) && LoginItem.VersionOf("/usr/bin/true") is null;
             File.WriteAllText(Path.Combine(bundle, "Info.plist"), "<plist><dict><key>CFBundleIdentifier</key><string>com.example.other</string><key>CFBundleShortVersionString</key><string>9.0.0</string></dict></plist>");
-            Check(versionRead && LoginItem.VersionOf(bundleExe) is null, "login item: version read from a Dump Finder bundle only");
+            Check(versionRead && LoginItem.VersionOf(bundleExe) is null, "login item: version read from a Byeblue bundle only");
             AppStore.Root = sentinelDir;
             bool firstEmpty = History.PeekNew(new[] { "a" }).Count == 0;
             History.MarkSeen(new[] { "a" });

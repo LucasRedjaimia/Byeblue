@@ -230,7 +230,7 @@ public sealed partial class MainViewModel : Observable
     {
         if (_result is null || _summary is null) return;
         var html = ReportBuilder.Html(_result, _summary);
-        var path = await _platform.SaveTextAsync($"DumpFinder_Rapport_{DateTime.Now:yyyyMMdd_HHmm}", "html", html);
+        var path = await _platform.SaveTextAsync($"Byeblue_Rapport_{DateTime.Now:yyyyMMdd_HHmm}", "html", html);
         if (path is null) return;
         ShowToast("success", Loc.S("reports.html_report_saved") + Path.GetFileName(path));
         _platform.Open(path);

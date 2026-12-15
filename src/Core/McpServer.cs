@@ -11,7 +11,9 @@ namespace WinCrashDoctor
 {
     public static class McpServer
     {
-        public const string ServerName = "dumpfinder";
+        public const string ServerName = "byeblue";
+        /// <summary>Entries written under the former names of the app: removed when this one is written.</summary>
+        private static readonly string[] FormerServerNames = { "dumpfinder", "wincrashdoctor" };
         public const string ServerVersion = "6.6.2";
 
         public static string GetExePath()
@@ -48,7 +50,7 @@ namespace WinCrashDoctor
                 var root = ser.Deserialize<Dictionary<string, object>>(raw);
                 if (root == null || !root.ContainsKey("mcpServers")) return false;
                 var servers = root["mcpServers"] as IDictionary<string, object>;
-                return servers != null && (servers.ContainsKey(ServerName) || servers.ContainsKey("wincrashdoctor"));
+                return servers != null && servers.ContainsKey(ServerName);
             }
             catch (Exception ex) { Log.Warn(ex); return false; }
         }
@@ -124,6 +126,7 @@ namespace WinCrashDoctor
                 { "command", exePath },
                 { "args", new[] { "--mcp" } }
             };
+            foreach (string former in FormerServerNames) servers.Remove(former);
             servers[ServerName] = entry;
 
             string compact = ser.Serialize(root);
@@ -343,7 +346,7 @@ namespace WinCrashDoctor
                 new Dictionary<string, object>
                 {
                     { "name", "wincrash_list_fixes" },
-                    { "description", "List all 1-click stability fixes in Dump Finder (DWM MPO fix, DWM Alt-Tab OverlayMinFPS, TDR 10s, Chrome/Edge Skia Graphite, PCIe ASPM off, Realtek 2.5GbE EEE/Green Ethernet off, Fast Startup off, Windows Update GPU driver lock, Shader Cache purge, SFC/DISM) with live Registry values." },
+                    { "description", "List all 1-click stability fixes in Byeblue (DWM MPO fix, DWM Alt-Tab OverlayMinFPS, TDR 10s, Chrome/Edge Skia Graphite, PCIe ASPM off, Realtek 2.5GbE EEE/Green Ethernet off, Fast Startup off, Windows Update GPU driver lock, Shader Cache purge, SFC/DISM) with live Registry values." },
                     { "inputSchema", new Dictionary<string, object>
                         {
                             { "type", "object" },
@@ -354,7 +357,7 @@ namespace WinCrashDoctor
                 new Dictionary<string, object>
                 {
                     { "name", "wincrash_apply_fix" },
-                    { "description", "Apply or restore a Dump Finder stability fix by fix_id (see wincrash_list_fixes). SAFE BY DEFAULT: without confirm=true it only describes what would change (dry run). With confirm=true the user is asked on screen to approve; nothing changes unless they click Yes. Every applied change is recorded with its exact previous value and can be undone from Dump Finder (Tools > History)." },
+                    { "description", "Apply or restore a Byeblue stability fix by fix_id (see wincrash_list_fixes). SAFE BY DEFAULT: without confirm=true it only describes what would change (dry run). With confirm=true the user is asked on screen to approve; nothing changes unless they click Yes. Every applied change is recorded with its exact previous value and can be undone from Byeblue (Tools > History)." },
                     { "inputSchema", new Dictionary<string, object>
                         {
                             { "type", "object" },
@@ -402,7 +405,7 @@ namespace WinCrashDoctor
                 new Dictionary<string, object>
                 {
                     { "name", "wincrash_export_report" },
-                    { "description", "Full diagnostic report of this PC (score, crashes, decoded blue screens, protections, drivers, change journal). format: 'markdown' (default, returned inline), 'json' (returned inline) or 'html' (saved to Documents\\DumpFinder\\reports, path returned)." },
+                    { "description", "Full diagnostic report of this PC (score, crashes, decoded blue screens, protections, drivers, change journal). format: 'markdown' (default, returned inline), 'json' (returned inline) or 'html' (saved to Documents\\Byeblue\\reports, path returned)." },
                     { "inputSchema", new Dictionary<string, object>
                         {
                             { "type", "object" },
@@ -572,7 +575,7 @@ namespace WinCrashDoctor
 
             // Ops that cannot be undone (cache deletion, consoles, restore points) stay in the app's own UI.
             if (FixRunner.IsIrreversibleOp(opCode))
-                return MakeToolTextResult("[REFUSED] '" + fix.Id + "' cannot be undone, so it is not available through MCP. Ask the user to run it from Dump Finder (Fixes page).", true);
+                return MakeToolTextResult("[REFUSED] '" + fix.Id + "' cannot be undone, so it is not available through MCP. Ask the user to run it from Byeblue (Fixes page).", true);
 
             if (!confirm)
             {
@@ -586,7 +589,7 @@ namespace WinCrashDoctor
                 Localizer.S("engine.mcp_server.an_ai_agent_connected_through_mcp") + action +
                 "\n\n" + fix.RegPathDisplay + "\n" + Localizer.S("engine.mcp_server.current_value") + fix.CurrentValue +
                 "\n\n" + Localizer.S("engine.mcp_server.the_current_value_is_saved_you"),
-                "Dump Finder — MCP", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Warning,
+                "Byeblue — MCP", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Warning,
                 System.Windows.Forms.MessageBoxDefaultButton.Button2, System.Windows.Forms.MessageBoxOptions.DefaultDesktopOnly);
             if (answer != System.Windows.Forms.DialogResult.Yes)
                 return MakeToolTextResult("[DECLINED] The user refused this change on screen. Nothing was modified.", true);
@@ -604,7 +607,7 @@ namespace WinCrashDoctor
             });
             bool undoable = result.Ok && FixRunner.IsReversible(opCode, result.Changes);
             return MakeToolTextResult((result.Ok ? "[SUCCESS] " : "[FAILED] ") + Localizer.RenderEn(result.MessageEn) +
-                (undoable ? "\nRecorded in the change journal (" + result.Changes.Count + " value(s)); undoable from Dump Finder." :
+                (undoable ? "\nRecorded in the change journal (" + result.Changes.Count + " value(s)); undoable from Byeblue." :
                  result.Ok ? "\nRecorded in the change journal; no previous value was captured, so it cannot be undone automatically." : ""), !result.Ok);
         }
 
@@ -627,7 +630,7 @@ namespace WinCrashDoctor
             catch (Exception ex) { Log.Warn(ex); return false; }
         }
 
-        /// <summary>Adds Dump Finder to Claude Desktop's MCP servers (other entries are kept). Restart Claude Desktop afterwards.</summary>
+        /// <summary>Adds Byeblue to Claude Desktop's MCP servers (other entries are kept). Restart Claude Desktop afterwards.</summary>
         public static bool RegisterInClaudeDesktop(out string configPath, out string errorMessage)
         {
             configPath = GetClaudeDesktopConfigPath();
@@ -647,7 +650,7 @@ namespace WinCrashDoctor
         private static string FormatScanSummaryText(ScanResult res, int days)
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine(string.Format("=== DUMP FINDER 6 SYSTEM SCAN ({0}) ===", days > 0 ? ("Last " + days + " days") : "Full History"));
+            sb.AppendLine(string.Format("=== BYEBLUE 6 SYSTEM SCAN ({0}) ===", days > 0 ? ("Last " + days + " days") : "Full History"));
             sb.AppendLine(string.Format("CPU: {0}", res.Hardware.CpuName));
             sb.AppendLine(string.Format("GPU: {0} (Driver {1})", res.Hardware.GpuName, res.Hardware.GpuDriver));
             sb.AppendLine(string.Format("Motherboard: {0} | OS: {1} | Last Boot: {2:yyyy-MM-dd HH:mm}", res.Hardware.BoardName, res.Hardware.OsVersion, res.Hardware.LastBoot));

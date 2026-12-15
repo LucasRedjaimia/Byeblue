@@ -222,12 +222,12 @@ namespace WinCrashDoctor
 
             _baseControlStyles = new ResourceDictionary
             {
-                Source = new Uri("pack://application:,,,/DumpFinder;component/UI/Themes/Controls.xaml", UriKind.Absolute)
+                Source = new Uri("pack://application:,,,/Byeblue;component/UI/Themes/Controls.xaml", UriKind.Absolute)
             };
             win.Resources.MergedDictionaries.Add(_baseControlStyles);
             win.Resources.MergedDictionaries.Add(new ResourceDictionary
             {
-                Source = new Uri("pack://application:,,,/DumpFinder;component/UI/Themes/Brand.xaml", UriKind.Absolute)
+                Source = new Uri("pack://application:,,,/Byeblue;component/UI/Themes/Brand.xaml", UriKind.Absolute)
             });
         }
     }

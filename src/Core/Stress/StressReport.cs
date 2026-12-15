@@ -35,7 +35,7 @@ namespace WinCrashDoctor.Stress
             bool cert = rec.Level >= 0;
             string tone = rec.AnyFailure ? "bad" : (rec.Certified || (!cert && rec.Completed && rec.Stages.All(s => s.Outcome == StressOutcome.Passed)) ? "good" : "warn");
             sb.Append("<!doctype html><html lang=\"").Append(Localizer.Code(Localizer.Current)).Append("\"><head><meta charset=\"utf-8\">");
-            sb.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>").Append(H(title)).Append(" · Dump Finder</title><style>");
+            sb.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>").Append(H(title)).Append(" · Byeblue</title><style>");
             sb.Append(":root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--mut:#5b6573;--line:#e3e6ea;--good:#137a3a;--goodbg:#e6f4ea;--warn:#8a5a00;--warnbg:#fff4d6;--bad:#b42318;--badbg:#fde8e6;--acc:#4b55c8}");
             sb.Append("@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--fg:#e8eaed;--mut:#a0a8b4;--line:#2c3038;--good:#5fd38a;--goodbg:#173322;--warn:#f0c060;--warnbg:#3a2f14;--bad:#ff8a80;--badbg:#3b1d1b;--acc:#9aa2ff}}");
             sb.Append("body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 'Segoe UI',system-ui,sans-serif}main{max-width:980px;margin:0 auto;padding:28px 16px}");
@@ -50,7 +50,7 @@ namespace WinCrashDoctor.Stress
             if (cert)
                 sb.Append("<span class=\"badge ").Append(rec.Certified ? "b-good" : "b-bad").Append("\">")
                   .Append(H(rec.Certified ? Localizer.S("stress_report.certified") : Localizer.S("stress_report.not_certified"))).Append("</span>");
-            sb.Append("</h1><div class=\"mut\">").Append(H(rec.Time.ToString("F", Localizer.Culture))).Append(" · Dump Finder ").Append(H(UpdateChecker.CurrentVersionText)).Append("</div>");
+            sb.Append("</h1><div class=\"mut\">").Append(H(rec.Time.ToString("F", Localizer.Culture))).Append(" · Byeblue ").Append(H(UpdateChecker.CurrentVersionText)).Append("</div>");
             sb.Append("<div class=\"card\"><div class=\"verdict ").Append(tone).Append("\">").Append(H(verdict)).Append("</div>");
             double total = rec.Stages.Sum(s => s.DurationSec);
             sb.Append("<div class=\"mut\">").Append(H(Localizer.F("stress_report.summary_line", rec.Stages.Count(s => s.Outcome == StressOutcome.Passed), rec.Stages.Count,

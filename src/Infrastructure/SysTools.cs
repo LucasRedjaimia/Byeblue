@@ -20,7 +20,7 @@ namespace WinCrashDoctor
     /// <summary>
     /// One way to run Windows console tools:
     /// - always by full path (System32), never through the search order, which starts with the folder of
-    ///   DumpFinder.exe (often Downloads, where a planted "powercfg.exe" would otherwise run, possibly as admin);
+    ///   Byeblue.exe (often Downloads, where a planted "powercfg.exe" would otherwise run, possibly as admin);
     /// - stdout and stderr read asynchronously (a full pipe can no longer deadlock the child);
     /// - a hard timeout that kills the process tree instead of waiting forever on a hung tool.
     /// </summary>

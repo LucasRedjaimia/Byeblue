@@ -77,7 +77,7 @@ namespace WinCrashDoctor
         {
             var data = BuildReportData();
             if (data == null) return;
-            string path = AskSavePath("DumpFinder_Rapport_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".html", "HTML (*.html)|*.html");
+            string path = AskSavePath("Byeblue_Rapport_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".html", "HTML (*.html)|*.html");
             if (path == null) return;
             try
             {
@@ -96,7 +96,7 @@ namespace WinCrashDoctor
         {
             var data = BuildReportData();
             if (data == null) return;
-            string path = AskSavePath("DumpFinder_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".json", "JSON (*.json)|*.json");
+            string path = AskSavePath("Byeblue_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".json", "JSON (*.json)|*.json");
             if (path == null) return;
             try
             {

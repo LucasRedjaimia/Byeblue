@@ -114,7 +114,7 @@ namespace WinCrashDoctor
             string ver = u.Version.ToString(3);
 
             _lblUpdKicker.Text = Localizer.S("updates.new_version_available");
-            _lblUpdTitle.Text = "Dump Finder " + ver;
+            _lblUpdTitle.Text = "Byeblue " + ver;
             string date = u.PublishedAt.HasValue ? u.PublishedAt.Value.ToLocalTime().ToString("d", Localizer.Culture) : null;
             _lblUpdSub.Text = Localizer.S("updates.you_are_using_version") + UpdateChecker.CurrentVersionText +
                 (date != null ? Localizer.S("updates.released_on") + date : "");
@@ -203,7 +203,7 @@ namespace WinCrashDoctor
         }
 
         /// <summary>
-        /// At launch: an older Dump Finder still running (typically the previous version in the tray after a manual
+        /// At launch: an older Byeblue still running (typically the previous version in the tray after a manual
         /// update) is offered to be closed, so only this version is left.
         /// </summary>
         public async void OfferToCloseOlderCopies()
@@ -214,7 +214,7 @@ namespace WinCrashDoctor
             if (older.Count == 0) return;
             string versions = string.Join(", ", older.Select(c => c.Version.ToString(3)).Distinct());
             string msg = Localizer.F("running_copies.older_running", versions, UpdateChecker.CurrentVersionText);
-            if (MessageBox.Show(this, msg, "Dump Finder", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, msg, "Byeblue", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
             int closed = await Task.Run(() => RunningCopies.Close(older));
             SetToast(closed == older.Count ? Localizer.F("running_copies.closed", versions) : Localizer.S("running_copies.not_closed"), closed == older.Count ? "SuccessFg" : "WarnFg");
         }

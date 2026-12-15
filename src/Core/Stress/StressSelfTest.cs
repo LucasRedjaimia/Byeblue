@@ -17,7 +17,7 @@ namespace WinCrashDoctor.Stress
             Localizer.Current = AppLang.FR;
             var parts = new HashSet<string>((only ?? "cpu,ram,disk,gpu,linpack,cpuopts,ramopts,monitor,sensors").Split(','), StringComparer.OrdinalIgnoreCase);
             var sb = new StringBuilder();
-            sb.AppendLine("Dump Finder stress self-test " + DateTime.Now.ToString("s"));
+            sb.AppendLine("Byeblue stress self-test " + DateTime.Now.ToString("s"));
             sb.AppendLine("SIMD: " + CpuWork.SimdLabel + " · Vector<double>.Count=" + System.Numerics.Vector<double>.Count + " · cores=" + StressPlanner.PhysicalCores + " · threads=" + Environment.ProcessorCount + " · 64-bit=" + Environment.Is64BitProcess);
             int failures = 0;
 

@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace DumpFinder.Mac.Core;
 
 /// <summary>
-/// One value Dump Finder replaced, captured just before the write (Windows ChangeRecord):
+/// One value Byeblue replaced, captured just before the write (Windows ChangeRecord):
 /// file (a JSON settings file, with a backup copy), defaults (a preference key), pmset (a power setting),
 /// move (an item moved to the Trash) or agent (a LaunchAgent moved aside).
 /// </summary>

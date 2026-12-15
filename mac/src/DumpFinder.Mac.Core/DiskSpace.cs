@@ -116,7 +116,7 @@ public sealed class DiskSpaceScan
 
     /// <summary>
     /// The home folder itself, its standard folders and secrets (<see cref="HomeKeep"/>), the parts of the Library that
-    /// hold accounts, keychains, mail and app data, iCloud Drive, and Dump Finder's own data are never offered for the Trash.
+    /// hold accounts, keychains, mail and app data, iCloud Drive, and Byeblue's own data are never offered for the Trash.
     /// </summary>
     public static bool IsProtected(string path)
     {
