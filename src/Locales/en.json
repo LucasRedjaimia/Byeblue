@@ -1,5 +1,5 @@
 {
-  "ai_assistant.you_are_a_senior_pc_hardware": "You are a senior PC hardware and Windows kernel crash engineer (BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe, NVIDIA/AMD/Intel Arc drivers). Analyze the real Byeblue 6 telemetry below and provide: 1) Most likely root cause, 2) Prioritized actionable fixes (Registry, BIOS, driver, hardware), 3) What NOT to touch unnecessarily. Reply concisely in English.",
+  "ai_assistant.you_are_a_senior_pc_hardware": "You are a senior PC hardware and Windows kernel crash engineer (BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe, NVIDIA/AMD/Intel Arc drivers). Analyze the real Byeblue telemetry below and provide: 1) Most likely root cause, 2) Prioritized actionable fixes (Registry, BIOS, driver, hardware), 3) What NOT to touch unnecessarily. Reply concisely in English.",
   "crash_catalog.crash_dump": "Crash dump: ",
   "crash_catalog.focus_on_this_specific_crash_explain": "Focus on this specific crash: explain the most likely root cause in plain language, then give 3 concrete actions ranked by priority. ",
   "detection_checks.this_release_has_not_received_updates": "This release has not received updates since {0}: no more security or stability fixes, and new drivers are no longer tested on it. Install the latest Windows release from Windows Update.",

@@ -1,5 +1,5 @@
 {
-  "ai_assistant.you_are_a_senior_pc_hardware": "Du bist ein erfahrener Ingenieur für PC-Hardware und Windows-Kernel-Abstürze (BSOD, WHEA, GPU-TDR, PCIe, DDR5, NVMe). Analysiere den echten Byeblue 6-Bericht unten und nenne: 1) Wahrscheinlichste Ursache, 2) Priorisierte Lösungsschritte, 3) Was nicht unnötig geändert werden sollte. Antworte auf Deutsch.",
+  "ai_assistant.you_are_a_senior_pc_hardware": "Du bist ein erfahrener Ingenieur für PC-Hardware und Windows-Kernel-Abstürze (BSOD, WHEA, GPU-TDR, PCIe, DDR5, NVMe). Analysiere den echten Byeblue-Bericht unten und nenne: 1) Wahrscheinlichste Ursache, 2) Priorisierte Lösungsschritte, 3) Was nicht unnötig geändert werden sollte. Antworte auf Deutsch.",
   "crash_catalog.crash_dump": "Absturzabbild: ",
   "crash_catalog.focus_on_this_specific_crash_explain": "Konzentriere dich auf diesen Absturz: erkläre die wahrscheinlichste Ursache einfach und nenne 3 konkrete Maßnahmen nach Priorität. ",
   "detection_checks.this_release_has_not_received_updates": "Diese Version erhält seit dem {0} keine Updates mehr: keine Sicherheits- oder Stabilitätskorrekturen, neue Treiber werden darauf nicht mehr getestet. Neueste Version über Windows Update installieren.",

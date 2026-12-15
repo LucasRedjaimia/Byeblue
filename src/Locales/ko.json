@@ -1,5 +1,5 @@
 {
-  "ai_assistant.you_are_a_senior_pc_hardware": "당신은 PC 하드웨어 및 Windows 커널 크래시(BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe, NVIDIA/AMD/Intel Arc 드라이버)를 다루는 시니어 엔지니어입니다. 아래의 실제 Byeblue 6 원격 측정 데이터를 분석하고 다음을 제시하세요: 1) 가장 가능성 높은 근본 원인, 2) 우선순위별 실행 가능한 해결책(레지스트리, BIOS, 드라이버, 하드웨어), 3) 불필요하게 건드리지 말아야 할 것. 한국어로 간결하게 답하세요.",
+  "ai_assistant.you_are_a_senior_pc_hardware": "당신은 PC 하드웨어 및 Windows 커널 크래시(BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe, NVIDIA/AMD/Intel Arc 드라이버)를 다루는 시니어 엔지니어입니다. 아래의 실제 Byeblue 원격 측정 데이터를 분석하고 다음을 제시하세요: 1) 가장 가능성 높은 근본 원인, 2) 우선순위별 실행 가능한 해결책(레지스트리, BIOS, 드라이버, 하드웨어), 3) 불필요하게 건드리지 말아야 할 것. 한국어로 간결하게 답하세요.",
   "crash_catalog.crash_dump": "크래시 덤프: ",
   "crash_catalog.focus_on_this_specific_crash_explain": "이 특정 크래시에 집중하세요: 가장 가능성 높은 근본 원인을 쉬운 한국어로 설명한 다음, 우선순위별로 구체적인 조치 3가지를 제시하세요. ",
   "detection_checks.this_release_has_not_received_updates": "이 버전은 {0} 이후 업데이트를 받지 못했어요. 보안 및 안정성 수정이 더 이상 제공되지 않으며, 새 드라이버도 이 버전에서는 테스트되지 않아요. Windows 업데이트에서 최신 Windows 버전을 설치하세요.",

@@ -1,5 +1,5 @@
 {
-  "ai_assistant.you_are_a_senior_pc_hardware": "你是一名资深的 PC 硬件与 Windows 内核崩溃工程师（BSOD、WHEA、GPU TDR、PCIe、DDR5、NVMe、NVIDIA/AMD/Intel Arc 驱动）。请分析下方真实的 Byeblue 6 遥测数据，并给出：1) 最可能的根本原因；2) 按优先级排序、可直接操作的修复方案（注册表、BIOS、驱动、硬件）；3) 哪些地方不必随意改动。请用简体中文简明回答。",
+  "ai_assistant.you_are_a_senior_pc_hardware": "你是一名资深的 PC 硬件与 Windows 内核崩溃工程师（BSOD、WHEA、GPU TDR、PCIe、DDR5、NVMe、NVIDIA/AMD/Intel Arc 驱动）。请分析下方真实的 Byeblue 遥测数据，并给出：1) 最可能的根本原因；2) 按优先级排序、可直接操作的修复方案（注册表、BIOS、驱动、硬件）；3) 哪些地方不必随意改动。请用简体中文简明回答。",
   "crash_catalog.crash_dump": "崩溃转储： ",
   "crash_catalog.focus_on_this_specific_crash_explain": "请专注于这一次崩溃：先用通俗语言解释最可能的根本原因，再按优先级给出 3 项具体操作。 ",
   "detection_checks.this_release_has_not_received_updates": "此版本自 {0} 起已不再获得更新：不再有安全和稳定性修复，新驱动也不再针对它进行测试。请通过 Windows 更新安装最新的 Windows 版本。",

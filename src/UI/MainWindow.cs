@@ -1792,7 +1792,7 @@ namespace WinCrashDoctor
         {
             string reg =
                 "Windows Registry Editor Version 5.00\r\n\r\n" +
-                "; Byeblue v6 Registry Pack\r\n" +
+                "; Byeblue Registry Pack\r\n" +
                 "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\Dwm]\r\n" +
                 "\"OverlayTestMode\"=dword:00000005\r\n" +
                 "\"OverlayMinFPS\"=dword:00000000\r\n\r\n" +

@@ -1,5 +1,5 @@
 {
-  "ai_assistant.you_are_a_senior_pc_hardware": "Você é um engenheiro especialista em hardware de PC e falhas de kernel do Windows (BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe). Analise o relatório real do Byeblue 6 abaixo e forneça: 1) Causa raiz mais provável, 2) Soluções prioritárias passo a passo, 3) O que evitar alterar sem necessidade. Responda em português.",
+  "ai_assistant.you_are_a_senior_pc_hardware": "Você é um engenheiro especialista em hardware de PC e falhas de kernel do Windows (BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe). Analise o relatório real do Byeblue abaixo e forneça: 1) Causa raiz mais provável, 2) Soluções prioritárias passo a passo, 3) O que evitar alterar sem necessidade. Responda em português.",
   "crash_catalog.crash_dump": "Dump de falha: ",
   "crash_catalog.focus_on_this_specific_crash_explain": "Foque neste travamento: explique a causa mais provável em linguagem simples e dê 3 ações concretas por prioridade. ",
   "detection_checks.this_release_has_not_received_updates": "Esta versão não recebe atualizações desde {0}: sem correções de segurança ou estabilidade, e novos drivers não são mais testados nela. Instale a versão mais recente pelo Windows Update.",

@@ -1,5 +1,5 @@
 {
-  "ai_assistant.you_are_a_senior_pc_hardware": "あなたは PC ハードウェアと Windows カーネルクラッシュ（BSOD、WHEA、GPU TDR、PCIe、DDR5、NVMe、NVIDIA/AMD/Intel Arc ドライバー）を専門とするシニアエンジニアです。以下の実際の Byeblue 6 テレメトリを分析し、次の内容を示してください：1) 最も可能性の高い根本原因、2) 優先度順の具体的な対処法（レジストリ、BIOS、ドライバー、ハードウェア）、3) 不必要に触るべきでないもの。日本語で簡潔に回答してください。",
+  "ai_assistant.you_are_a_senior_pc_hardware": "あなたは PC ハードウェアと Windows カーネルクラッシュ（BSOD、WHEA、GPU TDR、PCIe、DDR5、NVMe、NVIDIA/AMD/Intel Arc ドライバー）を専門とするシニアエンジニアです。以下の実際の Byeblue テレメトリを分析し、次の内容を示してください：1) 最も可能性の高い根本原因、2) 優先度順の具体的な対処法（レジストリ、BIOS、ドライバー、ハードウェア）、3) 不必要に触るべきでないもの。日本語で簡潔に回答してください。",
   "crash_catalog.crash_dump": "クラッシュダンプ: ",
   "crash_catalog.focus_on_this_specific_crash_explain": "このクラッシュに絞って分析してください：最も可能性の高い根本原因をわかりやすく説明し、優先度順に具体的な対処法を 3 つ挙げてください。 ",
   "detection_checks.this_release_has_not_received_updates": "このリリースは {0} 以降更新を受け取っていません。セキュリティや安定性の修正は提供されず、新しいドライバーもこのリリースではテストされていません。Windows Update から最新の Windows リリースをインストールしてください。",

@@ -1,5 +1,5 @@
 {
-  "ai_assistant.you_are_a_senior_pc_hardware": "Sei un ingegnere esperto in hardware PC e crash del kernel Windows (BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe). Analizza il report reale di Byeblue 6 qui sotto e indica: 1) Causa principale più probabile, 2) Soluzioni prioritarie passo dopo passo, 3) Cosa evitare di toccare. Rispondi in italiano.",
+  "ai_assistant.you_are_a_senior_pc_hardware": "Sei un ingegnere esperto in hardware PC e crash del kernel Windows (BSOD, WHEA, GPU TDR, PCIe, DDR5, NVMe). Analizza il report reale di Byeblue qui sotto e indica: 1) Causa principale più probabile, 2) Soluzioni prioritarie passo dopo passo, 3) Cosa evitare di toccare. Rispondi in italiano.",
   "crash_catalog.crash_dump": "Dump di crash: ",
   "crash_catalog.focus_on_this_specific_crash_explain": "Concentrati su questo crash: spiega la causa più probabile in modo semplice e indica 3 azioni concrete per priorità. ",
   "detection_checks.this_release_has_not_received_updates": "Questa versione non riceve aggiornamenti dal {0}: niente più correzioni di sicurezza o stabilità, e i nuovi driver non vengono più testati. Installa l'ultima versione da Windows Update.",

@@ -14,7 +14,7 @@ namespace WinCrashDoctor
         public const string ServerName = "byeblue";
         /// <summary>Entries written under the former names of the app: removed when this one is written.</summary>
         private static readonly string[] FormerServerNames = { "dumpfinder", "wincrashdoctor" };
-        public const string ServerVersion = "6.6.2";
+        public const string ServerVersion = "7.0.0";
 
         public static string GetExePath()
         {
@@ -650,7 +650,7 @@ namespace WinCrashDoctor
         private static string FormatScanSummaryText(ScanResult res, int days)
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine(string.Format("=== BYEBLUE 6 SYSTEM SCAN ({0}) ===", days > 0 ? ("Last " + days + " days") : "Full History"));
+            sb.AppendLine(string.Format("=== BYEBLUE SYSTEM SCAN ({0}) ===", days > 0 ? ("Last " + days + " days") : "Full History"));
             sb.AppendLine(string.Format("CPU: {0}", res.Hardware.CpuName));
             sb.AppendLine(string.Format("GPU: {0} (Driver {1})", res.Hardware.GpuName, res.Hardware.GpuDriver));
             sb.AppendLine(string.Format("Motherboard: {0} | OS: {1} | Last Boot: {2:yyyy-MM-dd HH:mm}", res.Hardware.BoardName, res.Hardware.OsVersion, res.Hardware.LastBoot));
