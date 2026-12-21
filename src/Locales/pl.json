@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "Wymaga wszystkich czujników (PawnIO)",
   "stress.chart_waiting": "Wykres wypełnia się podczas testu.",
   "ram_stress.tested_ram_coverage": "Przetestowano {0} z {1} RAM (pokrycie {2}), bez błędów.",
-  "ram_stress.coverage_sub": "1 × = cała testowana RAM"
+  "ram_stress.coverage_sub": "1 × = cała testowana RAM",
+  "crashes.asking_for_help": "Prośba o pomoc",
+  "crashes.forum_help_with_dump": "Sam zrzut rzadko mówi wszystko. Prosząc o pomoc na forum, wklej podsumowanie z \"Kopiuj na forum\", dołącz plik .dmp i opisz, co się działo w chwili awarii: gra, bezczynność, wybudzanie z uśpienia, po aktualizacji lub wymianie sprzętu.",
+  "crashes.forum_help_no_dump": "Sam ten raport rzadko mówi wszystko. Prosząc o pomoc na forum, wklej podsumowanie z \"Kopiuj na forum\" i opisz, co się działo w chwili awarii: gra, bezczynność, wybudzanie z uśpienia, po aktualizacji lub wymianie sprzętu.",
+  "crashes.show_the_dmp_file": "Pokaż plik .dmp"
 }

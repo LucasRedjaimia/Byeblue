@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "需要全部传感器 (PawnIO)",
   "stress.chart_waiting": "测试运行时图表会逐步填充。",
   "ram_stress.tested_ram_coverage": "已测试 {1} 内存中的 {0}（覆盖率 {2}），无错误。",
-  "ram_stress.coverage_sub": "1 × = 全部被测内存"
+  "ram_stress.coverage_sub": "1 × = 全部被测内存",
+  "crashes.asking_for_help": "寻求帮助",
+  "crashes.forum_help_with_dump": "仅凭转储文件往往无法了解全貌。在论坛求助时，请粘贴“复制以发到论坛”生成的摘要，附上 .dmp 文件，并说明崩溃时你在做什么：玩游戏、闲置、从睡眠唤醒、更新后或更换硬件后。",
+  "crashes.forum_help_no_dump": "仅凭这份报告往往无法了解全貌。在论坛求助时，请粘贴“复制以发到论坛”生成的摘要，并说明崩溃时你在做什么：玩游戏、闲置、从睡眠唤醒、更新后或更换硬件后。",
+  "crashes.show_the_dmp_file": "显示 .dmp 文件"
 }

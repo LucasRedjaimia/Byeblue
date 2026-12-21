@@ -510,6 +510,8 @@ namespace WinCrashDoctor
                     p.Children.Add(BuildDrawerFixRow(f));
             }
 
+            p.Children.Add(BuildForumHelpBox(c));
+
             // AI answer area
             p.Children.Add(DrawerLabel(Localizer.S("crashes.ai_opinion")));
             _drawerAiOutput = ResFg(new TextBox
@@ -558,6 +560,65 @@ namespace WinCrashDoctor
             shell.Children.Add(foot);
 
             _crashDrawer.Child = shell;
+        }
+
+        /// <summary>
+        /// A dump alone can mislead: invites the user to share the whole picture (summary, .dmp file,
+        /// what they were doing) when asking for help, instead of relying on the explanation alone.
+        /// </summary>
+        private UIElement BuildForumHelpBox(CrashEntry c)
+        {
+            StackPanel host = new StackPanel();
+            host.Children.Add(DrawerLabel(Localizer.S("crashes.asking_for_help")));
+            Border box = ResBorder(new Border
+            {
+                CornerRadius = new CornerRadius(10),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(12, 10, 12, 11)
+            }, "BorderCard");
+            StackPanel inner = new StackPanel();
+            // Grid, not a horizontal StackPanel: the text must wrap to the drawer's width.
+            Grid row = new Grid();
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            TextBlock icon = ResFg(Ds.Icon(Glyph.Info, 11), "TextMuted");
+            icon.Margin = new Thickness(0, 2, 8, 0);
+            icon.VerticalAlignment = VerticalAlignment.Top;
+            row.Children.Add(icon);
+            string dumpPath = c.Dump != null ? ReadableDumpPath(c.Dump) : null;
+            TextBlock body = ResFg(new TextBlock
+            {
+                Text = Localizer.S(dumpPath != null ? "crashes.forum_help_with_dump" : "crashes.forum_help_no_dump"),
+                FontSize = 12,
+                LineHeight = 18,
+                TextWrapping = TextWrapping.Wrap
+            }, "TextSecondary");
+            Grid.SetColumn(body, 1);
+            row.Children.Add(body);
+            inner.Children.Add(row);
+            if (dumpPath != null)
+            {
+                Button show = CreateFlatButton(Localizer.S("crashes.show_the_dmp_file"), "BgCard", "AccentText", "BorderCard", new Thickness(10, 4, 10, 4), 12);
+                show.HorizontalAlignment = HorizontalAlignment.Left;
+                show.Margin = new Thickness(19, 8, 0, 0);
+                show.Click += (s, e) =>
+                {
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+                            Arguments = "/select,\"" + dumpPath + "\"",
+                            UseShellExecute = false
+                        });
+                    }
+                    catch (Exception ex) { Log.Warn(ex, "Show dump"); }
+                };
+                inner.Children.Add(show);
+            }
+            box.Child = inner;
+            host.Children.Add(box);
+            return host;
         }
 
         // ==================== DEEP ANALYSIS (WinDbg) ====================

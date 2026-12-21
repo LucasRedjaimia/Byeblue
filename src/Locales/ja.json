@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "全センサーが必要 (PawnIO)",
   "stress.chart_waiting": "グラフはテスト中に描画されます。",
   "ram_stress.tested_ram_coverage": "RAM {1} のうち {0} をテスト（カバー率 {2}）、エラーなし。",
-  "ram_stress.coverage_sub": "1 × = テスト対象の RAM 全体"
+  "ram_stress.coverage_sub": "1 × = テスト対象の RAM 全体",
+  "crashes.asking_for_help": "助けを求めるとき",
+  "crashes.forum_help_with_dump": "ダンプだけでは全体像がわからないことがよくあります。フォーラムで質問するときは、「フォーラム用にコピー」の要約を貼り付け、.dmp ファイルを添付し、クラッシュ時に何をしていたか（ゲーム中、アイドル中、スリープ復帰時、アップデート後やハードウェア変更後など）を書いてください。",
+  "crashes.forum_help_no_dump": "このレポートだけでは全体像がわからないことがよくあります。フォーラムで質問するときは、「フォーラム用にコピー」の要約を貼り付け、クラッシュ時に何をしていたか（ゲーム中、アイドル中、スリープ復帰時、アップデート後やハードウェア変更後など）を書いてください。",
+  "crashes.show_the_dmp_file": ".dmp ファイルを表示"
 }

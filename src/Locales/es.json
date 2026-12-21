@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "Requiere todos los sensores (PawnIO)",
   "stress.chart_waiting": "El gráfico se completa durante una prueba.",
   "ram_stress.tested_ram_coverage": "{0} probados de {1} de RAM (cobertura {2}), sin errores.",
-  "ram_stress.coverage_sub": "1 × = toda la RAM probada"
+  "ram_stress.coverage_sub": "1 × = toda la RAM probada",
+  "crashes.asking_for_help": "Pedir ayuda",
+  "crashes.forum_help_with_dump": "Un volcado por sí solo rara vez cuenta toda la historia. Si pides ayuda en un foro, pega el resumen de \"Copiar para foro\", adjunta el archivo .dmp y explica qué hacías cuando falló: jugando, en reposo, al salir de suspensión, tras una actualización o un cambio de hardware.",
+  "crashes.forum_help_no_dump": "Este informe por sí solo rara vez cuenta toda la historia. Si pides ayuda en un foro, pega el resumen de \"Copiar para foro\" y explica qué hacías cuando falló: jugando, en reposo, al salir de suspensión, tras una actualización o un cambio de hardware.",
+  "crashes.show_the_dmp_file": "Mostrar el archivo .dmp"
 }
