@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0}(GPU 최대 Gen {1})  •  폭 x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "경고: GPU가 x{1}이 아닌 x{0}로 작동 중이에요! GPU(및 PCIe 전원 케이블)를 단단히 다시 장착하거나, 라이저 케이블을 사용 중이라면 BIOS에서 PCIe Gen 4로 강제 설정하세요.",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "메인보드 슬롯에서 PCIe 레인 폭 x{0}가 정상적으로 협상됐어요(Gen {1}).",
-  "main_window.last_scan_at_0_hh_mm": "마지막 검사 {0:HH:mm} — 30일 동안 크래시 {1}건.",
+  "main_window.last_scan_at_0_hh_mm": "마지막 검사 {1:HH:mm} — 30일 동안 크래시 {0}건.",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF 필터 적용 중({0}): 내 하드웨어에 맞춘 수정 {1}개(숨김 {2}개).",
   "main_window.show_all": "모두 표시({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ 모든 플랫폼(AMD, Intel, NVIDIA)의 수정 {0}개를 모두 표시 중이에요.",

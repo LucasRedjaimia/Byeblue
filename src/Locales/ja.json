@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0}（GPU の最大 Gen {1}）  •  リンク幅 x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "警告: GPU が x{1} ではなく x{0} で動作しています！ GPU（と PCIe 電源ケーブル）をしっかり挿し直すか、ライザーケーブルを使用している場合は BIOS で PCIe Gen 4 に固定してください。",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "マザーボードのスロットで x{0} の PCIe レーン幅が正常にネゴシエートされています（Gen {1}）。",
-  "main_window.last_scan_at_0_hh_mm": "前回のスキャン: {0:HH:mm} — 30 日間でクラッシュ {1} 件。",
+  "main_window.last_scan_at_0_hh_mm": "前回のスキャン: {1:HH:mm} — 30 日間でクラッシュ {0} 件。",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF フィルター有効（{0}）: お使いのハードウェア向けの修正 {1} 件（{2} 件を非表示）。",
   "main_window.show_all": "すべて表示（{0}）",
   "main_window.showing_all_fix_es_across_all": "ℹ️ すべてのプラットフォーム（AMD、Intel、NVIDIA）の修正 {0} 件をすべて表示しています。",

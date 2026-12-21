@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0} (maks. GPU: Gen {1})  •  Szerokość x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "Uwaga: GPU pracuje w trybie x{0} zamiast x{1}! Osadź mocno GPU ponownie (i kable zasilania PCIe) lub wymuś w BIOS PCIe Gen 4, jeśli używasz kabla riser.",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "Pełna szerokość łącza PCIe x{0} poprawnie wynegocjowana w slocie płyty głównej (Gen {1}).",
-  "main_window.last_scan_at_0_hh_mm": "Ostatni skan o {0:HH:mm} — awarie w ciągu 30 dni: {1}.",
+  "main_window.last_scan_at_0_hh_mm": "Ostatni skan o {1:HH:mm} — awarie w ciągu 30 dni: {0}.",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Aktywny filtr ({0}): poprawki dopasowane do twojego sprzętu: {1} (ukryte: {2}).",
   "main_window.show_all": "Pokaż wszystko ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Pokazuję wszystkie poprawki ({0}) dla wszystkich platform (AMD, Intel, NVIDIA).",

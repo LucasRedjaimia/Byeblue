@@ -77,7 +77,7 @@ namespace WinCrashDoctor.Stress
                     else if (sum != firstSum)
                         return StressAdvice.LinpackFailed(ctx, Localizer.Ref("linpack.checksum_mismatch", cycles + 1));
                     cycles++;
-                    ctx.Log(Localizer.F("linpack.cycle_ok", cycles, gflops.ToString("0.0"), secs2.ToString("0.0")));
+                    ctx.Log(Localizer.F("linpack.cycle_ok", cycles, gflops.ToString("0.0", Localizer.Culture), secs2.ToString("0.0", Localizer.Culture)));
                     if (publishWatch.ElapsedMilliseconds >= 1000)
                     {
                         publishWatch.Restart();
@@ -88,7 +88,7 @@ namespace WinCrashDoctor.Stress
                 }
                 if (cycles == 0 && !ctx.UserStopped)
                     return StressAdvice.Passed(ctx, Localizer.F("linpack.no_full_cycle", size));
-                return StressAdvice.Passed(ctx, Localizer.F("linpack.passed", cycles, size, peakGflops.ToString("0.0"), threads) + ctx.CpuTempSummary);
+                return StressAdvice.Passed(ctx, Localizer.F("linpack.passed", cycles, size, peakGflops.ToString("0.0", Localizer.Culture), threads) + ctx.CpuTempSummary);
             }
             finally
             {
@@ -254,9 +254,9 @@ namespace WinCrashDoctor.Stress
         {
             return new[]
             {
-                StressTile.Make("GFLOPS", gflops > 0 ? gflops.ToString("0.0") : "—", StressText.Max + " " + (peak > 0 ? peak.ToString("0.0") : "—")),
+                StressTile.Make("GFLOPS", gflops > 0 ? gflops.ToString("0.0", Localizer.Culture) : "—", StressText.Max + " " + (peak > 0 ? peak.ToString("0.0", Localizer.Culture) : "—")),
                 ctx.CpuTempTile(),
-                StressTile.Make(Localizer.S("linpack.cycles"), cycles.ToString("N0"), n > 0 ? n + " × " + n : "—"),
+                StressTile.Make(Localizer.S("linpack.cycles"), cycles.ToString("N0", Localizer.Culture), n > 0 ? n + " × " + n : "—"),
                 ctx.ErrorTile(errors)
             };
         }

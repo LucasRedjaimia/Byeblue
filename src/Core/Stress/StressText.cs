@@ -187,13 +187,13 @@ namespace WinCrashDoctor.Stress
             return name + " (" + (bytes >= (1L << 30) ? Gb(bytes) : Size(bytes)) + ")";
         }
 
-        public static string Gb(double bytes) { return (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.0") + " " + Localizer.S("stress_text.gb"); }
+        public static string Gb(double bytes) { return (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.0", Localizer.Culture) + " " + Localizer.S("stress_text.gb"); }
         /// <summary>Mo below 1 GB, Go above (for error positions).</summary>
-        public static string Size(double bytes) { return bytes < (1L << 30) ? (bytes / (1024.0 * 1024.0)).ToString("N0") + " " + Localizer.S("stress_text.mb") : Gb(bytes); }
+        public static string Size(double bytes) { return bytes < (1L << 30) ? (bytes / (1024.0 * 1024.0)).ToString("N0", Localizer.Culture) + " " + Localizer.S("stress_text.mb") : Gb(bytes); }
         /// <summary>Sizes below 1 MB in KB (cache sizes), otherwise <see cref="Size"/>.</summary>
-        public static string SmallSize(double bytes) { return bytes < (1L << 20) ? (bytes / 1024.0).ToString("N0") + " " + Localizer.S("stress_text.kb") : Size(bytes); }
+        public static string SmallSize(double bytes) { return bytes < (1L << 20) ? (bytes / 1024.0).ToString("N0", Localizer.Culture) + " " + Localizer.S("stress_text.kb") : Size(bytes); }
 
-        public static string MbPerSec(double mb) { return mb.ToString("N0") + " " + Localizer.S("stress_text.mb_s"); }
+        public static string MbPerSec(double mb) { return mb.ToString("N0", Localizer.Culture) + " " + Localizer.S("stress_text.mb_s"); }
 
         /// <summary>
         /// RAM coverage (100 = all tested memory verified once): a percentage until the first full pass, then a
@@ -202,7 +202,7 @@ namespace WinCrashDoctor.Stress
         public static string CoverageValue(double percent)
         {
             if (percent <= 0) return "—";
-            if (percent < 100) return percent.ToString("N0") + " %";
+            if (percent < 100) return percent.ToString("N0", Localizer.Culture) + " %";
             double times = percent / 100.0;
             return times.ToString(times < 10 ? "N1" : "N0") + " ×";
         }

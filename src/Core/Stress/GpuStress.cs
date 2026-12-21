@@ -345,7 +345,7 @@ __kernel void vcheck(__global const uint* p, uint seed, uint base, uint inv, uin
             return d;
         }
 
-        private static string Num(double v, string unit) { return double.IsNaN(v) ? StressText.NotAvailable : v.ToString("N0") + " " + unit; }
+        private static string Num(double v, string unit) { return double.IsNaN(v) ? StressText.NotAvailable : v.ToString("N0", Localizer.Culture) + " " + unit; }
         private static string NumPeak(double v, string unit) { return StressText.Max + " " + Num(v, unit); }
 
         private static StressTile[] SensorTiles(StageContext ctx, string clockSub, int errors)
@@ -579,8 +579,8 @@ __kernel void vcheck(__global const uint* p, uint seed, uint base, uint inv, uin
             return new[]
             {
                 StressTile.Make(StressText.Tested, StressText.Gb(tested), Localizer.S("gpu_stress.of") + StressText.Gb(total)),
-                StressTile.Make(Localizer.S("gpu_stress.passes"), passes.ToString("N0"), Localizer.S("gpu_stress.write_2_read_backs")),
-                StressTile.Make(StressText.Throughput, gbps > 0 ? gbps.ToString("N0") + " " + Localizer.S("gpu_stress.gb_s") : "—", StressText.GpuTemp + " " + Num(ctx.Gpu.TempC, "°C")),
+                StressTile.Make(Localizer.S("gpu_stress.passes"), passes.ToString("N0", Localizer.Culture), Localizer.S("gpu_stress.write_2_read_backs")),
+                StressTile.Make(StressText.Throughput, gbps > 0 ? gbps.ToString("N0", Localizer.Culture) + " " + Localizer.S("gpu_stress.gb_s") : "—", StressText.GpuTemp + " " + Num(ctx.Gpu.TempC, "°C")),
                 ctx.ErrorTile(0)
             };
         }
@@ -768,7 +768,7 @@ __kernel void vcheck(__global const uint* p, uint seed, uint base, uint inv, uin
             {
                 StressTile.Make(StressText.GpuPower, Num(g.PowerW, "W"), g.Available ? NumPeak(g.PeakPowerW, "W") : Localizer.S("gpu_stress.no_sensor")),
                 StressTile.Make(Localizer.S("gpu_stress.rhythm"), half > 0 ? half + " ms" : "—", Localizer.S("gpu_stress.per_half_period")),
-                StressTile.Make(Localizer.S("gpu_stress.spikes"), swings.ToString("N0"), "CPU + GPU 0 → 100 %"),
+                StressTile.Make(Localizer.S("gpu_stress.spikes"), swings.ToString("N0", Localizer.Culture), "CPU + GPU 0 → 100 %"),
                 ctx.ErrorTile(0)
             };
         }

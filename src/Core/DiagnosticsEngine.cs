@@ -1064,7 +1064,7 @@ namespace WinCrashDoctor
                 VendorTag = "DIRECTX / GPU",
                 Title = Localizer.S("diagnostics_engine.purge_compiled_gpu_shader_caches_directx"),
                 RegPathDisplay = @"%LOCALAPPDATA%\D3DSCache  •  NVIDIA\DXCache  •  AMD\DxCache",
-                CurrentValue = string.Format("{0:F1} MB", shaderMb),
+                CurrentValue = string.Format(Localizer.Culture, "{0:F1} MB", shaderMb),
                 Explanation = Localizer.S("diagnostics_engine.clears_stale_compiled_shaders_after_driv"),
                 ApplyBtn = Localizer.S("diagnostics_engine.purge_cache"),
                 RestoreBtn = "",

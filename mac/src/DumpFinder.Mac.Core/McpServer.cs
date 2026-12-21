@@ -25,6 +25,9 @@ public static class McpServer
         return (r, CrashTimeline.Build(r, DetectionData.Embedded, DateTime.Now));
     };
 
+    /// <summary>Clock for the "last N days" filters; the self-test pins it to the date of its synthetic scan.</summary>
+    public static Func<DateTime> Now { get; set; } = () => DateTime.Now;
+
     public static string ServerVersion => UpdateChecker.CurrentVersionText;
 
     public static int RunStdio()
@@ -178,7 +181,7 @@ public static class McpServer
     static string ScanSystem(int days)
     {
         var (r, s) = Scan(days);
-        var now = DateTime.Now;
+        var now = Now();
         var crashes = s.Crashes.Where(c => days == 0 || (now - c.Time).TotalDays <= days).ToList();
         var hw = r.Hardware;
         var sb = new StringBuilder();
@@ -267,7 +270,8 @@ public static class McpServer
     static string CrashDetail(string crashId)
     {
         var (_, s) = Scan(30);
-        var recent = s.Crashes.Where(c => (DateTime.Now - c.Time).TotalDays <= 30).ToList();
+        var now = Now();
+        var recent = s.Crashes.Where(c => (now - c.Time).TotalDays <= 30).ToList();
         if (crashId.Length == 0)
         {
             var sb = new StringBuilder($"=== CRASHES, LAST 30 DAYS ({recent.Count}) ===\n");

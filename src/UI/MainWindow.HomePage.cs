@@ -289,7 +289,7 @@ namespace WinCrashDoctor
             _homeScore = Stability.Blend(ownScore, winIndex);
             if (winIndex.HasValue)
             {
-                ((TextBlock)_homeWinPill.Child).Text = Localizer.S("home.windows_index_2") + winIndex.Value.ToString("0.0") + "/10";
+                ((TextBlock)_homeWinPill.Child).Text = Localizer.S("home.windows_index_2") + winIndex.Value.ToString("0.0", Localizer.Culture) + "/10";
                 _homeWinPill.ToolTip = Localizer.S("home.reliability_index_computed_by_windows_re");
                 _homeWinPill.Visibility = Visibility.Visible;
             }

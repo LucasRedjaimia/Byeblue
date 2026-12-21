@@ -477,7 +477,7 @@ namespace WinCrashDoctor.Stress
             {
                 StressTile.Make(StressText.EffectiveClock, Mhz(mhz), StressText.Max + " " + Mhz(peak)),
                 ctx.CpuTempTile(),
-                StressTile.Make(StressText.Verified, units.ToString("N0"), errors == 0 ? StressText.NoMismatch : Localizer.F("cpu_stress.n_wrong_results", errors), errors == 0 ? 0 : 2),
+                StressTile.Make(StressText.Verified, units.ToString("N0", Localizer.Culture), errors == 0 ? StressText.NoMismatch : Localizer.F("cpu_stress.n_wrong_results", errors), errors == 0 ? 0 : 2),
                 ctx.ErrorTile(errors)
             };
         }
@@ -488,11 +488,11 @@ namespace WinCrashDoctor.Stress
             {
                 StressTile.Make(StressText.CoreClock, Mhz(mhz), StressText.Max + " " + Mhz(peak)),
                 StressTile.Make(StressText.Core, core > 0 ? core + " / " + cores : "—", StressText.CpuTemp + " " + ctx.CpuTempText),
-                StressTile.Make(StressText.Verified, units.ToString("N0"), badCores == 0 ? StressText.NoMismatch : badCores + " " + Localizer.S("cpu_stress.failing_core_s"), badCores == 0 ? 0 : 2),
+                StressTile.Make(StressText.Verified, units.ToString("N0", Localizer.Culture), badCores == 0 ? StressText.NoMismatch : badCores + " " + Localizer.S("cpu_stress.failing_core_s"), badCores == 0 ? 0 : 2),
                 ctx.ErrorTile(badCores)
             };
         }
 
-        public static string Mhz(int mhz) { return mhz > 0 ? mhz.ToString("N0") + " MHz" : StressText.NotAvailable; }
+        public static string Mhz(int mhz) { return mhz > 0 ? mhz.ToString("N0", Localizer.Culture) + " MHz" : StressText.NotAvailable; }
     }
 }

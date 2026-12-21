@@ -263,7 +263,7 @@ public sealed partial class MainViewModel
         foreach (var d in Enumerable.Reverse(days).Take(8))
         {
             var tone = d.Score >= 85 ? "success" : d.Score >= 60 ? "warn" : "danger";   // Windows Stability.LevelOf
-            HistoryRows.Add(new HistoryRow(d.Time.ToString("ddd d MMM", Loc.Culture), $"{d.Score}/100", tone, Loc.F("history.crash_es_in_30_d", d.Crashes30)));
+            HistoryRows.Add(new HistoryRow(d.Time.ToString("ddd d MMM", Loc.Culture), $"{d.Score}/100", tone, Loc.P("history.crash_es_in_30_d", d.Crashes30)));
         }
     }
 }

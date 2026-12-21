@@ -206,7 +206,9 @@ public static class SelfTest
 
         // MCP server: protocol layer on a synthetic scan (no access to the Mac)
         var previousScan = McpServer.Scan;
+        var previousNow = McpServer.Now;
         McpServer.Scan = _ => (sample, summary);
+        McpServer.Now = () => now.LocalDateTime; // the sample crashes are dated around `now`, not today
         try
         {
             var init = McpServer.Handle("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\"}}") ?? "";
@@ -227,7 +229,7 @@ public static class SelfTest
             Check(Call("mac_scan_system", "{\"days\":0}").Contains("[KERNEL PANICS]") && Call("mac_export_report", "{\"format\":\"json\"}").TrimStart().StartsWith('{'),
                   "MCP scan and JSON report");
         }
-        finally { McpServer.Scan = previousScan; }
+        finally { McpServer.Scan = previousScan; McpServer.Now = previousNow; }
 
         // MCP registration: other servers kept, a .bak written, a non-standard file left alone
         var tmpDir = Path.Combine(Path.GetTempPath(), "dumpfinder-selftest-" + Guid.NewGuid().ToString("N"));

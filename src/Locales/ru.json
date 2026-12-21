@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0} (макс. для GPU — Gen {1})  •  Ширина x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "Внимание: GPU работает в режиме x{0} вместо x{1}! Плотно переустановите GPU (и кабели питания PCIe) или задайте в BIOS PCIe Gen 4, если используется райзер-кабель.",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "Полная ширина линий PCIe x{0} корректно согласована в слоте материнской платы (Gen {1}).",
-  "main_window.last_scan_at_0_hh_mm": "Последнее сканирование в {0:HH:mm} — сбоев за 30 дней: {1}.",
+  "main_window.last_scan_at_0_hh_mm": "Последнее сканирование в {1:HH:mm} — сбоев за 30 дней: {0}.",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Активный фильтр ({0}): исправлений для вашего оборудования: {1} (скрыто: {2}).",
   "main_window.show_all": "Показать все ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Показаны все исправления для всех платформ (AMD, Intel, NVIDIA): {0}.",

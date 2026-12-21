@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0} (GPU max. Gen {1})  •  Breite x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "Achtung: GPU läuft mit x{0} statt x{1}! Sitz im PCIe-Slot prüfen oder im BIOS Gen 4 erzwingen.",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "Volle x{0}-Anbindung sauber auf dem PCIe-Steckplatz ausgehandelt (Gen {1}).",
-  "main_window.last_scan_at_0_hh_mm": "Letzte Prüfung um {0:HH:mm} — {1} Absturz/Abstürze in 30 Tagen.",
+  "main_window.last_scan_at_0_hh_mm": "Letzte Prüfung um {1:HH:mm} — {0} Absturz/Abstürze in 30 Tagen.",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Aktiver Filter ({0}): {1} passende Korrektur(en) ({2} ausgeblendet).",
   "main_window.show_all": "Alle anzeigen ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Alle {0} Korrekturen anzeigen (alle Hersteller).",

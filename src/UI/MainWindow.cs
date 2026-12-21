@@ -1176,7 +1176,7 @@ namespace WinCrashDoctor
             }
             int crashCount = _crashEntries.Count(c => (DateTime.Now - c.Time).TotalDays <= Stability.WindowDays);
             SetToast(
-                Localizer.F("main_window.last_scan_at_0_hh_mm", DateTime.Now, crashCount),
+                Localizer.P("main_window.last_scan_at_0_hh_mm", crashCount, DateTime.Now),
                 "TextMuted");
         }
 

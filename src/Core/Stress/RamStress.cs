@@ -315,7 +315,7 @@ namespace WinCrashDoctor.Stress
                 StressTile.Make(StressText.Coverage, StressText.CoverageValue(coverage), Localizer.S("ram_stress.coverage_sub")),
                 pool != null
                     ? ctx.CpuTempTile()
-                    : StressTile.Make(StressText.Throughput, gbps > 0 ? gbps.ToString("N1") + " " + Localizer.S("gpu_stress.gb_s") : "—", Localizer.S("ram_stress.write_verify")),
+                    : StressTile.Make(StressText.Throughput, gbps > 0 ? gbps.ToString("N1", Localizer.Culture) + " " + Localizer.S("gpu_stress.gb_s") : "—", Localizer.S("ram_stress.write_verify")),
                 ctx.ErrorTile(errors)
             };
         }
