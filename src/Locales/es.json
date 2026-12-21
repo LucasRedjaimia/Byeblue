@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0} (máx GPU Gen {1})  •  Ancho x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "Atención: la GPU funciona a x{0} en lugar de x{1}. Revisa la ranura PCIe o fuerza Gen 4 en BIOS.",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "Ancho completo x{0} negociado limpiamente en la ranura PCIe (Gen {1}).",
-  "main_window.last_scan_at_0_hh_mm": "Último análisis a las {0:HH:mm} — {1} fallo(s) en 30 días.",
+  "main_window.last_scan_at_0_hh_mm": "Último análisis a las {1:HH:mm} — {0} fallo(s) en 30 días.",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Filtro activo ({0}): {1} corrección(es) para tu hardware ({2} ocultas).",
   "main_window.show_all": "Mostrar todo ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Mostrando todas las {0} correcciones de todas las plataformas.",

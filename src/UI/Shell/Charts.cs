@@ -296,7 +296,7 @@ namespace WinCrashDoctor
                 : string.Join("\n", d.Events.Take(4).Select(ev => "• " + Localizer.CategoryName(ev.Category) + "  " + ev.Timestamp.ToString("HH:mm")));
             double widx;
             if (_reliability.TryGetValue(d.Date.Date, out widx))
-                body += "\n" + Localizer.S("charts.windows_index") + widx.ToString("0.0") + " / 10";
+                body += "\n" + Localizer.S("charts.windows_index") + widx.ToString("0.0", Localizer.Culture) + " / 10";
             _tip.Content = head + "\n" + body;
             // An open popup only re-runs its placement when an offset changes: nudge it so it follows the new point.
             _tip.HorizontalOffset = _tip.HorizontalOffset == 0 ? 0.01 : 0;

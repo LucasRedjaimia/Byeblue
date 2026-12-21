@@ -398,8 +398,8 @@ namespace WinCrashDoctor
         private static string SizeText(long bytes)
         {
             if (bytes < 0) return Localizer.S("optimize.size_readable_with_admin_rights");
-            if (bytes < 1024L * 1024 * 1024) return (bytes / (1024.0 * 1024)).ToString("N0") + " " + Localizer.S("stress_text.mb");
-            return (bytes / (1024.0 * 1024 * 1024)).ToString("0.00") + " " + Localizer.S("stress_text.gb");
+            if (bytes < 1024L * 1024 * 1024) return (bytes / (1024.0 * 1024)).ToString("N0", Localizer.Culture) + " " + Localizer.S("stress_text.mb");
+            return (bytes / (1024.0 * 1024 * 1024)).ToString("0.00", Localizer.Culture) + " " + Localizer.S("stress_text.gb");
         }
 
         private void RenderOptClean()

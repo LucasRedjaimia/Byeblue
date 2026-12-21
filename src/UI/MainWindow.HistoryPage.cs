@@ -161,8 +161,8 @@ namespace WinCrashDoctor
                 row.Children.Add(pill);
                 TextBlock d = ResFg(new TextBlock
                 {
-                    Text = Localizer.F("history.crash_es_in_30_d", s.Crashes30)
-                           + (s.WindowsIndex.HasValue ? "  ·  Windows " + s.WindowsIndex.Value.ToString("0.0") : ""),
+                    Text = Localizer.P("history.crash_es_in_30_d", s.Crashes30)
+                           + (s.WindowsIndex.HasValue ? "  ·  Windows " + s.WindowsIndex.Value.ToString("0.0", Localizer.Culture) : ""),
                     FontSize = 12,
                     Margin = new Thickness(12, 0, 0, 0),
                     VerticalAlignment = VerticalAlignment.Center

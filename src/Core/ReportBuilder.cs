@@ -87,7 +87,7 @@ namespace WinCrashDoctor
             // Summary
             sb.Append("<section class=\"hero\"><div class=\"score\" style=\"color:").Append(lvColor).Append("\">").Append(d.Score).Append("<small>/ 100 ").Append(H(Localizer.S("engine.report_builder.stability"))).Append("</small></div><div>")
               .Append("<span class=\"pill\" style=\"color:").Append(lvColor).Append("\">").Append(H(lvText)).Append("</span> ");
-            if (d.WindowsIndex.HasValue) sb.Append("<span class=\"pill\">").Append(H(Localizer.S("engine.report_builder.windows_index"))).Append(d.WindowsIndex.Value.ToString("0.0")).Append("/10</span>");
+            if (d.WindowsIndex.HasValue) sb.Append("<span class=\"pill\">").Append(H(Localizer.S("engine.report_builder.windows_index"))).Append(d.WindowsIndex.Value.ToString("0.0", Localizer.Culture)).Append("/10</span>");
             sb.Append("<h2 style=\"margin:10px 0 4px\">").Append(H(res.DiagnosisTitle)).Append("</h2><div class=\"muted\">").Append(H(res.DiagnosisBody)).Append("</div>")
               .Append("<div class=\"muted\" style=\"margin-top:8px\">").Append(crashes.Count).Append(H(Localizer.S("engine.report_builder.crash_es_in_30_days"))).Append(crashes.Count(c => Stability.IsSevere(c.Category)))
               .Append(H(Localizer.S("engine.report_builder.severe"))).Append("</div></div></section>");
@@ -293,7 +293,7 @@ namespace WinCrashDoctor
             sb.AppendLine("## " + Localizer.S("engine.report_builder.my_pc_diagnosis") + " — Byeblue " + Version);
             sb.AppendLine();
             sb.AppendLine("**" + res.DiagnosisTitle + "**  ");
-            sb.AppendLine(Localizer.S("engine.report_builder.stability_score") + Localizer.S("engine.report_builder.text") + d.Score + "/100**" + (d.WindowsIndex.HasValue ? " · " + Localizer.S("engine.report_builder.windows_index_2") + " " + d.WindowsIndex.Value.ToString("0.0") + "/10" : ""));
+            sb.AppendLine(Localizer.S("engine.report_builder.stability_score") + Localizer.S("engine.report_builder.text") + d.Score + "/100**" + (d.WindowsIndex.HasValue ? " · " + Localizer.S("engine.report_builder.windows_index_2") + " " + d.WindowsIndex.Value.ToString("0.0", Localizer.Culture) + "/10" : ""));
             sb.AppendLine();
             sb.AppendLine("| | |");
             sb.AppendLine("|---|---|");

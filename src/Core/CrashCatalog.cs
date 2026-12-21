@@ -284,7 +284,7 @@ namespace WinCrashDoctor
             if (bytes <= 0) return "—";
             bool fr = Localizer.Current == AppLang.FR;
             if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("0") + (fr ? " Ko" : " KB");
-            return (bytes / (1024.0 * 1024.0)).ToString("0.0") + (fr ? " Mo" : " MB");
+            return (bytes / (1024.0 * 1024.0)).ToString("0.0", Localizer.Culture) + (fr ? " Mo" : " MB");
         }
     }
 }

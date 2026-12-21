@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0} (GPU max Gen {1})  •  Breedte x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "Waarschuwing: de GPU draait op x{0} in plaats van x{1}! Plaats de GPU (en de PCIe-voedingskabels) stevig opnieuw, of forceer PCIe Gen 4 in het BIOS als je een riserkabel gebruikt.",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "Volledige PCIe-breedte x{0} correct onderhandeld op het moederbordslot (Gen {1}).",
-  "main_window.last_scan_at_0_hh_mm": "Laatste scan om {0:HH:mm} — crashes in 30 dagen: {1}.",
+  "main_window.last_scan_at_0_hh_mm": "Laatste scan om {1:HH:mm} — crashes in 30 dagen: {0}.",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Actief filter ({0}): oplossingen afgestemd op je hardware: {1} ({2} verborgen).",
   "main_window.show_all": "Alles tonen ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Alle oplossingen voor alle platforms (AMD, Intel, NVIDIA) worden getoond: {0}.",

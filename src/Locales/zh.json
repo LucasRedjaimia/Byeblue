@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0}（GPU 最高 Gen {1}）  •  宽度 x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "警告：GPU 正以 x{0} 而不是 x{1} 运行！请将 GPU（及 PCIe 电源线）重新插紧；如果使用延长线，请在 BIOS 中强制设为 PCIe Gen 4。",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "已在主板插槽上顺利协商为完整的 x{0} PCIe 通道宽度（Gen {1}）。",
-  "main_window.last_scan_at_0_hh_mm": "上次扫描于 {0:HH:mm} — 30 天内 {1} 次崩溃。",
+  "main_window.last_scan_at_0_hh_mm": "上次扫描于 {1:HH:mm} — 30 天内 {0} 次崩溃。",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF 已启用筛选（{0}）：{1} 项针对你硬件的修复（{2} 项已隐藏）。",
   "main_window.show_all": "显示全部（{0}）",
   "main_window.showing_all_fix_es_across_all": "ℹ️ 正在显示所有平台（AMD、Intel、NVIDIA）的全部 {0} 项修复。",

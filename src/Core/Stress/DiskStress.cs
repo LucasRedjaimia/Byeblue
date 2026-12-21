@@ -288,7 +288,7 @@ namespace WinCrashDoctor.Stress
             ctx.Publish(status, new[]
             {
                 StressTile.Make(StressText.Throughput, StressText.MbPerSec(mbps), StressPlanner.DriveOf(ctx.Opt.DiskDrive)),
-                StressTile.Make(StressText.Latency, latMs.ToString("N0") + " ms", StressText.Max + " " + st.MaxLatencyMs.ToString("N0") + " ms", st.Spikes > 0 ? 2 : 0),
+                StressTile.Make(StressText.Latency, latMs.ToString("N0", Localizer.Culture) + " ms", StressText.Max + " " + st.MaxLatencyMs.ToString("N0", Localizer.Culture) + " ms", st.Spikes > 0 ? 2 : 0),
                 StressTile.Make(Localizer.S("disk_stress.verified"), StressText.Gb(st.Verified), Localizer.S("disk_stress.written") + StressText.Gb(st.Written)),
                 ctx.ErrorTile(0)
             }, mbps, latMs,

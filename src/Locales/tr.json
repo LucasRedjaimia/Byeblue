@@ -999,7 +999,7 @@
   "system_health_scanner.pcie_gen_gpu_max_gen_width": "PCIe Gen {0} (GPU en fazla Gen {1})  •  Genişlik x{2} / x{3}",
   "system_health_scanner.warning_gpu_is_running_at_x": "Uyarı: GPU x{1} yerine x{0} genişliğinde çalışıyor! GPU'yu (ve PCIe güç kablolarını) sıkıca yeniden takın veya riser kablo kullanıyorsanız BIOS'ta PCIe Gen 4'ü zorlayın.",
   "system_health_scanner.full_x_pcie_lane_width_negotiated": "Anakart yuvasında tam x{0} PCIe hat genişliği sorunsuz anlaşıldı (Gen {1}).",
-  "main_window.last_scan_at_0_hh_mm": "Son tarama: {0:HH:mm} — 30 günde {1} çökme.",
+  "main_window.last_scan_at_0_hh_mm": "Son tarama: {1:HH:mm} — 30 günde {0} çökme.",
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Etkin filtre ({0}): donanımınıza uygun {1} düzeltme ({2} gizli).",
   "main_window.show_all": "Tümünü göster ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Tüm platformlardaki (AMD, Intel, NVIDIA) {0} düzeltmenin tümü gösteriliyor.",
