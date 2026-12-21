@@ -42,6 +42,43 @@ namespace WinCrashDoctor.Detection
             expect("annulation hors catalogue refusée (Tcpip)", !RiskyDrivers.IsRevertableKey(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip"));
             expect("sous-clé refusée", !RiskyDrivers.IsRevertableKey(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\inpoutx64\Parameters"));
 
+            // Report counters: a virtual memory alert or a NIC reset is never shown as a WHEA hardware error
+            var counted = new ScanResult
+            {
+                Events = new System.Collections.Generic.List<CrashEventItem>
+                {
+                    new CrashEventItem { Category = CrashCategory.MemoryExhaustion, Source = "Virtual Memory OOM" },
+                    new CrashEventItem { Category = CrashCategory.HardwareWhea, Source = "NDIS Network Reset" }
+                }
+            };
+            counted.CountEvents();
+            expect("compteurs : mémoire virtuelle et carte réseau hors WHEA", counted.WheaCount == 0 && counted.NicAndTpmCount == 1 && counted.MemoryExhaustionCount == 1
+                   && counted.CountersText().Contains("WHEA hardware errors: 0 |"));
+            counted.Events.Add(new CrashEventItem { Category = CrashCategory.HardwareWhea, Source = DiagnosticsEngine.WheaSource });
+            counted.CountEvents();
+            expect("compteurs : erreur WHEA-Logger comptée", counted.WheaCount == 1 && counted.NicAndTpmCount == 1);
+
+            // A 0x116 blue screen is a GPU failure even without any graphics driver event in the System log
+            counted.Events.Clear();
+            counted.Events.Add(new CrashEventItem { Category = CrashCategory.BSOD, CodeOrId = "0x00000116" });
+            counted.Events.Add(new CrashEventItem { Category = CrashCategory.BSOD, CodeOrId = "0x000000ef" });
+            counted.CountEvents();
+            expect("compteurs : 0x116 compté comme écran bleu GPU, pas 0xEF", counted.BsodAndRebootCount == 2 && counted.GpuBsodCount == 1 && counted.GpuTdrCount == 0);
+
+            // GPU hang reports: code, date of the dump (not of the log entry)
+            Func<string, string, System.Collections.Generic.List<string>> wer = (name, code) => new System.Collections.Generic.List<string>
+                { "", "0", name, "", "0", code, "\n\\\\?\\C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261216-0021.dmp\n\\\\?\\C:\\WINDOWS\\SystemTemp\\WER-1-0.sysdata.xml" };
+            expect("blocage GPU 141 reconnu", DiagnosticsEngine.GpuHangDump(wer("LiveKernelEvent", "141"), new DateTime(2026, 12, 16)) == "WATCHDOG-20261216-0021.dmp");
+            expect("blocage GPU antérieur à la période ignoré", DiagnosticsEngine.GpuHangDump(wer("LiveKernelEvent", "141"), new DateTime(2026, 12, 17)) == null);
+            expect("autres rapports ignorés (1b8, BlueScreen)", DiagnosticsEngine.GpuHangDump(wer("LiveKernelEvent", "1b8"), null) == null && DiagnosticsEngine.GpuHangDump(wer("BlueScreen", "141"), null) == null);
+
+            // Diagnosis title: a network adapter reset alone is not announced as a WHEA CPU / PCIe fault
+            var nic = new ScanResult { Hardware = new HardwareSummary(), Events = new System.Collections.Generic.List<CrashEventItem>
+                { new CrashEventItem { Category = CrashCategory.HardwareWhea, Source = "NDIS Network Reset", CodeOrId = "NDIS 10400" } } };
+            nic.CountEvents();
+            DiagnosticsEngine.BuildSmartDiagnosis(nic);
+            expect("diagnostic : carte réseau seule non annoncée comme WHEA", !nic.IsHealthy && !nic.DiagnosisTitle.Contains("WHEA"));
+
             // This PC
             sb.AppendLine();
             sb.AppendLine("=== Ce PC ===");

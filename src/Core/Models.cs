@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace WinCrashDoctor
 {
@@ -334,9 +335,19 @@ namespace WinCrashDoctor
         public List<MinidumpReportItem> Minidumps { get; set; }
         public bool MinidumpFolderNeedsAdmin { get; set; }
         public int BsodAndRebootCount { get; set; }
+        /// <summary>Blue screens with a graphics stop code (0x116...): already part of <see cref="BsodAndRebootCount"/>.</summary>
+        public int GpuBsodCount { get; set; }
+        /// <summary>Graphics driver events in the System log; blue screens are not in this number.</summary>
         public int GpuTdrCount { get; set; }
+        /// <summary>Distinct GPU hang reports (LiveKernelEvent 141/117/193). A hang that ends in a blue screen is in both numbers.</summary>
+        public int GpuHangCount { get; set; }
         public int StorageNvmeCount { get; set; }
-        public int WheaAndMemCount { get; set; }
+        /// <summary>Hardware errors reported by the WHEA-Logger only.</summary>
+        public int WheaCount { get; set; }
+        /// <summary>Network adapter resets and TPM errors: same category as WHEA in the list, not the same finding.</summary>
+        public int NicAndTpmCount { get; set; }
+        /// <summary>Windows ran out of virtual memory (event 2004): a software symptom, not a RAM error.</summary>
+        public int MemoryExhaustionCount { get; set; }
         public int BrowserAndAppCount { get; set; }
         public string DiagnosisTitle { get; set; }
         public string DiagnosisBody { get; set; }
@@ -345,6 +356,29 @@ namespace WinCrashDoctor
         public List<ReliabilityPoint> Reliability { get; set; }
         /// <summary>Third-party driver inventory (may be empty).</summary>
         public List<DriverInfo> Drivers { get; set; }
+
+        /// <summary>Fills the counters from <see cref="Events"/> (all but <see cref="GpuHangCount"/>, which has no event in the list).</summary>
+        public void CountEvents()
+        {
+            BsodAndRebootCount = Events.Count(e => e.Category == CrashCategory.BSOD || e.Category == CrashCategory.UnexpectedReboot);
+            GpuBsodCount = Events.Count(CrashCatalog.IsGpuBlueScreen);
+            GpuTdrCount = Events.Count(e => e.Category == CrashCategory.GpuDriver);
+            StorageNvmeCount = Events.Count(e => e.Category == CrashCategory.StorageNvme);
+            WheaCount = Events.Count(e => e.Category == CrashCategory.HardwareWhea && e.Source == DiagnosticsEngine.WheaSource);
+            NicAndTpmCount = Events.Count(e => e.Category == CrashCategory.HardwareWhea && e.Source != DiagnosticsEngine.WheaSource);
+            MemoryExhaustionCount = Events.Count(e => e.Category == CrashCategory.MemoryExhaustion);
+            BrowserAndAppCount = Events.Count(e => e.Category == CrashCategory.BrowserGpu || e.Category == CrashCategory.AppCrash);
+        }
+
+        /// <summary>
+        /// Counters line of the AI report and the MCP summary. Each kind of finding has its own number: an AI reads
+        /// a shared "WHEA/RAM" figure as a hardware error.
+        /// </summary>
+        public string CountersText()
+        {
+            return string.Format("BSOD/Reboots: {0} (with a GPU stop code such as 0x116: {1}) | GPU hang reports (LiveKernelEvent 141/117/193, may be the same incidents as the BSODs): {2} | GPU driver events in the System log: {3} | Storage/NVMe: {4} | WHEA hardware errors: {5} | Network adapter/TPM errors: {6} | Virtual memory exhausted (event 2004): {7} | Apps/Browsers: {8}",
+                BsodAndRebootCount, GpuBsodCount, GpuHangCount, GpuTdrCount, StorageNvmeCount, WheaCount, NicAndTpmCount, MemoryExhaustionCount, BrowserAndAppCount);
+        }
     }
 
 }

@@ -658,8 +658,7 @@ namespace WinCrashDoctor
             sb.AppendLine("[SMART ROOT-CAUSE DIAGNOSIS]");
             sb.AppendLine("Title: " + res.DiagnosisTitle);
             sb.AppendLine("Summary: " + res.DiagnosisBody);
-            sb.AppendLine(string.Format("Counts => BSOD/Reboots: {0} | GPU TDR: {1} | Storage NVMe: {2} | WHEA/RAM/NIC/TPM: {3} | Apps/Browsers: {4}",
-                res.BsodAndRebootCount, res.GpuTdrCount, res.StorageNvmeCount, res.WheaAndMemCount, res.BrowserAndAppCount));
+            sb.AppendLine("Counts => " + res.CountersText());
 
             var riskyHw = res.HardwareChecks.Where(h => h.Level == HealthLevel.Warning || h.Level == HealthLevel.Critical).ToList();
             if (riskyHw.Count > 0)

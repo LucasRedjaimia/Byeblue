@@ -204,6 +204,9 @@ namespace WinCrashDoctor
             return hw;
         }
 
+        /// <summary>Source of the events that come from the WHEA-Logger (the HardwareWhea category also holds NIC and TPM errors).</summary>
+        internal const string WheaSource = "WHEA-Logger";
+
         public static ScanResult RunScan(DateTime? startTimeFilter)
         {
             HardwareSummary hw = GetHardwareSummary();
@@ -217,12 +220,6 @@ namespace WinCrashDoctor
             ScanBrowserCrashpad(startTimeFilter, events);
 
             events = events.OrderByDescending(e => e.Timestamp).ToList();
-
-            int bsodCount = events.Count(e => e.Category == CrashCategory.BSOD || e.Category == CrashCategory.UnexpectedReboot);
-            int gpuCount = events.Count(e => e.Category == CrashCategory.GpuDriver);
-            int storageCount = events.Count(e => e.Category == CrashCategory.StorageNvme);
-            int wheaMemCount = events.Count(e => e.Category == CrashCategory.HardwareWhea || e.Category == CrashCategory.MemoryExhaustion);
-            int appCount = events.Count(e => e.Category == CrashCategory.BrowserGpu || e.Category == CrashCategory.AppCrash);
 
             List<RegistryFixItem> fixes = InspectAllFixes(true);
 
@@ -241,13 +238,10 @@ namespace WinCrashDoctor
                 HardwareChecks = hwChecks,
                 ConflictChecks = conflictChecks,
                 Minidumps = minidumps,
-                MinidumpFolderNeedsAdmin = minidumpNeedsAdmin,
-                BsodAndRebootCount = bsodCount,
-                GpuTdrCount = gpuCount,
-                StorageNvmeCount = storageCount,
-                WheaAndMemCount = wheaMemCount,
-                BrowserAndAppCount = appCount
+                MinidumpFolderNeedsAdmin = minidumpNeedsAdmin
             };
+            res.CountEvents();
+            res.GpuHangCount = CountGpuHangs(startTimeFilter);
 
             res.Reliability = Reliability.Daily(Stability.WindowDays);
             try { res.Drivers = driversTask.Result; }
@@ -516,7 +510,7 @@ namespace WinCrashDoctor
                     {
                         Timestamp = r.Time,
                         Category = CrashCategory.HardwareWhea,
-                        Source = "WHEA-Logger",
+                        Source = WheaSource,
                         CodeOrId = "WHEA " + r.Id,
                         SummaryFr = sumFr,
                         SummaryEn = sumEn,
@@ -678,6 +672,50 @@ namespace WinCrashDoctor
                 }
             }
             catch (Exception ex) { Log.Warn(ex); }
+        }
+
+        /// <summary>
+        /// GPU hangs Windows reported (LiveKernelEvent), read from the Application log: the LiveKernelReports folder needs
+        /// admin rights. Windows logs the same report again each time it retries to send it, so each dump file counts once.
+        /// </summary>
+        private static int CountGpuHangs(DateTime? startTime)
+        {
+            var dumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // A hang is never logged before it happens: older entries cannot concern the period.
+            string timeClause = startTime.HasValue
+                ? " and TimeCreated[@SystemTime >= '" + startTime.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.000Z", CultureInfo.InvariantCulture) + "']"
+                : "";
+            try
+            {
+                var query = new EventLogQuery("Application", PathType.LogName,
+                    "*[System[Provider[@Name='Windows Error Reporting'] and EventID=1001" + timeClause + "] and EventData[Data='LiveKernelEvent']]");
+                using (EventLogReader reader = new EventLogReader(query))
+                {
+                    EventRecord rec;
+                    while ((rec = reader.ReadEvent()) != null)
+                    {
+                        using (rec)
+                        {
+                            string dump = GpuHangDump(rec.Properties.Select(p => Convert.ToString(p.Value)).ToList(), startTime);
+                            if (dump != null) dumps.Add(dump);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { Log.Warn(ex); }
+            return dumps.Count;
+        }
+
+        /// <summary>Dump file name of a GPU hang report that happened after <paramref name="startTime"/>, else null.</summary>
+        internal static string GpuHangDump(List<string> props, DateTime? startTime)
+        {
+            // WER 1001 data: [2] event name, [5] P1 = live dump code, then the attached files.
+            if (props.Count < 6 || props[2] != "LiveKernelEvent" || !(props[5] == "141" || props[5] == "117" || props[5] == "193")) return null;
+            // The date is in the file name; the event may have been logged weeks later.
+            Match m = Regex.Match(string.Join("\n", props), @"[^\\\s]+-(\d{8}-\d{4})[^\\\s]*\.dmp", RegexOptions.IgnoreCase);
+            DateTime when;
+            if (!m.Success || !DateTime.TryParseExact(m.Groups[1].Value, "yyyyMMdd-HHmm", CultureInfo.InvariantCulture, DateTimeStyles.None, out when)) return null;
+            return startTime.HasValue && when < startTime.Value ? null : m.Value;
         }
 
         private static void ScanBrowserCrashpad(DateTime? startTime, List<CrashEventItem> list)
@@ -880,9 +918,10 @@ namespace WinCrashDoctor
             bool hasAmdTimeout = res.Events.Any(e => e.Category == CrashCategory.GpuDriver && e.Source.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0);
             bool hasGraphite = res.Events.Any(e => e.Category == CrashCategory.BrowserGpu && e.CodeOrId.IndexOf("Graphite", StringComparison.OrdinalIgnoreCase) >= 0);
             bool hasNvme = res.StorageNvmeCount > 0;
-            bool hasWhea = res.Events.Any(e => e.Category == CrashCategory.HardwareWhea);
+            bool hasWhea = res.WheaCount > 0; // a network adapter reset or a TPM error is not a CPU / PCIe fault
 
-            if (res.BsodAndRebootCount == 0 && res.GpuTdrCount == 0 && res.StorageNvmeCount == 0 && res.WheaAndMemCount == 0)
+            if (res.BsodAndRebootCount == 0 && res.GpuTdrCount == 0 && res.StorageNvmeCount == 0
+                && res.WheaCount == 0 && res.NicAndTpmCount == 0 && res.MemoryExhaustionCount == 0)
             {
                 res.IsHealthy = true;
                 if (res.BrowserAndAppCount == 0)
