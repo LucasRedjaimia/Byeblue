@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "Nécessite tous les capteurs (PawnIO)",
   "stress.chart_waiting": "Le graphique se remplit pendant un test.",
   "ram_stress.tested_ram_coverage": "{0} testés sur {1} de RAM (couverture {2}), aucune erreur.",
-  "ram_stress.coverage_sub": "1 × = toute la RAM testée"
+  "ram_stress.coverage_sub": "1 × = toute la RAM testée",
+  "crashes.asking_for_help": "Demander de l'aide",
+  "crashes.forum_help_with_dump": "Un dump seul ne raconte pas toute l'histoire. Quand tu demandes de l'aide sur un forum, colle le résumé de « Copier pour forum », joins le fichier .dmp et dis ce que tu faisais au moment du crash : jeu, PC inactif, sortie de veille, après une mise à jour ou un changement de matériel.",
+  "crashes.forum_help_no_dump": "Ce rapport seul ne raconte pas toute l'histoire. Quand tu demandes de l'aide sur un forum, colle le résumé de « Copier pour forum » et dis ce que tu faisais au moment du crash : jeu, PC inactif, sortie de veille, après une mise à jour ou un changement de matériel.",
+  "crashes.show_the_dmp_file": "Afficher le fichier .dmp"
 }

@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "Tüm sensörler gerekir (PawnIO)",
   "stress.chart_waiting": "Grafik test sırasında dolar.",
   "ram_stress.tested_ram_coverage": "{1} RAM'in {0} kadarı test edildi (kapsam {2}), hata yok.",
-  "ram_stress.coverage_sub": "1 × = test edilen tüm RAM"
+  "ram_stress.coverage_sub": "1 × = test edilen tüm RAM",
+  "crashes.asking_for_help": "Yardım isteme",
+  "crashes.forum_help_with_dump": "Döküm dosyası tek başına nadiren tüm hikâyeyi anlatır. Bir forumda yardım isterken \"Forum için kopyala\" özetini yapıştırın, .dmp dosyasını ekleyin ve çökme anında ne yaptığınızı yazın: oyun, boşta bekleme, uykudan uyanma, bir güncelleme ya da donanım değişikliği sonrası.",
+  "crashes.forum_help_no_dump": "Bu rapor tek başına nadiren tüm hikâyeyi anlatır. Bir forumda yardım isterken \"Forum için kopyala\" özetini yapıştırın ve çökme anında ne yaptığınızı yazın: oyun, boşta bekleme, uykudan uyanma, bir güncelleme ya da donanım değişikliği sonrası.",
+  "crashes.show_the_dmp_file": ".dmp dosyasını göster"
 }

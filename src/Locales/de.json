@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "Benötigt alle Sensoren (PawnIO)",
   "stress.chart_waiting": "Das Diagramm füllt sich während eines Tests.",
   "ram_stress.tested_ram_coverage": "{0} von {1} RAM getestet (Abdeckung {2}), keine Fehler.",
-  "ram_stress.coverage_sub": "1 × = gesamter getesteter RAM"
+  "ram_stress.coverage_sub": "1 × = gesamter getesteter RAM",
+  "crashes.asking_for_help": "Hilfe suchen",
+  "crashes.forum_help_with_dump": "Ein Dump allein erzählt selten die ganze Geschichte. Bei einer Frage im Forum: die Zusammenfassung aus „Für Forum kopieren“ einfügen, die .dmp-Datei anhängen und beschreiben, was beim Absturz gerade lief: Spielen, Leerlauf, Aufwachen aus dem Standby, nach einem Update oder einem Hardwaretausch.",
+  "crashes.forum_help_no_dump": "Dieser Bericht allein erzählt selten die ganze Geschichte. Bei einer Frage im Forum: die Zusammenfassung aus „Für Forum kopieren“ einfügen und beschreiben, was beim Absturz gerade lief: Spielen, Leerlauf, Aufwachen aus dem Standby, nach einem Update oder einem Hardwaretausch.",
+  "crashes.show_the_dmp_file": ".dmp-Datei anzeigen"
 }

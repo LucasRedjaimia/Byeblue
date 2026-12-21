@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "Needs all sensors (PawnIO)",
   "stress.chart_waiting": "The chart fills in while a test runs.",
   "ram_stress.tested_ram_coverage": "{0} tested out of {1} of RAM (coverage {2}), no errors.",
-  "ram_stress.coverage_sub": "1 × = all tested RAM"
+  "ram_stress.coverage_sub": "1 × = all tested RAM",
+  "crashes.asking_for_help": "Asking for help",
+  "crashes.forum_help_with_dump": "A dump alone rarely tells the whole story. When you ask on a forum, paste the summary from \"Copy for forum\", attach the .dmp file, and say what you were doing when it crashed: gaming, idle, waking from sleep, after an update or a hardware change.",
+  "crashes.forum_help_no_dump": "This report alone rarely tells the whole story. When you ask on a forum, paste the summary from \"Copy for forum\" and say what you were doing when it crashed: gaming, idle, waking from sleep, after an update or a hardware change.",
+  "crashes.show_the_dmp_file": "Show the .dmp file"
 }

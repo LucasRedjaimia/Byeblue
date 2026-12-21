@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "Vereist alle sensoren (PawnIO)",
   "stress.chart_waiting": "De grafiek vult zich tijdens een test.",
   "ram_stress.tested_ram_coverage": "{0} getest van {1} RAM (dekking {2}), geen fouten.",
-  "ram_stress.coverage_sub": "1 × = al het geteste RAM"
+  "ram_stress.coverage_sub": "1 × = al het geteste RAM",
+  "crashes.asking_for_help": "Hulp vragen",
+  "crashes.forum_help_with_dump": "Een dump alleen vertelt zelden het hele verhaal. Vraag je hulp op een forum, plak dan de samenvatting van \"Kopiëren voor forum\", voeg het .dmp-bestand toe en vertel wat je aan het doen was toen het crashte: gamen, inactief, ontwaken uit slaapstand, na een update of een hardwarewissel.",
+  "crashes.forum_help_no_dump": "Dit rapport alleen vertelt zelden het hele verhaal. Vraag je hulp op een forum, plak dan de samenvatting van \"Kopiëren voor forum\" en vertel wat je aan het doen was toen het crashte: gamen, inactief, ontwaken uit slaapstand, na een update of een hardwarewissel.",
+  "crashes.show_the_dmp_file": ".dmp-bestand tonen"
 }

@@ -1654,5 +1654,9 @@
   "stress.g_need_full": "전체 센서 필요 (PawnIO)",
   "stress.chart_waiting": "테스트 중에 그래프가 채워져요.",
   "ram_stress.tested_ram_coverage": "RAM {1} 중 {0} 테스트 완료(커버리지 {2}), 오류 없음.",
-  "ram_stress.coverage_sub": "1 × = 테스트한 RAM 전체"
+  "ram_stress.coverage_sub": "1 × = 테스트한 RAM 전체",
+  "crashes.asking_for_help": "도움 요청하기",
+  "crashes.forum_help_with_dump": "덤프만으로는 전체 상황을 알기 어려운 경우가 많아요. 포럼에서 도움을 요청할 때는 \"포럼용으로 복사\"의 요약을 붙여 넣고, .dmp 파일을 첨부하고, 크래시 당시 무엇을 하고 있었는지(게임, 유휴 상태, 절전 모드 해제, 업데이트나 하드웨어 교체 후 등) 적어 주세요.",
+  "crashes.forum_help_no_dump": "이 보고서만으로는 전체 상황을 알기 어려운 경우가 많아요. 포럼에서 도움을 요청할 때는 \"포럼용으로 복사\"의 요약을 붙여 넣고, 크래시 당시 무엇을 하고 있었는지(게임, 유휴 상태, 절전 모드 해제, 업데이트나 하드웨어 교체 후 등) 적어 주세요.",
+  "crashes.show_the_dmp_file": ".dmp 파일 보기"
 }
