@@ -29,6 +29,5 @@ body:
       options:
         - Windows 11
         - Windows 10
-        - macOS (preview / aperçu)
     validations:
       required: true

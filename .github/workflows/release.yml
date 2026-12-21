@@ -152,8 +152,7 @@ jobs:
           name: ${{ needs.sign.result == 'success' && 'signed' || 'unsigned' }}
           path: asset
 
-      # --latest: installed Windows apps read /releases/latest, so it must always be a Windows release
-      # (Mac releases are published with --latest=false by mac/release.sh).
+      # --latest: installed apps read /releases/latest, so the newest release must always be marked Latest.
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
