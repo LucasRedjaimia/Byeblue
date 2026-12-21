@@ -46,8 +46,7 @@ namespace WinCrashDoctor
             sb.AppendLine("=== AUTOMATED DIAGNOSIS ===");
             sb.AppendLine(res.DiagnosisTitle);
             sb.AppendLine(res.DiagnosisBody);
-            sb.AppendLine(string.Format("Counters => BSOD/Reboots: {0} | GPU TDR: {1} | NVMe: {2} | WHEA/RAM/NIC/TPM: {3} | Apps/Browsers: {4}",
-                res.BsodAndRebootCount, res.GpuTdrCount, res.StorageNvmeCount, res.WheaAndMemCount, res.BrowserAndAppCount));
+            sb.AppendLine("Counters => " + res.CountersText());
             sb.AppendLine();
 
             if (res.HardwareChecks != null && res.HardwareChecks.Count > 0)

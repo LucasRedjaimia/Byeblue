@@ -125,14 +125,21 @@ namespace WinCrashDoctor
         public static uint StopCode(CrashEntry e)
         {
             if (e.Dump != null && e.Dump.BugCheckCode != 0) return e.Dump.BugCheckCode;
-            if (e.Event == null || e.Event.Category != CrashCategory.BSOD || string.IsNullOrEmpty(e.Event.CodeOrId)) return 0;
-            var m = System.Text.RegularExpressions.Regex.Match(e.Event.CodeOrId, @"0x([0-9A-Fa-f]{1,8})");
+            return StopCode(e.Event);
+        }
+
+        private static uint StopCode(CrashEventItem ev)
+        {
+            if (ev == null || ev.Category != CrashCategory.BSOD || string.IsNullOrEmpty(ev.CodeOrId)) return 0;
+            var m = System.Text.RegularExpressions.Regex.Match(ev.CodeOrId, @"0x([0-9A-Fa-f]{1,8})");
             uint code;
             return m.Success && uint.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.HexNumber, null, out code) ? code : 0;
         }
 
         /// <summary>VIDEO_TDR_FAILURE, VIDEO_TDR_TIMEOUT_DETECTED, VIDEO_DXGKRNL_FATAL_ERROR, VIDEO_ENGINE_TIMEOUT_DETECTED.</summary>
         private static readonly HashSet<uint> GpuStopCodes = new HashSet<uint> { 0x116, 0x117, 0x113, 0x119, 0x141 };
+        /// <summary>Blue screen whose stop code comes from the graphics card or its driver.</summary>
+        public static bool IsGpuBlueScreen(CrashEventItem ev) { return GpuStopCodes.Contains(StopCode(ev)); }
         /// <summary>CRITICAL_PROCESS_DIED, KERNEL_DATA_INPAGE_ERROR, KERNEL_STACK_INPAGE_ERROR, CRITICAL_OBJECT_TERMINATION, UNEXPECTED_STORE_EXCEPTION.</summary>
         private static readonly HashSet<uint> StorageStopCodes = new HashSet<uint> { 0xEF, 0x7A, 0x77, 0xF4, 0x154 };
         /// <summary>MEMORY_MANAGEMENT, SYSTEM_SERVICE_EXCEPTION, PAGE_FAULT_IN_NONPAGED_AREA.</summary>
