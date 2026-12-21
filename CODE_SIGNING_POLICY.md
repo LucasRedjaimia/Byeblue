@@ -12,8 +12,6 @@ Only `Byeblue-<version>.exe`, the Windows app, attached to the [releases of this
 - Third-party libraries are embedded unmodified in the exe. They are listed in the [README](README.md#third-party-components).
 - Once signing is on, the workflow does not publish a release whose signature is missing or invalid.
 
-Byeblue for Mac is not covered by this policy.
-
 ## Roles
 
 | Role | Who |

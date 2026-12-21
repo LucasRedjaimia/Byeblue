@@ -1,5 +1,5 @@
 # Renders the "Leaving Blue" logo with WPF (same geometry as logo.svg / logo-small.svg)
-# and writes a multi-size PNG-compressed .ico, the Mac .icns (copy it to mac\branding) and PNG exports.
+# and writes a multi-size PNG-compressed .ico and PNG exports.
 # Usage: powershell -STA -File branding\make-icon.ps1 [-OutDir <dir>]
 param([string]$OutDir = (Join-Path $PSScriptRoot "out"))
 
@@ -86,43 +86,3 @@ foreach ($img in $images) { $bw.Write($img.Bytes) }
 $bw.Flush()
 $icoPath = Join-Path $OutDir "dumpfinder.ico"
 [System.IO.File]::WriteAllBytes($icoPath, $ms.ToArray())
-Write-Output "Wrote $icoPath ($([math]::Round((Get-Item $icoPath).Length / 1KB, 1)) KB, $($images.Count) sizes)"
-
-# ICNS container: ARGB entries for 16 and 32 px, PNG above (same entries as Apple's iconutil)
-function BE([uint32]$n) { $b = [System.BitConverter]::GetBytes($n); [array]::Reverse($b); , $b }
-function Argb-Entry([int]$size) {
-    $png = New-Object System.IO.MemoryStream(, (Render-Png $size $false))
-    $frame = [System.Windows.Media.Imaging.BitmapFrame]::Create($png)
-    $bmp = New-Object System.Windows.Media.Imaging.FormatConvertedBitmap($frame, [System.Windows.Media.PixelFormats]::Bgra32, $null, 0)
-    $px = New-Object byte[] ($size * $size * 4)
-    $bmp.CopyPixels($px, $size * 4, 0)
-    $out = New-Object System.IO.MemoryStream
-    $out.Write([System.Text.Encoding]::ASCII.GetBytes("ARGB"), 0, 4)
-    foreach ($channel in 3, 2, 1, 0) {
-        # Each channel on its own, as literal runs of at most 128 bytes (length - 1, then the bytes)
-        for ($i = 0; $i -lt $size * $size; $i += 128) {
-            $n = [math]::Min(128, $size * $size - $i)
-            $out.WriteByte($n - 1)
-            for ($k = 0; $k -lt $n; $k++) { $out.WriteByte($px[($i + $k) * 4 + $channel]) }
-        }
-    }
-    , $out.ToArray()
-}
-$entries = @(
-    @("ic12", (Render-Png 64 $false)), @("ic07", (Render-Png 128 $false)), @("ic13", (Render-Png 256 $false)), @("ic08", (Render-Png 256 $false)),
-    @("ic04", (Argb-Entry 16)), @("ic14", (Render-Png 512 $false)), @("ic09", (Render-Png 512 $false)), @("ic05", (Argb-Entry 32)),
-    @("ic10", (Render-Png 1024 $false)), @("ic11", (Render-Png 32 $false))
-)
-$ms = New-Object System.IO.MemoryStream
-foreach ($e in $entries) {
-    $ms.Write([System.Text.Encoding]::ASCII.GetBytes($e[0]), 0, 4)
-    $ms.Write((BE ($e[1].Length + 8)), 0, 4)
-    $ms.Write($e[1], 0, $e[1].Length)
-}
-$icns = New-Object System.IO.MemoryStream
-$icns.Write([System.Text.Encoding]::ASCII.GetBytes("icns"), 0, 4)
-$icns.Write((BE ($ms.Length + 8)), 0, 4)
-$icns.Write($ms.ToArray(), 0, $ms.Length)
-$icnsPath = Join-Path $OutDir "Byeblue.icns"
-[System.IO.File]::WriteAllBytes($icnsPath, $icns.ToArray())
-Write-Output "Wrote $icnsPath ($([math]::Round((Get-Item $icnsPath).Length / 1KB, 1)) KB)"

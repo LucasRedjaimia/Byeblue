@@ -53,7 +53,7 @@ if (-not (Test-Path $notes)) {
     exit 1
 }
 
-# 2. The version must be newer than every existing Windows tag (v*; the Mac app has its own mac-v* tags)
+# 2. The version must be newer than every existing tag (v*; the old mac-v* tags of the removed Mac app don't match)
 $current = [version]$Version
 $tags = git tag --list "v*" | ForEach-Object { try { [version]($_.TrimStart('v')) } catch { $null } } | Where-Object { $_ }
 $latest = $tags | Sort-Object -Descending | Select-Object -First 1
@@ -86,8 +86,8 @@ Invoke-Native "git tag" { git tag -a "v$Version" -m "Byeblue $Version" }
 Invoke-Native "git push" { git push origin HEAD }
 Invoke-Native "git push (tag)" { git push origin "v$Version" }
 
-# 6. Build, sign and publish on GitHub, from the tag. The exe is named after its version (Byeblue-6.4.1.exe, like
-# the Mac zip). With one name for every release, browsers saved updates as "Byeblue (1).exe", "Byeblue (2).exe"…
+# 6. Build, sign and publish on GitHub, from the tag. The exe is named after its version (Byeblue-6.4.1.exe).
+# With one name for every release, browsers saved updates as "Byeblue (1).exe", "Byeblue (2).exe"…
 # next to the old Byeblue.exe, and opening Byeblue.exe started the old version again. Installed apps take the
 # first .exe asset whatever its name, so every version (6.0 and later) still finds it.
 $draftValue = if ($Draft) { "true" } else { "false" }

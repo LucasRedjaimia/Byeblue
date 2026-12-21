@@ -14,8 +14,6 @@ Byeblue is a free, open-source Windows app that helps you understand why a PC cr
 
 If Windows or your browser warns you about the download, see [Windows warnings](#windows-warnings).
 
-**Mac (preview)**: [Byeblue for Mac](mac/README.md) for Apple Silicon is in early development, with its own versions: [Mac releases](https://github.com/LucasRedjaimia/Byeblue/releases?q=mac-v&expanded=true).
-
 Byeblue was called **Dump Finder** up to version 6.
 
 ## What it does
@@ -113,7 +111,7 @@ The app has built-in self-tests. Each one writes a report and returns the number
 
 `dotnet run --project tools/I18nTool -- --check src src/Locales` checks the translations (missing keys, placeholders, plural forms).
 
-GitHub Actions runs the build, the translation check and the self-tests (without the GPU stress test) on every pull request and on `main`. The Mac app is built only when its files, or the ones it shares with the Windows app, change.
+GitHub Actions runs the build, the translation check and the self-tests (without the GPU stress test) on every pull request and on `main`.
 
 ## Translations
 
@@ -147,14 +145,7 @@ To update it: edit the file, increase `version` by one and set `updated` (`yyyy-
 
 ## Publish a new version
 
-The Windows and Mac apps have **separate version numbers** and tags, because they are at different stages:
-
-| App | Tags | Release title | Script |
-|---|---|---|---|
-| Windows | `v6.2.0` | Byeblue 6.2.0 | `release.ps1` (below) |
-| Mac | `mac-v0.1.0` | Byeblue for Mac 0.1.0 | `mac/release.sh` (see [mac/README.md](mac/README.md)) |
-
-The Windows release is always the one marked **Latest** on GitHub: installed Windows apps check `/releases/latest` for updates. `release.ps1` passes `--latest` and `mac/release.sh` passes `--latest=false`; a Mac release must never be marked Latest by hand either.
+Versions are tagged `v6.2.0` and released as "Byeblue 6.2.0". The newest release must stay the one marked **Latest** on GitHub: installed apps check `/releases/latest` for updates, and the release workflow passes `--latest`.
 
 Requirements: [GitHub CLI](https://cli.github.com/), signed in (`gh auth login`), on the `main` branch.
 
@@ -187,4 +178,3 @@ Users see the new version the next time they open the app.
 - [Anthropic SDK for C#](https://github.com/anthropics/anthropic-sdk-csharp) (Apache-2.0).
 - [.NET libraries](https://github.com/dotnet) from Microsoft (MIT): the `System.*`, `Microsoft.Bcl.*` and `Microsoft.Extensions.AI.Abstractions` packages the two libraries above depend on.
 - [Costura.Fody](https://github.com/Fody/Costura) and [Fody](https://github.com/Fody/Fody) (MIT): bundle the dependencies into a single executable.
-- Mac app: [Avalonia](https://github.com/AvaloniaUI/Avalonia) (MIT) for the interface, [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT) for the icons.
