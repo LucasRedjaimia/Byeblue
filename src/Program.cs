@@ -5,8 +5,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Byeblue")]
 [assembly: AssemblyDescription("Windows Crash & Minidump Diagnostics, Hardware Check, AI Advisor & Native MCP Server")]
 [assembly: AssemblyProduct("Byeblue")]
-[assembly: AssemblyVersion("7.1.0.0")]
-[assembly: AssemblyFileVersion("7.1.0.0")]
+[assembly: AssemblyVersion("8.0.0.0")]
+[assembly: AssemblyFileVersion("8.0.0.0")]
 
 namespace WinCrashDoctor
 {
