@@ -631,7 +631,9 @@ namespace WinCrashDoctor
                     if (entry != null) OpenCrash(entry.Key);
                 }
                 SetToast(
-                    Localizer.F("health.dump_decoded_culprit_module", item.PrimaryCulpritModule, item.BugCheckOrException),
+                    item.ProvenModule().Length > 0
+                        ? Localizer.F("health.dump_decoded_culprit_module", item.ProvenModule(), item.BugCheckOrException)
+                        : Localizer.F("health.dump_decoded_no_module", item.BugCheckOrException),
                     "SuccessFg");
             }
         }
@@ -696,6 +698,7 @@ namespace WinCrashDoctor
                         res.Minidumps = res.Minidumps.OrderByDescending(d => d.CrashTime).ToList();
                     }
 
+                    DiagnosticsEngine.BuildSmartDiagnosis(res); // the dumps just read can contradict "stable"
                     // A rescan may have replaced the result during the hardware probe.
                     if (ReferenceEquals(res, _lastResult)) RenderScanResult(res);
                     SetToast(Localizer.S("health.deep_smart_telemetry_and_c_windows"), "SuccessFg");
@@ -799,7 +802,7 @@ namespace WinCrashDoctor
             {
                 sb.AppendLine("[DECODED CRASH DUMPS (.DMP) (" + res.Minidumps.Count + ")]");
                 foreach (var d in res.Minidumps)
-                    sb.AppendLine(string.Format("• [{0:dd/MM/yyyy HH:mm}] {1} | {2} | Culprit: {3} | Process: {4}", d.CrashTime, d.FileName, d.BugCheckOrException, d.PrimaryCulpritModule, d.ProcessName));
+                    sb.AppendLine(string.Format("• [{0:dd/MM/yyyy HH:mm}] {1} | {2} | {3} | Process: {4}", d.CrashTime, d.FileName, d.BugCheckOrException, CrashCatalog.ModuleLineEn(d), d.ProcessName));
                 sb.AppendLine();
             }
 

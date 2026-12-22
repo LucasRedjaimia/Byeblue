@@ -27,7 +27,8 @@ namespace WinCrashDoctor
         public DateTime? CrashTimeUtc;
         public List<DumpModule> Modules = new List<DumpModule>();
         public List<string> StackModules = new List<string>();
-        public string Culprit;
+        public string Culprit = "";
+        public CulpritCertainty Certainty;
         public string EvidenceFr;
         public string EvidenceEn;
         public bool Structured;
@@ -37,8 +38,9 @@ namespace WinCrashDoctor
     /// Parses 64-bit Windows kernel crash dumps ("PAGEDU64").
     /// Small/triage dumps (C:\Windows\Minidump, DumpType 4) carry a TRIAGE_DUMP64 block at 0x2000 with the
     /// loaded driver list (DUMP_DRIVER_ENTRY64 + string pool) and the raw stack of the crashing thread.
-    /// The culprit is derived from (1) the stop-code parameter that holds a code address,
-    /// (2) the first non-Microsoft driver found on the raw stack — no symbols needed.
+    /// A driver is designated only when the stop-code parameter that holds a code address points inside it.
+    /// Otherwise the first non-Microsoft driver found in the raw stack memory is reported as a lead: without symbols,
+    /// that memory also holds leftovers of earlier calls.
     /// Layout validated against Windows 11 24H2 (build 26100) dumps.
     /// </summary>
     public static class KernelDumpParser
@@ -149,35 +151,56 @@ namespace WinCrashDoctor
                 if (m != null && !CoreImages.Contains(m.Name))
                 {
                     info.Culprit = m.Name;
+                    info.Certainty = CulpritCertainty.Proven;
                     info.EvidenceFr = Localizer.Ref("engine.kernel_dump_parser.stop_parameter_points_inside", bc.AddressParam, addr.ToString("X"), m.Name);
                     info.EvidenceEn = info.EvidenceFr;
                     return;
                 }
             }
 
-            // 2. First third-party driver on the raw stack.
-            string thirdParty = info.StackModules.FirstOrDefault(n => !CoreImages.Contains(n) && !IsMicrosoftDriver(n));
-            if (thirdParty != null)
+            // 2. Hardware errors, forced power-offs and power watchdogs: the thread that was running is a bystander.
+            if (StackIsUnrelated(info.BugCheckCode))
             {
-                info.Culprit = thirdParty;
-                info.EvidenceFr = Localizer.Ref("engine.kernel_dump_parser.first_non_microsoft_driver_on_the");
+                Unknown(info, "engine.kernel_dump_parser.stack_not_related");
+                return;
+            }
+
+            // 3. First driver of the raw stack memory that is not from Microsoft: a lead only.
+            foreach (string n in info.StackModules)
+            {
+                if (CoreImages.Contains(n)) continue;
+                bool? microsoft = IsMicrosoftDriver(n);
+                if (microsoft == true) continue;
+                info.Culprit = n;
+                info.Certainty = CulpritCertainty.Lead;
+                info.EvidenceFr = Localizer.Ref(microsoft.HasValue
+                    ? "engine.kernel_dump_parser.first_non_microsoft_driver_on_the"
+                    : "engine.kernel_dump_parser.driver_of_unknown_origin");
                 info.EvidenceEn = info.EvidenceFr;
                 return;
             }
 
-            // 3. First non-core image on the stack (a Microsoft driver such as dxgkrnl or stornvme).
-            string firstDriver = info.StackModules.FirstOrDefault(n => !CoreImages.Contains(n));
-            if (firstDriver != null)
-            {
-                info.Culprit = firstDriver;
-                info.EvidenceFr = Localizer.Ref("engine.kernel_dump_parser.highest_windows_driver_on_the_call");
-                info.EvidenceEn = info.EvidenceFr;
-                return;
-            }
+            // 4. Nothing but Windows itself.
+            Unknown(info, info.StackModules.Any(n => !CoreImages.Contains(n))
+                ? "engine.kernel_dump_parser.highest_windows_driver_on_the_call"
+                : "engine.kernel_dump_parser.no_identifiable_driver_the_kernel_itself");
+        }
 
-            info.Culprit = info.StackModules.FirstOrDefault() ?? "ntoskrnl.exe";
-            info.EvidenceFr = Localizer.Ref("engine.kernel_dump_parser.no_identifiable_driver_the_kernel_itself");
+        private static void Unknown(KernelDumpInfo info, string evidenceKey)
+        {
+            info.Culprit = "";
+            info.Certainty = CulpritCertainty.Unknown;
+            info.EvidenceFr = Localizer.Ref(evidenceKey);
             info.EvidenceEn = info.EvidenceFr;
+        }
+
+        /// <summary>DRIVER_POWER_STATE_FAILURE (raised by a timer), DATA_BUS_ERROR, NMI_HARDWARE_FAILURE, MANUALLY_INITIATED_CRASH, MANUALLY_INITIATED_POWER_BUTTON_HOLD.</summary>
+        private static readonly HashSet<uint> UnrelatedStackCodes = new HashSet<uint> { 0x9F, 0x2E, 0x80, 0xE2, 0x1C8 };
+
+        private static bool StackIsUnrelated(uint code)
+        {
+            var bc = BugCheckCatalog.Get(code);
+            return (bc != null && bc.LikelyHardware) || UnrelatedStackCodes.Contains(code & ~0x10000000u);
         }
 
         public static DumpModule FindModule(List<DumpModule> modules, ulong addr)
@@ -187,32 +210,67 @@ namespace WinCrashDoctor
             return null;
         }
 
-        private static readonly Dictionary<string, bool> MsCache = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, bool?> MsCache = new Dictionary<string, bool?>(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>Checks the driver file's company name on this PC (cached).</summary>
-        public static bool IsMicrosoftDriver(string name)
+        /// <summary>Windows drivers that are not in System32\drivers itself, or that a dump from another PC can name.</summary>
+        private static readonly HashSet<string> KnownMicrosoft = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
+            "wdfilter.sys", "wdnisdrv.sys", "wdboot.sys", "wdiwifi.sys", "wficlass.sys", "nwifi.sys", "vwififlt.sys",
+            "stornvme.sys", "storahci.sys", "spaceport.sys", "disk.sys", "fvevol.sys", "iorate.sys", "volume.sys", "rdyboost.sys",
+            "usbxhci.sys", "usbhub3.sys", "ucx01000.sys", "usbccgp.sys", "usbport.sys", "usbhub.sys", "usbstor.sys", "uaspstor.sys",
+            "hidclass.sys", "hidparse.sys", "hidusb.sys", "mouclass.sys", "mouhid.sys", "kbdclass.sys", "kbdhid.sys", "i8042prt.sys",
+            "bthport.sys", "bthusb.sys", "bthenum.sys", "portcls.sys", "ks.sys", "ksthunk.sys", "hdaudbus.sys", "hdaudio.sys", "usbaudio.sys", "usbaudio2.sys",
+            "afd.sys", "tdx.sys", "http.sys", "srv2.sys", "srvnet.sys", "mrxsmb.sys", "mrxsmb20.sys", "rdbss.sys", "mup.sys", "npfs.sys", "msfs.sys",
+            "fileinfo.sys", "wof.sys", "cldflt.sys", "bindflt.sys", "wcifs.sys", "luafv.sys", "filecrypt.sys", "applockerfltr.sys", "bfs.sys",
+            "intelppm.sys", "amdppm.sys", "processr.sys", "cdd.dll", "ci.dll", "win32k.sys", "win32ksgd.sys", "pshed.dll", "bootvid.dll", "pdc.sys", "cea.sys",
+            "vdrvroot.sys", "umbus.sys", "swenum.sys", "monitor.sys", "ntosext.sys", "werkernel.sys", "securekernel.exe", "vmbus.sys", "hvsocket.sys", "winhvr.sys"
+        };
+
+        /// <summary>
+        /// True / false from the driver file's company name on this PC (cached); null when the file is not on this PC
+        /// (driver removed since, or dump of another computer): "not found" must never read as "not Microsoft".
+        /// </summary>
+        public static bool? IsMicrosoftDriver(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            // Crash-time copy of a storage driver: dump_stornvme.sys is stornvme.sys, dump_iaStorAC.sys is Intel's.
+            if (name.StartsWith("dump_", StringComparison.OrdinalIgnoreCase) && !MinidumpAnalyzer.GenericWindowsModules.Contains(name))
+                return IsMicrosoftDriver(name.Substring(5));
+            if (KnownMicrosoft.Contains(name) || MinidumpAnalyzer.GenericWindowsModules.Contains(name)) return true;
             lock (MsCache)
             {
-                bool r;
+                bool? r;
                 if (MsCache.TryGetValue(name, out r)) return r;
-                r = false;
+                r = null;
                 try
                 {
-                    string sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
-                    string[] candidates = { Path.Combine(sys, "drivers", name), Path.Combine(sys, name) };
-                    foreach (var c in candidates)
+                    string file = FindDriverFile(name);
+                    if (file != null)
                     {
-                        if (!File.Exists(c)) continue;
-                        var vi = FileVersionInfo.GetVersionInfo(c);
-                        r = (vi.CompanyName ?? "").IndexOf("Microsoft", StringComparison.OrdinalIgnoreCase) >= 0;
-                        break;
+                        string company = FileVersionInfo.GetVersionInfo(file).CompanyName ?? "";
+                        if (company.Trim().Length > 0) r = company.IndexOf("Microsoft", StringComparison.OrdinalIgnoreCase) >= 0;
                     }
                 }
                 catch (Exception ex) { Log.Warn(ex, name); }
                 MsCache[name] = r;
                 return r;
             }
+        }
+
+        private static string FindDriverFile(string name)
+        {
+            string sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
+            foreach (string c in new[] { Path.Combine(sys, "drivers", name), Path.Combine(sys, name), Path.Combine(sys, @"drivers\wd", name) })
+                if (File.Exists(c)) return c;
+            // Graphics, audio… drivers are loaded straight from their package folder.
+            string store = Path.Combine(sys, @"DriverStore\FileRepository");
+            if (!Directory.Exists(store)) return null;
+            foreach (string package in Directory.EnumerateDirectories(store))
+            {
+                string c = Path.Combine(package, name);
+                if (File.Exists(c)) return c;
+            }
+            return null;
         }
 
         private static string ReadDumpString(byte[] buf, uint off, uint poolStart, long poolEnd)

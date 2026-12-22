@@ -41,6 +41,8 @@ namespace WinCrashDoctor
                 MinidumpReportItem ru = Analyze(dir, "user.dmp", user);
                 expect("MDMP : rapport produit pour un dump applicatif minimal", ru != null);
 
+                CertaintyChecks(dir, expect);
+
                 // ---- Hostile offsets (uint wrap-around used to pass the bounds checks)
                 byte[] wrap = UserMdmp(0xC0000005);
                 PutU32(wrap, 8, 10);           // stream count
@@ -117,6 +119,91 @@ namespace WinCrashDoctor
             sb.AppendLine(bad == 0 ? "TOUT EST CONFORME" : bad + " ÉCART(S)");
             File.WriteAllText(outPath, sb.ToString(), new UTF8Encoding(false));
             return bad;
+        }
+
+        // ==================== What the dump proves ====================
+        /// <summary>A driver is named as faulty only when the faulting address is inside it; everything else is a lead or unknown.</summary>
+        private static void CertaintyChecks(string dir, Action<string, bool> expect)
+        {
+            // None of the third-party names exists on a real PC: their origin is unknown on purpose.
+            string[] mods = { "ntoskrnl.exe", "byetestgpu.sys", "WdFilter.sys", "dump_stornvme.sys", "byetestnet.sys" };
+            Func<uint, ulong, int[], MinidumpReportItem> dump = (code, p2, stack) => Analyze(dir, "certainty.dmp", TriageDump(code, p2, mods, stack));
+
+            var r = dump(0x7E, ModuleBase(1) + 0x99, new[] { 0, 4 });
+            expect("0x7E, paramètre 2 dans un pilote : ce pilote est désigné, pas celui de la pile",
+                   r != null && r.Certainty == CulpritCertainty.Proven && r.PrimaryCulpritModule == "byetestgpu.sys");
+
+            foreach (uint code in new uint[] { 0x124, 0x101, 0x1A, 0x1C8, 0xE2, 0x9F })
+            {
+                r = dump(code, 0, new[] { 0, 4, 1 });
+                expect("0x" + code.ToString("X") + " : aucun pilote accusé, même présent sur la pile",
+                       r != null && r.Certainty == CulpritCertainty.Unknown && r.PrimaryCulpritModule == "" && r.StackModules.Contains("byetestnet.sys"));
+            }
+
+            r = dump(0xEF, 0, new[] { 0, 2, 3, 4 });
+            expect("0xEF : pilotes Microsoft (WdFilter, dump_stornvme) écartés, pilote de la pile en simple piste",
+                   r != null && r.Certainty == CulpritCertainty.Lead && r.PrimaryCulpritModule == "byetestnet.sys" && r.ProvenModule() == "");
+            r = dump(0xEF, 0, new[] { 0, 2, 3 });
+            expect("0xEF : seulement des pilotes Microsoft, aucun coupable", r != null && r.Certainty == CulpritCertainty.Unknown && r.PrimaryCulpritModule == "");
+            expect("fichier absent de ce PC : origine inconnue, pas « non Microsoft »", KernelDumpParser.IsMicrosoftDriver("byetestnet.sys") == null);
+
+            byte[] full = Kernel64Header(0x124, 0x6000);
+            Encoding.ASCII.GetBytes("xx vgk.sys xx nvlddmkm.sys").CopyTo(full, 0x3000);
+            r = Analyze(dir, "full.dmp", full);
+            expect("dump complet : un nom de pilote présent dans le fichier n'est pas un coupable",
+                   r != null && r.Certainty == CulpritCertainty.Unknown && r.PrimaryCulpritModule == "" && r.RelatedModules.Contains("vgk.sys"));
+
+            // Application dump: one module, exception address inside it, then outside it.
+            byte[] app = UserMdmp(0xC0000005);
+            PutU32(app, 0x200, 1);
+            PutU64(app, 0x204, 0x10000);
+            PutU32(app, 0x204 + 8, 0x1000);
+            PutU32(app, 0x204 + 20, 0x300);
+            PutU32(app, 0x300, 2 * 8);
+            Encoding.Unicode.GetBytes("game.exe").CopyTo(app, 0x304);
+            PutU64(app, 0x100 + 24, 0x10010);
+            r = Analyze(dir, "app.dmp", app);
+            expect("MDMP : adresse dans le module, module désigné", r != null && r.Certainty == CulpritCertainty.Proven && r.PrimaryCulpritModule == "game.exe");
+            PutU64(app, 0x100 + 24, 0x90000);
+            r = Analyze(dir, "app2.dmp", app);
+            expect("MDMP : adresse hors de tout module, aucun coupable", r != null && r.Certainty == CulpritCertainty.Unknown && r.PrimaryCulpritModule == "" && r.ProcessName == "game.exe");
+        }
+
+        private static ulong ModuleBase(int i) { return 0xFFFFF80000000000UL + (ulong)i * 0x1000000; }
+
+        /// <summary>Small kernel dump: driver list, string pool and a raw stack holding one address inside each listed module.</summary>
+        private static byte[] TriageDump(uint code, ulong param2, string[] mods, int[] stack)
+        {
+            const int stackAt = 0x3000, driversAt = 0x4000, entry = 0x90, block = 0x2000;
+            byte[] b = Kernel64Header(code, 0x9000);
+            PutU32(b, 0xF98, 4);
+            PutU64(b, 0x48, param2);
+            int pool = driversAt + entry * mods.Length, s = pool;
+            for (int i = 0; i < mods.Length; i++)
+            {
+                int e = driversAt + entry * i;
+                PutU32(b, e, (uint)s);
+                PutU64(b, e + 0x38, ModuleBase(i));
+                PutU32(b, e + 0x48, 0x100000);
+                PutU32(b, s, (uint)mods[i].Length);
+                Encoding.Unicode.GetBytes(mods[i]).CopyTo(b, s + 4);
+                s += 4 + 2 * mods[i].Length + 2;
+                s = (s + 3) & ~3;
+            }
+            for (int i = 0; i < stack.Length; i++) PutU64(b, stackAt + 8 * i, ModuleBase(stack[i]) + 0x1234);
+            PutU32(b, block + 0x28, stackAt);
+            PutU32(b, block + 0x2C, (uint)(8 * stack.Length));
+            PutU32(b, block + 0x30, driversAt);
+            PutU32(b, block + 0x34, (uint)mods.Length);
+            PutU32(b, block + 0x38, (uint)pool);
+            PutU32(b, block + 0x3C, (uint)(s - pool));
+            return b;
+        }
+
+        private static void PutU64(byte[] b, int off, ulong v)
+        {
+            PutU32(b, off, (uint)v);
+            PutU32(b, off + 4, (uint)(v >> 32));
         }
 
         // ==================== GPU curve ====================

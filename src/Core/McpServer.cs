@@ -487,9 +487,10 @@ namespace WinCrashDoctor
                             sb.AppendLine(string.Format("File: {0} ({1:dd/MM/yyyy HH:mm})", item.FileName, item.CrashTime));
                             sb.AppendLine("Type: " + item.DumpType);
                             sb.AppendLine("BugCheck / Exception: " + item.BugCheckOrException);
-                            sb.AppendLine("Primary Culprit Module: " + item.PrimaryCulpritModule);
+                            sb.AppendLine(CrashCatalog.ModuleLineEn(item));
                             sb.AppendLine("Process: " + item.ProcessName);
-                            sb.AppendLine("Related Modules: " + item.RelatedModules);
+                            sb.AppendLine("Evidence: " + Localizer.RenderEn(item.CulpritEvidenceEn ?? ""));
+                            sb.AppendLine("Other modules present: " + item.RelatedModules);
                             sb.AppendLine("Analysis: " + Localizer.RenderEn(item.HumanExplanationEn));
                         }
                         else
@@ -499,8 +500,8 @@ namespace WinCrashDoctor
                             sb.AppendLine(string.Format("Decoded Crash Dumps Found: {0} (C:\\Windows\\Minidump requires elevation: {1})", dumps.Count, needsAdmin));
                             foreach (var d in dumps)
                             {
-                                sb.AppendLine(string.Format("- [{0:yyyy-MM-dd HH:mm}] {1} | {2} | Culprit: {3} | Process: {4}",
-                                    d.CrashTime, d.FileName, d.BugCheckOrException, d.PrimaryCulpritModule, d.ProcessName));
+                                sb.AppendLine(string.Format("- [{0:yyyy-MM-dd HH:mm}] {1} | {2} | {3} | Process: {4}",
+                                    d.CrashTime, d.FileName, d.BugCheckOrException, CrashCatalog.ModuleLineEn(d), d.ProcessName));
                                 sb.AppendLine("  Analysis: " + Localizer.RenderEn(d.HumanExplanationEn));
                             }
                         }
@@ -683,7 +684,7 @@ namespace WinCrashDoctor
                 sb.AppendLine();
                 sb.AppendLine("[RECENT CRASH DUMPS (.DMP)]");
                 foreach (var d in res.Minidumps.Take(8))
-                    sb.AppendLine(string.Format("- [{0:yyyy-MM-dd HH:mm}] {1} | {2} | Culprit: {3} ({4})", d.CrashTime, d.FileName, d.BugCheckOrException, d.PrimaryCulpritModule, d.ProcessName));
+                    sb.AppendLine(string.Format("- [{0:yyyy-MM-dd HH:mm}] {1} | {2} | {3} ({4})", d.CrashTime, d.FileName, d.BugCheckOrException, CrashCatalog.ModuleLineEn(d), d.ProcessName));
             }
 
             if (res.Events != null && res.Events.Count > 0)

@@ -9,7 +9,7 @@ namespace WinCrashDoctor
 {
     public static class MinidumpAnalyzer
     {
-        private static readonly HashSet<string> GenericWindowsModules = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        internal static readonly HashSet<string> GenericWindowsModules = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "ntoskrnl.exe", "ntkrnlmp.exe", "ntkrnlpa.exe", "hal.dll", "win32k.sys", "win32kfull.sys",
             "win32kbase.sys", "fltmgr.sys", "ntfs.sys", "wdf01000.sys", "wdfldr.sys", "acpi.sys",
@@ -253,10 +253,10 @@ namespace WinCrashDoctor
             // Plain explanation: the stop code first, then what we know about the culprit driver.
             string codeFr = bc != null && bc.ExplanationFr != null ? bc.ExplanationFr : Localizer.Ref("engine.minidump_analyzer.stop_name", name);
             string codeEn = bc != null && bc.ExplanationEn != null ? bc.ExplanationEn : codeFr;
-            string modFr, modEn;
-            ExplainCulprit(k.Culprit, bugHex, "System", out modFr, out modEn);
+            string modFr = "", modEn = "";
+            if (k.Certainty == CulpritCertainty.Proven) ExplainCulprit(k.Culprit, bugHex, "System", out modFr, out modEn);
             // The generic "identified module" sentence adds nothing to the stop-code explanation (test the key, not the wording).
-            bool genericModuleText = modFr.IndexOf(GenericModuleKey, StringComparison.Ordinal) >= 0;
+            bool genericModuleText = modFr.Length == 0 || modFr.IndexOf(GenericModuleKey, StringComparison.Ordinal) >= 0;
 
             return new MinidumpReportItem
             {
@@ -270,6 +270,7 @@ namespace WinCrashDoctor
                 BugCheckParameters = k.Parameters.Select(p => "0x" + p.ToString("X")).ToList(),
                 OsBuild = k.OsBuild,
                 PrimaryCulpritModule = k.Culprit,
+                Certainty = k.Certainty,
                 CulpritEvidenceFr = k.EvidenceFr,
                 CulpritEvidenceEn = k.EvidenceEn,
                 StackModules = k.StackModules,
@@ -290,16 +291,10 @@ namespace WinCrashDoctor
             uint bugCheck = BitConverter.ToUInt32(buf, is64 ? 0x38 : 0x28);
             string bugHex = string.Format("0x{0:X8}", bugCheck);
 
-            // Extract PDB RSDS symbols & .sys / .exe names referenced inside the dump
-            List<string> drivers = ExtractReferencedModules(buf);
-            string exeName = ExtractReferencedExe(buf);
-            if (string.IsNullOrEmpty(exeName)) exeName = "System / Kernel";
-
-            string culprit = PickPrimaryCulpritDriver(drivers, bugCheck);
-            string others = string.Join(", ", drivers.Where(d => !d.Equals(culprit, StringComparison.OrdinalIgnoreCase)).Take(6));
-
-            string expFr, expEn;
-            ExplainCulprit(culprit, bugHex, exeName, out expFr, out expEn);
+            // Names found anywhere in the file: every loaded driver leaves its name there, so none of them is a culprit.
+            string names = string.Join(", ", ExtractReferencedModules(buf).Take(6));
+            var bc = BugCheckCatalog.Get(bugCheck);
+            string text = bc != null && bc.ExplanationFr != null ? bc.ExplanationFr : Localizer.Ref("engine.minidump_analyzer.stop_name", BugCheckCatalog.NameOf(bugCheck));
 
             return new MinidumpReportItem
             {
@@ -310,11 +305,14 @@ namespace WinCrashDoctor
                 BugCheckOrException = bugHex + " " + BugCheckCatalog.NameOf(bugCheck),
                 BugCheckCode = bugCheck,
                 BugCheckName = BugCheckCatalog.NameOf(bugCheck),
-                PrimaryCulpritModule = culprit,
-                ProcessName = exeName,
-                RelatedModules = string.IsNullOrEmpty(others) ? culprit : others,
-                HumanExplanationFr = expFr,
-                HumanExplanationEn = expEn,
+                PrimaryCulpritModule = "",
+                Certainty = CulpritCertainty.Unknown,
+                CulpritEvidenceFr = Localizer.Ref("engine.minidump_analyzer.no_readable_driver_list"),
+                CulpritEvidenceEn = Localizer.Ref("engine.minidump_analyzer.no_readable_driver_list"),
+                ProcessName = "System",
+                RelatedModules = names,
+                HumanExplanationFr = text,
+                HumanExplanationEn = text,
                 FileSizeBytes = fi.Length
             };
         }
@@ -399,16 +397,20 @@ namespace WinCrashDoctor
                 else hostExe = ExtractReferencedExe(buf) ?? fi.Name;
             }
 
+            // The exception address is inside a module: that is where the crash happened. Without it, the Chromium GPU
+            // backend named in the file is a lead, and the first loaded module (the program itself) is nothing at all.
+            CulpritCertainty certainty = CulpritCertainty.Proven;
+            string evidence = Localizer.Ref("engine.minidump_analyzer.exception_address_inside", faultingMod);
             if (string.IsNullOrEmpty(faultingMod))
             {
-                if (isGraphite) faultingMod = "GraphiteDawnD3D11 (Skia GPU)";
-                else if (loadedMods.Count > 0) faultingMod = loadedMods[0];
-                else faultingMod = hostExe;
+                faultingMod = isGraphite ? "GraphiteDawnD3D11 (Skia GPU)" : "";
+                certainty = isGraphite ? CulpritCertainty.Lead : CulpritCertainty.Unknown;
+                evidence = Localizer.Ref(isGraphite ? "engine.minidump_analyzer.graphite_named_in_the_file" : "engine.minidump_analyzer.no_module_at_the_exception_address");
             }
 
             string codeStr = exCode != 0 ? string.Format("0x{0:X8}", exCode) : (isGraphite ? "GPU Hang / Watchdog" : "Crash Dump");
-            string expFr, expEn;
-            ExplainCulprit(faultingMod, codeStr, hostExe, out expFr, out expEn);
+            string expFr = evidence, expEn = evidence;
+            if (faultingMod.Length > 0) ExplainCulprit(faultingMod, codeStr, hostExe, out expFr, out expEn);
 
             return new MinidumpReportItem
             {
@@ -418,6 +420,9 @@ namespace WinCrashDoctor
                 DumpType = "Application / GPU (MDMP)",
                 BugCheckOrException = codeStr,
                 PrimaryCulpritModule = faultingMod,
+                Certainty = certainty,
+                CulpritEvidenceFr = evidence,
+                CulpritEvidenceEn = evidence,
                 ProcessName = hostExe,
                 RelatedModules = loadedMods.Count > 0 ? string.Join(", ", loadedMods.Take(5)) : faultingMod,
                 HumanExplanationFr = expFr,
@@ -494,33 +499,6 @@ namespace WinCrashDoctor
                     return exe;
             }
             return "System";
-        }
-
-        private static string PickPrimaryCulpritDriver(List<string> mods, uint bugCheck)
-        {
-            // Priority 1: Non-generic 3rd-party drivers (GPU, Anti-cheat, RGB, Audio, Network)
-            foreach (string m in mods)
-            {
-                if (!GenericWindowsModules.Contains(m) &&
-                    !m.Equals("dxgkrnl.sys", StringComparison.OrdinalIgnoreCase) &&
-                    !m.Equals("dxgmms2.sys", StringComparison.OrdinalIgnoreCase) &&
-                    !m.Equals("watchdog.sys", StringComparison.OrdinalIgnoreCase))
-                {
-                    return m;
-                }
-            }
-
-            // Priority 2: Specific Windows subsystem driver
-            foreach (string m in mods)
-            {
-                if (m.Equals("dxgkrnl.sys", StringComparison.OrdinalIgnoreCase) ||
-                    m.Equals("dxgmms2.sys", StringComparison.OrdinalIgnoreCase) ||
-                    m.Equals("stornvme.sys", StringComparison.OrdinalIgnoreCase))
-                    return m;
-            }
-
-            if (bugCheck == 0x116 || bugCheck == 0x119) return "nvlddmkm.sys / amdkmdag.sys (GPU TDR)";
-            return mods.FirstOrDefault() ?? "ntoskrnl.exe";
         }
 
         private const string GenericModuleKey = "engine.minidump_analyzer.identified_module_process_code";

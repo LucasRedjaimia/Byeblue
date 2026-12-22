@@ -399,10 +399,11 @@ namespace WinCrashDoctor
             if (c.Dump != null)
             {
                 p.Children.Add(DrawerLabel(Localizer.S("crashes.dump_analysis")));
+                bool proven = c.Dump.Certainty == CulpritCertainty.Proven; // red and a check mark are for proof only
                 Grid kv = new Grid();
                 kv.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 kv.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                AddKv(kv, Localizer.S("crashes.faulting_module"), c.Dump.PrimaryCulpritModule, "DangerFg");
+                AddKv(kv, CrashCatalog.ModuleLabel(c.Dump), CrashCatalog.ModuleValue(c.Dump), proven ? "DangerFg" : null);
                 AddKv(kv, Localizer.S("crashes.code"), c.Dump.BugCheckOrException, null);
                 if (!string.Equals(c.Dump.ProcessName, "System", StringComparison.OrdinalIgnoreCase))
                     AddKv(kv, Localizer.S("crashes.process"), c.Dump.ProcessName, null);
@@ -415,13 +416,11 @@ namespace WinCrashDoctor
                 AddKv(kv, Localizer.S("crashes.file"), c.Dump.FileName + "  (" + CrashCatalog.FormatSize(c.Dump.FileSizeBytes) + ")", null);
                 p.Children.Add(kv);
 
-                string evidence = c.Dump.StructuredParse
-                    ? Localizer.T(c.Dump.CulpritEvidenceFr, c.Dump.CulpritEvidenceEn)
-                    : Localizer.S("crashes.unstructured_dump_the_module_shown_is");
+                string evidence = Localizer.T(c.Dump.CulpritEvidenceFr, c.Dump.CulpritEvidenceEn);
                 if (!string.IsNullOrEmpty(evidence))
                 {
                     StackPanel ev = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-                    TextBlock evIcon = ResFg(Ds.Icon(c.Dump.StructuredParse ? Glyph.CheckMark : Glyph.Info, 11), c.Dump.StructuredParse ? "SuccessFg" : "TextMuted");
+                    TextBlock evIcon = ResFg(Ds.Icon(proven ? Glyph.CheckMark : Glyph.Info, 11), proven ? "SuccessFg" : "TextMuted");
                     evIcon.Margin = new Thickness(0, 2, 7, 0);
                     evIcon.VerticalAlignment = VerticalAlignment.Top;
                     ev.Children.Add(evIcon);

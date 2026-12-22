@@ -69,12 +69,12 @@ namespace WinCrashDoctor
             _btnHealthSubConf.Content = Localizer.S("hosting.conflicts");
         }
 
-        /// <summary>Crash entries whose culprit (or stack) names this driver image.</summary>
+        /// <summary>Crash entries whose dump designates this driver image.</summary>
         private int CrashCountForImage(string image)
         {
             if (string.IsNullOrEmpty(image)) return 0;
             return _crashEntries.Count(c => c.Dump != null &&
-                (string.Equals(c.Dump.PrimaryCulpritModule, image, StringComparison.OrdinalIgnoreCase)));
+                (string.Equals(c.Dump.ProvenModule(), image, StringComparison.OrdinalIgnoreCase)));
         }
 
         private void RenderDrivers(ScanResult res)

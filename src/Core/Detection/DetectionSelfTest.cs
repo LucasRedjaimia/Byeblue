@@ -7,6 +7,81 @@ namespace WinCrashDoctor.Detection
     /// <summary>--detect-selftest &lt;out.txt&gt;: read-only checks of the detection v2 rules on this PC (never applies a fix).</summary>
     internal static class DetectionSelfTest
     {
+        /// <summary>The verdict, the storage events and the event / dump links never say more than what Windows recorded.</summary>
+        private static void DiagnosisChecks(Action<string, bool> expect)
+        {
+            var now = DateTime.Now;
+            Func<CrashEventItem[], ScanResult> verdict = evs =>
+            {
+                var res = new ScanResult { Hardware = new HardwareSummary(), Events = evs.ToList(), Minidumps = new System.Collections.Generic.List<MinidumpReportItem>() };
+                res.CountEvents();
+                DiagnosticsEngine.BuildSmartDiagnosis(res);
+                return res;
+            };
+            Func<CrashEventItem, string> text = e => Localizer.T(e.SummaryFr, e.SummaryEn) + " " + Localizer.T(e.DetailsFr, e.DetailsEn);
+            Func<CrashEventItem, bool> nvmeFix = e => CrashCatalog.RelatedFixIds(new CrashEntry { Event = e }).Contains("nvme_hmb");
+
+            // Storage: the NVMe text and fix are for stornvme 129 only
+            var reset = DiagnosticsEngine.StorageEvent(now, "stornvme", 129, "msg");
+            expect("stockage : stornvme 129 garde l'explication et le correctif NVMe", text(reset).Contains("NVMe") && nvmeFix(reset));
+            var others = new[]
+            {
+                DiagnosticsEngine.StorageEvent(now, "disk", 7, "msg"), DiagnosticsEngine.StorageEvent(now, "Ntfs", 55, "msg"),
+                DiagnosticsEngine.StorageEvent(now, "storahci", 129, "msg"), DiagnosticsEngine.StorageEvent(now, "disk", 153, "msg")
+            };
+            expect("stockage : secteur défectueux, NTFS, SATA et accès relancé sans texte ni correctif NVMe", others.All(e => !text(e).Contains("NVMe") && !text(e).Contains("HMB") && !nvmeFix(e)));
+            expect("stockage : secteur défectueux, sauvegarde conseillée", text(others[0]).IndexOf("sauvegarde", StringComparison.OrdinalIgnoreCase) >= 0);
+            string nvmeTitle = Localizer.S("diagnostics_engine.issue_detected_nvme_ssd_controller_reset"), driveTitle = Localizer.S("diagnostics_engine.storage_errors_title");
+            expect("verdict : stornvme 129 seul annoncé comme NVMe", verdict(new[] { reset }).DiagnosisTitle == nvmeTitle);
+            expect("verdict : secteur défectueux prioritaire sur le NVMe", verdict(new[] { reset, others[0] }).DiagnosisTitle == driveTitle);
+
+            // GPU: a hardware error comes first, and nothing is declared fault-free
+            var gpu = new CrashEventItem { Timestamp = now, Category = CrashCategory.GpuDriver, Source = "nvlddmkm (NVIDIA)", CodeOrId = "Event 153" };
+            var whea18 = new CrashEventItem { Timestamp = now, Category = CrashCategory.HardwareWhea, Source = DiagnosticsEngine.WheaSource, CodeOrId = "WHEA 18" };
+            var whea17 = new CrashEventItem { Timestamp = now, Category = CrashCategory.HardwareWhea, Source = DiagnosticsEngine.WheaSource, CodeOrId = "WHEA 17" };
+            string gpuTitle = Localizer.S("diagnostics_engine.issue_detected_graphics_driver_timeout_t"), wheaName = Localizer.CategoryName(CrashCategory.HardwareWhea);
+            var v = verdict(new[] { gpu });
+            expect("verdict : événement GPU seul, aucune faute matérielle exclue", v.DiagnosisTitle == gpuTitle && !v.DiagnosisBody.Contains("CPU/RAM"));
+            v = verdict(new[] { gpu, whea18 });
+            expect("verdict : erreur matérielle non corrigée avant le GPU, GPU cité", v.DiagnosisTitle.Contains("WHEA") && v.DiagnosisBody.Contains(Localizer.CategoryName(CrashCategory.GpuDriver)));
+            v = verdict(new[] { gpu, whea17 });
+            expect("verdict : erreur matérielle corrigée citée après le GPU", v.DiagnosisTitle == gpuTitle && v.DiagnosisBody.Contains(wheaName));
+
+            // "Stable" needs logs that were read, no GPU hang and no kernel dump
+            expect("verdict : journaux lus et vides, stable", verdict(new CrashEventItem[0]).IsHealthy);
+            var unread = new ScanResult { Hardware = new HardwareSummary(), Events = new System.Collections.Generic.List<CrashEventItem>(), EventLogUnreadable = true };
+            DiagnosticsEngine.BuildSmartDiagnosis(unread);
+            expect("verdict : journaux illisibles, jamais « stable »", !unread.IsHealthy && unread.DiagnosisTitle == Localizer.S("diagnostics_engine.scan_incomplete_title"));
+            var hang = new ScanResult { Hardware = new HardwareSummary(), Events = new System.Collections.Generic.List<CrashEventItem>(), GpuHangCount = 1 };
+            DiagnosticsEngine.BuildSmartDiagnosis(hang);
+            expect("verdict : blocage GPU seul, pas « stable »", !hang.IsHealthy);
+            Func<string, uint, string, MinidumpReportItem> dump = (path, code, program) => new MinidumpReportItem
+            {
+                FullPath = path, FileName = path.Substring(path.LastIndexOf((char)92) + 1), CrashTime = now.AddMinutes(-2), ProcessName = program, BugCheckCode = code,
+                DumpType = code != 0 ? "Kernel BSOD (Minidump)" : "Application / GPU (MDMP)"
+            };
+            Func<MinidumpReportItem, bool> stableWith = d =>
+            {
+                var res = new ScanResult { Hardware = new HardwareSummary(), Events = new System.Collections.Generic.List<CrashEventItem>(), Minidumps = new System.Collections.Generic.List<MinidumpReportItem> { d } };
+                DiagnosticsEngine.BuildSmartDiagnosis(res);
+                return res.IsHealthy;
+            };
+            expect("verdict : dump d'écran bleu de ce PC, pas « stable »", !stableWith(dump(MinidumpAnalyzer.KernelDumpFolder + @"\a.dmp", 0x7E, "System")));
+            expect("verdict : dump ouvert à la main (autre PC) sans effet", stableWith(dump(@"D:\envoi\a.dmp", 0x7E, "System")));
+
+            // Event / dump links: same program, same stop code
+            Func<CrashEventItem, MinidumpReportItem, bool> linked = (ev, d) => CrashCatalog.Build(new ScanResult
+            {
+                Events = new System.Collections.Generic.List<CrashEventItem> { ev }, Minidumps = new System.Collections.Generic.List<MinidumpReportItem> { d }
+            }).Any(c => c.Event != null && c.Dump != null);
+            var game = new CrashEventItem { Timestamp = now, Category = CrashCategory.AppCrash, Source = "game.exe", CodeOrId = "Crash c0000005" };
+            expect("lien : crash d'un jeu, dump de Chrome refusé", !linked(game, dump(@"C:\x\b.dmp", 0, "chrome.exe")));
+            expect("lien : même programme accepté", linked(game, dump(@"C:\x\b.dmp", 0, "Game.exe")) && linked(game, dump(@"C:\x\game.exe.4242.dmp", 0, "")));
+            var stop = new CrashEventItem { Timestamp = now, Category = CrashCategory.BSOD, CodeOrId = "0x0000007e" };
+            expect("lien : écran bleu, code d'arrêt différent refusé", !linked(stop, dump(@"C:\x\c.dmp", 0x124, "System")));
+            expect("lien : écran bleu, même code accepté", linked(stop, dump(@"C:\x\c.dmp", 0x1000007E, "System")));
+        }
+
         public static int Run(string outPath)
         {
             Localizer.ReadOnlySettings = true;
@@ -78,6 +153,8 @@ namespace WinCrashDoctor.Detection
             nic.CountEvents();
             DiagnosticsEngine.BuildSmartDiagnosis(nic);
             expect("diagnostic : carte réseau seule non annoncée comme WHEA", !nic.IsHealthy && !nic.DiagnosisTitle.Contains("WHEA"));
+
+            DiagnosisChecks(expect);
 
             // This PC
             sb.AppendLine();

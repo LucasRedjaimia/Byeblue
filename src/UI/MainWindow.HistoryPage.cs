@@ -106,6 +106,7 @@ namespace WinCrashDoctor
             }
 
             var window = (res.Events ?? new List<CrashEventItem>()).Where(e => (now - e.Timestamp).TotalDays <= Stability.WindowDays).ToList();
+            if (res.EventLogUnreadable) { RenderHistoryTrend(); return; } // a score without the event logs means nothing
             History.AddScan(new ScanRecord
             {
                 Time = now,
