@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Vastleggen van blauwe schermen (dumps)",
   "detection_checks.mode_dump_s_written_failure_s": "Modus: {0} · dumps geschreven: {1}, mislukt: {2} in 60 dagen",
   "detection_checks.without_a_dump_a_blue_screen": "Zonder dump laat een blauw scherm alleen een 'Kernel-Power 41' achter, zonder aanwijsbare boosdoener. Oorzaak: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows is ingesteld om bij elk blauw scherm een dump op te slaan: daardoor kan Byeblue de foute driver aanwijzen.",
+  "detection_checks.windows_is_set_up_to_save": "Windows is ingesteld om bij elk blauw scherm een dump op te slaan, die Byeblue kan lezen. Die wijst niet altijd een driver aan.",
   "detection_checks.turn_dumps_back_on": "⚡ Dumps weer aanzetten",
   "detection_checks.automatic_page_file": "⚡ Automatisch wisselbestand",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Vastlopers waarvan Windows herstelde (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Scan onvolledig: gebeurtenislogboeken onleesbaar",
   "diagnostics_engine.scan_incomplete_body": "Minstens één Windows-gebeurtenislogboek kon niet volledig worden gelezen: er kunnen crashes ontbreken. Start Byeblue opnieuw als administrator en controleer of de service Windows-gebeurtenislogboek actief is.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows heeft de stopcode vastgelegd, maar geen foutrapport. Toont Byeblue ook geen .dmp-bestand voor deze crash, controleer dan 'Vastleggen van blauwe schermen' onder Hardware: een te klein wisselbestand, uitgeschakelde vastlegging of een falende systeemschijf kan dit verhinderen.\n\nWindows-bericht:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "De grafische driver ({0}) meldde een fout of reageerde niet meer. Deze gebeurtenis zegt niet waarom. Mogelijke oorzaken: de driver zelf, een overklok of undervolt van de kaart, de voeding, warmte of MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "De grafische driver ({0}) meldde een fout of reageerde niet meer. Deze gebeurtenis zegt niet waarom. Mogelijke oorzaken: de driver zelf, een overklok of undervolt van de kaart, de voeding, warmte of MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, het analyseprogramma van Microsoft, wijst {0} aan. Dat resultaat gaat voor, maar het blijft een automatische analyse.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg meldt een hardwarefout ({0}), geen driver.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg meldt beschadigd geheugen ({0}), zonder te zeggen waardoor.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg stopt in Windows zelf ({0}) en wijst geen driver aan.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue had {0} aangewezen: de twee analyses spreken elkaar tegen, die van WinDbg geldt.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue had {0} alleen als mogelijk spoor: WinDbg bevestigt het niet."
 }

@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Aufzeichnung von Bluescreens (Dumps)",
   "detection_checks.mode_dump_s_written_failure_s": "Modus: {0} · {1} Dump(s) geschrieben, {2} Fehler in 60 Tagen",
   "detection_checks.without_a_dump_a_blue_screen": "Ohne Dump hinterlässt ein Bluescreen nur ein „Kernel-Power 41“ ohne erkennbaren Verursacher. Grund: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows speichert bei jedem Bluescreen einen Dump: So kann Byeblue den fehlerhaften Treiber benennen.",
+  "detection_checks.windows_is_set_up_to_save": "Windows speichert bei jedem Bluescreen einen Dump, den Byeblue lesen kann. Er nennt nicht immer einen Treiber.",
   "detection_checks.turn_dumps_back_on": "⚡ Dumps wieder einschalten",
   "detection_checks.automatic_page_file": "⚡ Automatische Auslagerungsdatei",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Von Windows abgefangene Hänger (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Scan unvollständig: Ereignisprotokolle nicht lesbar",
   "diagnostics_engine.scan_incomplete_body": "Mindestens ein Windows-Ereignisprotokoll war nicht vollständig lesbar: Es können Abstürze fehlen. Starte Byeblue als Administrator neu und prüfe, ob der Dienst „Windows-Ereignisprotokoll“ läuft.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows hat den Stoppcode aufgezeichnet, aber keinen Fehlerbericht. Zeigt Byeblue für diesen Absturz auch keine .dmp-Datei, prüfe „Aufzeichnung von Bluescreens“ unter Hardware: Eine zu kleine Auslagerungsdatei, eine abgeschaltete Aufzeichnung oder ein defektes Systemlaufwerk kann sie verhindern.\n\nWindows-Meldung:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "Der Grafiktreiber ({0}) hat einen Fehler gemeldet oder nicht mehr geantwortet. Dieses Ereignis sagt nicht, warum. Mögliche Ursachen: der Treiber selbst, eine Übertaktung oder ein Undervolting der Karte, ihre Stromversorgung, Hitze oder MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "Der Grafiktreiber ({0}) hat einen Fehler gemeldet oder nicht mehr geantwortet. Dieses Ereignis sagt nicht, warum. Mögliche Ursachen: der Treiber selbst, eine Übertaktung oder ein Undervolting der Karte, ihre Stromversorgung, Hitze oder MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, das Analysewerkzeug von Microsoft, nennt {0}. Sein Ergebnis hat Vorrang, bleibt aber eine automatische Analyse.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg meldet einen Hardwarefehler ({0}), keinen Treiber.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg meldet beschädigten Speicher ({0}), ohne den Verursacher zu nennen.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg endet in Windows selbst ({0}) und nennt keinen Treiber.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue hatte {0} genannt: Die beiden Analysen widersprechen sich, es gilt die von WinDbg.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue hatte {0} nur als mögliche Spur: WinDbg bestätigt sie nicht."
 }

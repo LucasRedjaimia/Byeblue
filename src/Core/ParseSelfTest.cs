@@ -42,6 +42,7 @@ namespace WinCrashDoctor
                 expect("MDMP : rapport produit pour un dump applicatif minimal", ru != null);
 
                 CertaintyChecks(dir, expect);
+                WinDbgChecks(expect);
 
                 // ---- Hostile offsets (uint wrap-around used to pass the bounds checks)
                 byte[] wrap = UserMdmp(0xC0000005);
@@ -167,6 +168,59 @@ namespace WinCrashDoctor
             PutU64(app, 0x100 + 24, 0x90000);
             r = Analyze(dir, "app2.dmp", app);
             expect("MDMP : adresse hors de tout module, aucun coupable", r != null && r.Certainty == CulpritCertainty.Unknown && r.PrimaryCulpritModule == "" && r.ProcessName == "game.exe");
+        }
+
+        /// <summary>What WinDbg names replaces Byeblue's reading, and a disagreement is said.</summary>
+        private static void WinDbgChecks(Action<string, bool> expect)
+        {
+            Func<string, DeepAnalysisResult> read = image =>
+            {
+                var r = new DeepAnalysisResult { StackFrames = new System.Collections.Generic.List<string>() };
+                DeepAnalyzer.ParseAnalyze("STACK_TEXT:  \r\nffff8000`1 fffff800`2 : 00000000`0 00000000`0 : nt!KeBugCheckEx\r\nffff8000`3 fffff800`4 : 00000000`0 : driver+0x1234\r\n\r\n"
+                    + "SYMBOL_NAME:  driver+1234\r\n\r\nMODULE_NAME: driver\r\n\r\nIMAGE_NAME:  " + image + "\r\n\r\nFAILURE_BUCKET_ID:  AV_driver!unknown_function\r\n", r);
+                r.Ok = true;
+                return r;
+            };
+            Func<uint, string, CulpritCertainty, string, MinidumpReportItem> after = (code, own, certainty, image) =>
+            {
+                var d = new MinidumpReportItem
+                {
+                    BugCheckCode = code, BugCheckOrException = "0x" + code.ToString("X8"), DumpType = "Kernel BSOD (Minidump)", ProcessName = "System",
+                    PrimaryCulpritModule = own, Certainty = certainty, CulpritEvidenceFr = "avant", CulpritEvidenceEn = "avant", HumanExplanationFr = "avant", HumanExplanationEn = "avant"
+                };
+                DeepAnalyzer.Apply(d, read(image));
+                return d;
+            };
+            Func<MinidumpReportItem, string, bool> says = (d, key) => d.CulpritEvidenceEn.IndexOf("engine.deep_analyzer." + key, StringComparison.Ordinal) >= 0;
+
+            var a = read("nvlddmkm.sys");
+            expect("WinDbg : sortie lue (image, symbole, pile)", a.ImageName == "nvlddmkm.sys" && a.SymbolName == "driver+1234" && a.StackFrames.Count == 2 && a.StackFrames[0] == "nt!KeBugCheckEx");
+
+            var m = after(0xD1, "byetestnet.sys", CulpritCertainty.Proven, "nvlddmkm.sys");
+            expect("WinDbg : son module remplace celui de l'appli, désaccord signalé",
+                   m.ProvenModule() == "nvlddmkm.sys" && m.WinDbgDisagrees && says(m, "windbg_disagrees") && m.CulpritEvidenceEn.Contains("byetestnet.sys") && m.HumanExplanationEn != "avant");
+            expect("WinDbg : les correctifs suivent son module", CrashCatalog.RelatedFixIds(new CrashEntry { Dump = m }).Count > 0
+                   && CrashCatalog.ModuleLineEn(m).Contains("nvlddmkm.sys") && CrashCatalog.ModuleLineEn(m).Contains("WinDbg"));
+            DeepAnalyzer.Apply(m, read("nvlddmkm.sys"));
+            expect("WinDbg : appliqué une seule fois", m.WinDbgDisagrees && says(m, "windbg_disagrees"));
+
+            m = after(0xD1, "byetestnet.sys", CulpritCertainty.Lead, "ByeTestNet.sys");
+            expect("WinDbg : piste confirmée, pas de désaccord", m.Certainty == CulpritCertainty.Proven && !m.WinDbgDisagrees);
+            m = after(0xD1, "byetestnet.sys", CulpritCertainty.Lead, "ntkrnlmp.exe");
+            expect("WinDbg : arrêt dans le noyau, aucun pilote, piste non confirmée",
+                   m.Certainty == CulpritCertainty.Unknown && m.PrimaryCulpritModule == "" && says(m, "windbg_windows_itself") && says(m, "windbg_does_not_confirm"));
+            m = after(0x124, "", CulpritCertainty.Unknown, "GenuineIntel.sys");
+            expect("WinDbg : GenuineIntel.sys est une erreur matérielle, pas un pilote", m.PrimaryCulpritModule == "" && says(m, "windbg_hardware") && !m.WinDbgDisagrees);
+            m = after(0x1A, "", CulpritCertainty.Unknown, "memory_corruption");
+            expect("WinDbg : mémoire corrompue, aucun coupable", m.PrimaryCulpritModule == "" && says(m, "windbg_corruption"));
+            m = after(0xD1, "byetestnet.sys", CulpritCertainty.Proven, "Unknown_Image");
+            expect("WinDbg : sans réponse, l'analyse de l'appli reste", !m.FromWinDbg && m.ProvenModule() == "byetestnet.sys" && m.CulpritEvidenceEn == "avant");
+            var failed = read("nvlddmkm.sys");
+            failed.Ok = false;
+            var own2 = new MinidumpReportItem { PrimaryCulpritModule = "byetestnet.sys", Certainty = CulpritCertainty.Lead };
+            DeepAnalyzer.Apply(own2, failed);
+            DeepAnalyzer.Apply(own2, null);
+            expect("WinDbg : analyse échouée ou absente sans effet", !own2.FromWinDbg && own2.Certainty == CulpritCertainty.Lead);
         }
 
         private static ulong ModuleBase(int i) { return 0xFFFFF80000000000UL + (ulong)i * 0x1000000; }

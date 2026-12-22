@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Mavi ekran kaydı (dökümler)",
   "detection_checks.mode_dump_s_written_failure_s": "Mod: {0} · 60 günde {1} döküm yazıldı, {2} başarısız",
   "detection_checks.without_a_dump_a_blue_screen": "Döküm olmadan bir mavi ekran, suçlusu belirlenemeyen bir 'Kernel-Power 41' kaydından başka iz bırakmaz. Nedeni: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows her mavi ekranda bir döküm kaydedecek şekilde ayarlı: Byeblue'nun hatalı sürücüyü adıyla belirleyebilmesini sağlayan budur.",
+  "detection_checks.windows_is_set_up_to_save": "Windows her mavi ekranda Byeblue'nun okuyabileceği bir döküm kaydedecek şekilde ayarlı. Döküm her zaman bir sürücüyü göstermez.",
   "detection_checks.turn_dumps_back_on": "⚡ Dökümleri yeniden aç",
   "detection_checks.automatic_page_file": "⚡ Otomatik disk belleği",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Windows'un kurtardığı kilitlenmeler (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Tarama eksik: olay günlükleri okunamadı",
   "diagnostics_engine.scan_incomplete_body": "En az bir Windows olay günlüğü tam okunamadı: bazı çökmeler eksik olabilir. Byeblue'yu yönetici olarak yeniden başlatın ve Windows Olay Günlüğü hizmetinin çalıştığını kontrol edin.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows durdurma kodunu kaydetti ancak hata raporu yok. Byeblue bu çökme için .dmp dosyası da göstermiyorsa Donanım altında 'Mavi ekran kaydı' öğesini denetleyin: çok küçük bir disk belleği dosyası, kapalı kayıt veya arızalı sistem sürücüsü bunu engelleyebilir.\n\nWindows İletisi:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "Grafik sürücüsü ({0}) bir hata bildirdi veya yanıt vermeyi kesti. Bu olay nedenini söylemez. Olası nedenler: sürücünün kendisi, kartın hız aşırtması veya undervolt'u, beslemesi, ısı veya MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "Grafik sürücüsü ({0}) bir hata bildirdi veya yanıt vermeyi kesti. Bu olay nedenini söylemez. Olası nedenler: sürücünün kendisi, kartın hız aşırtması veya undervolt'u, beslemesi, ısı veya MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "Microsoft'un analiz aracı WinDbg, {0} modülünü gösteriyor. Onun sonucu önceliklidir, ancak yine de otomatik bir analizdir.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg bir sürücüyü değil, donanım hatasını ({0}) bildiriyor.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg bozulmuş bellek ({0}) bildiriyor, ancak neyin bozduğunu söylemiyor.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg Windows'un kendisinde ({0}) duruyor ve hiçbir sürücüyü göstermiyor.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue {0} modülünü göstermişti: iki analiz uyuşmuyor, WinDbg'nin sonucu esas alındı.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue için {0} yalnızca olası bir ipucuydu: WinDbg bunu doğrulamıyor."
 }

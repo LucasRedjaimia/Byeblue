@@ -186,6 +186,9 @@ namespace WinCrashDoctor
                 : "engine.kernel_dump_parser.no_identifiable_driver_the_kernel_itself");
         }
 
+        /// <summary>The kernel or the HAL: naming them designates nobody.</summary>
+        internal static bool IsCoreImage(string name) { return CoreImages.Contains(name); }
+
         private static void Unknown(KernelDumpInfo info, string evidenceKey)
         {
             info.Culprit = "";

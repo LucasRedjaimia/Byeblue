@@ -199,7 +199,7 @@ namespace WinCrashDoctor
                     }
                 }
 
-                return AnalyzeBuffer(fi, buf);
+                return DeepAnalyzer.ApplyCached(AnalyzeBuffer(fi, buf));
             }
             catch (Exception ex) { Log.Warn(ex); return null; }
         }
@@ -502,6 +502,22 @@ namespace WinCrashDoctor
         }
 
         private const string GenericModuleKey = "engine.minidump_analyzer.identified_module_process_code";
+
+        /// <summary>Plain explanation of a dump whose module was changed by WinDbg: the stop code first, then the module when it is known.</summary>
+        internal static string Explain(MinidumpReportItem d)
+        {
+            string code = "", module = "", unused;
+            if (d.BugCheckCode != 0)
+            {
+                var bc = BugCheckCatalog.Get(d.BugCheckCode);
+                code = bc != null && bc.ExplanationEn != null ? bc.ExplanationEn : Localizer.Ref("engine.minidump_analyzer.stop_name", BugCheckCatalog.NameOf(d.BugCheckCode));
+            }
+            if (d.ProvenModule().Length > 0) ExplainCulprit(d.ProvenModule(), d.BugCheckOrException, d.ProcessName, out unused, out module);
+            // The generic sentence adds nothing to a stop code (test the key, not the wording).
+            if (code.Length > 0 && module.IndexOf(GenericModuleKey, StringComparison.Ordinal) >= 0) module = "";
+            string text = (code + " " + module).Trim();
+            return text.Length > 0 ? text : d.CulpritEvidenceEn;
+        }
 
         private static void ExplainCulprit(string culprit, string code, string proc, out string fr, out string en)
         {

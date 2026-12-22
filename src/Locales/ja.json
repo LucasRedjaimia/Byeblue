@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "ブルースクリーンの記録（ダンプ）",
   "detection_checks.mode_dump_s_written_failure_s": "モード: {0} · 60 日間でダンプ {1} 件書き込み、失敗 {2} 件",
   "detection_checks.without_a_dump_a_blue_screen": "ダンプがないと、ブルースクリーンは原因を特定できない「Kernel-Power 41」しか残しません。理由: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows はブルースクリーンのたびにダンプを保存するよう設定されています。これにより Byeblue は問題のドライバーを特定できます。",
+  "detection_checks.windows_is_set_up_to_save": "Windows はブルースクリーンのたびにダンプを保存するよう設定されており、Byeblue で読み取れます。ドライバーが特定できるとは限りません。",
   "detection_checks.turn_dumps_back_on": "⚡ ダンプを再度有効にする",
   "detection_checks.automatic_page_file": "⚡ ページング ファイルを自動に",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Windows が回復したハング（LiveKernelReports）",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "スキャン未完了: イベント ログを読み取れません",
   "diagnostics_engine.scan_incomplete_body": "少なくとも 1 つの Windows イベント ログを最後まで読み取れなかったため、クラッシュが抜けている可能性があります。Byeblue を管理者として再起動し、Windows Event Log サービスが実行中か確認してください。",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows は停止コードを記録しましたが、エラー レポートはありません。このクラッシュの .dmp ファイルも Byeblue に表示されない場合は、「ハードウェア」で「ブルースクリーンの記録」を確認してください。ページング ファイルが小さすぎる、記録がオフ、システム ドライブの故障が原因で書き込めないことがあります。\n\nWindows メッセージ:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "グラフィックス ドライバー ({0}) がエラーを報告したか、応答しなくなりました。このイベントから理由は分かりません。考えられる原因: ドライバー自体、カードのオーバークロックや低電圧化、電源、熱、MPO。\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "グラフィックス ドライバー ({0}) がエラーを報告したか、応答しなくなりました。このイベントから理由は分かりません。考えられる原因: ドライバー自体、カードのオーバークロックや低電圧化、電源、熱、MPO。\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "Microsoft の解析ツール WinDbg は {0} を示しています。この結果を優先しますが、あくまで自動解析です。",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg はドライバーではなくハードウェア エラー ({0}) を報告しています。",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg はメモリの破損 ({0}) を報告していますが、何が破損させたかは示していません。",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg の解析は Windows 自体 ({0}) で止まり、ドライバーを特定していません。",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue は {0} を示していました。2 つの解析が一致しないため、WinDbg の結果を採用しています。",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue では {0} は手がかりの 1 つにすぎず、WinDbg では確認されませんでした。"
 }

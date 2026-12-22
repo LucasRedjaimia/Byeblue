@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Enregistrement des écrans bleus (dumps)",
   "detection_checks.mode_dump_s_written_failure_s": "Mode : {0} · {1} dump(s) écrit(s), {2} échec(s) en 60 jours",
   "detection_checks.without_a_dump_a_blue_screen": "Sans dump, un écran bleu ne laisse qu'un « Kernel-Power 41 » sans coupable identifiable. En cause : ",
-  "detection_checks.windows_is_set_up_to_save": "Windows est bien configuré pour enregistrer un dump à chaque écran bleu : c'est ce qui permet à Byeblue de nommer le pilote fautif.",
+  "detection_checks.windows_is_set_up_to_save": "Windows est bien configuré pour enregistrer un dump à chaque écran bleu, que Byeblue pourra lire. Il ne désigne pas toujours un pilote.",
   "detection_checks.turn_dumps_back_on": "⚡ Réactiver les dumps",
   "detection_checks.automatic_page_file": "⚡ Fichier d'échange automatique",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Blocages récupérés par Windows (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Analyse incomplète : journaux d'événements illisibles",
   "diagnostics_engine.scan_incomplete_body": "Au moins un journal d'événements Windows n'a pas pu être lu en entier : des crashs peuvent manquer. Relance Byeblue en administrateur et vérifie que le service Journal d'événements Windows est démarré.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows a enregistré le code d'arrêt, mais aucun rapport d'erreur. Si Byeblue n'affiche pas non plus de fichier .dmp pour ce crash, vérifie « Enregistrement des écrans bleus » dans Matériel : un fichier d'échange trop petit, un enregistrement coupé ou un disque système en erreur peut l'empêcher.\n\nMessage Windows :\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "Le pilote graphique ({0}) a signalé une erreur ou a cessé de répondre. Cet événement ne dit pas pourquoi. Causes possibles : le pilote lui-même, un overclock ou undervolt de la carte, son alimentation, la chaleur ou MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "Le pilote graphique ({0}) a signalé une erreur ou a cessé de répondre. Cet événement ne dit pas pourquoi. Causes possibles : le pilote lui-même, un overclock ou undervolt de la carte, son alimentation, la chaleur ou MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, l'outil d'analyse de Microsoft, désigne {0}. Son résultat prime, mais ça reste une analyse automatique.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg signale une erreur matérielle ({0}), pas un pilote.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg signale une mémoire corrompue ({0}), sans dire ce qui l'a abîmée.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg s'arrête dans Windows lui-même ({0}) et ne désigne aucun pilote.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue avait désigné {0} : les deux analyses ne sont pas d'accord, celle de WinDbg est retenue.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue avait {0} comme simple piste : WinDbg ne la confirme pas."
 }

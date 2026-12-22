@@ -66,7 +66,7 @@ namespace WinCrashDoctor
                 if (d.StackModules != null && d.StackModules.Count > 0) sb.AppendLine("Drivers on the raw stack: " + string.Join(" -> ", d.StackModules));
                 var drv = DriverInventory.FindByImage(res.Drivers, d.PrimaryCulpritModule);
                 if (drv != null) sb.AppendLine("Installed driver: " + drv.DeviceName + " - " + drv.Provider + " " + drv.Version + (drv.Date.HasValue ? " (" + drv.Date.Value.ToString("yyyy-MM-dd") + ")" : ""));
-                var deep = DeepAnalyzer.TryLoadCached(!string.IsNullOrEmpty(d.LocalCopyPath) ? d.LocalCopyPath : d.FullPath);
+                var deep = DeepAnalyzer.Cached(d);
                 if (deep != null && deep.Ok)
                 {
                     sb.AppendLine("WinDbg !analyze: bucket " + deep.BucketId + ", symbol " + deep.SymbolName);

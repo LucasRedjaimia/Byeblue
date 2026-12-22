@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "블루스크린 기록(덤프)",
   "detection_checks.mode_dump_s_written_failure_s": "모드: {0} · 60일 동안 덤프 {1}개 기록, 실패 {2}건",
   "detection_checks.without_a_dump_a_blue_screen": "덤프가 없으면 블루스크린은 원인을 특정할 수 없는 'Kernel-Power 41'만 남겨요. 원인: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows가 블루스크린마다 덤프를 저장하도록 설정되어 있어요. 덕분에 Byeblue가 문제의 드라이버를 짚어낼 수 있어요.",
+  "detection_checks.windows_is_set_up_to_save": "Windows가 블루스크린마다 덤프를 저장하도록 설정되어 있어 Byeblue가 읽을 수 있어요. 덤프가 항상 드라이버를 지목하지는 않아요.",
   "detection_checks.turn_dumps_back_on": "⚡ 덤프 다시 켜기",
   "detection_checks.automatic_page_file": "⚡ 페이징 파일 자동 관리",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Windows가 복구한 응답 없음(LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "검사 미완료: 이벤트 로그를 읽을 수 없음",
   "diagnostics_engine.scan_incomplete_body": "Windows 이벤트 로그 중 하나 이상을 끝까지 읽지 못해 누락된 크래시가 있을 수 있어요. Byeblue를 관리자 권한으로 다시 시작하고 Windows Event Log 서비스가 실행 중인지 확인하세요.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows가 중지 코드는 기록했지만 오류 보고서는 없어요. Byeblue에도 이 크래시의 .dmp 파일이 보이지 않으면 하드웨어에서 '블루스크린 기록'을 확인하세요. 페이징 파일이 너무 작거나, 기록이 꺼져 있거나, 시스템 드라이브가 고장 나면 기록되지 않을 수 있어요.\n\nWindows 메시지:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "그래픽 드라이버({0})가 오류를 보고했거나 응답을 멈췄어요. 이 이벤트는 이유를 알려 주지 않아요. 가능한 원인: 드라이버 자체, 카드 오버클럭 또는 언더볼트, 전원 공급, 발열, MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "그래픽 드라이버({0})가 오류를 보고했거나 응답을 멈췄어요. 이 이벤트는 이유를 알려 주지 않아요. 가능한 원인: 드라이버 자체, 카드 오버클럭 또는 언더볼트, 전원 공급, 발열, MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "Microsoft의 분석 도구 WinDbg가 {0}을(를) 지목했어요. 이 결과를 우선하지만 자동 분석이라는 점은 같아요.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg는 드라이버가 아니라 하드웨어 오류({0})를 보고했어요.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg는 메모리 손상({0})을 보고했지만 무엇이 손상시켰는지는 알려 주지 않아요.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg 분석은 Windows 자체({0})에서 멈췄고 드라이버를 지목하지 않았어요.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue는 {0}을(를) 지목했어요. 두 분석이 서로 달라 WinDbg의 결과를 따랐어요.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue는 {0}을(를) 단서로만 보았고, WinDbg는 이를 확인해 주지 않았어요."
 }

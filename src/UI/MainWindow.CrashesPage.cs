@@ -420,7 +420,8 @@ namespace WinCrashDoctor
                 if (!string.IsNullOrEmpty(evidence))
                 {
                     StackPanel ev = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-                    TextBlock evIcon = ResFg(Ds.Icon(proven ? Glyph.CheckMark : Glyph.Info, 11), proven ? "SuccessFg" : "TextMuted");
+                    TextBlock evIcon = ResFg(Ds.Icon(c.Dump.WinDbgDisagrees ? Glyph.Warning : proven ? Glyph.CheckMark : Glyph.Info, 11),
+                        c.Dump.WinDbgDisagrees ? "WarnFg" : proven ? "SuccessFg" : "TextMuted");
                     evIcon.Margin = new Thickness(0, 2, 7, 0);
                     evIcon.VerticalAlignment = VerticalAlignment.Top;
                     ev.Children.Add(evIcon);
@@ -638,12 +639,24 @@ namespace WinCrashDoctor
             }
         }
 
+        /// <summary>The module WinDbg names replaces ours everywhere at once: crash, fixes, drivers, text report.</summary>
+        private void ApplyDeepResult(string path)
+        {
+            if (_lastResult == null || _lastResult.Minidumps == null) return;
+            foreach (var d in _lastResult.Minidumps.Where(d => string.Equals(d.LocalCopyPath, path, StringComparison.OrdinalIgnoreCase)
+                                                             || string.Equals(d.FullPath, path, StringComparison.OrdinalIgnoreCase)))
+                DeepAnalyzer.ApplyCached(d);
+            RebuildCrashEntries(_lastResult);
+            RenderDrivers(_lastResult);
+            _txtReportBox.Text = GeneratePlainReportV4(_lastResult);
+        }
+
         private UIElement BuildDeepAnalysisSection(CrashEntry c)
         {
             StackPanel host = new StackPanel();
             host.Children.Add(DrawerLabel(Localizer.S("crashes.windbg_analysis")));
             string path = ReadableDumpPath(c.Dump);
-            DeepAnalysisResult cached = path != null ? DeepAnalyzer.TryLoadCached(path) : null;
+            DeepAnalysisResult cached = DeepAnalyzer.Cached(c.Dump);
 
             if (cached != null && cached.Ok)
             {
@@ -726,6 +739,7 @@ namespace WinCrashDoctor
                         ? Localizer.S("crashes.windbg_analysis_done") + r.BucketId
                         : Localizer.S("crashes.windbg_analysis_failed") + r.Error,
                     r.Ok ? "SuccessFg" : "WarnFg");
+                if (r.Ok) ApplyDeepResult(path);
                 if (_selectedCrashKey == key) RenderCrashList();
             };
             host.Children.Add(run);

@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Registro de pantallas azules (volcados)",
   "detection_checks.mode_dump_s_written_failure_s": "Modo: {0} · {1} volcado(s) escrito(s), {2} fallo(s) en 60 días",
   "detection_checks.without_a_dump_a_blue_screen": "Sin volcado, una pantalla azul solo deja un «Kernel-Power 41» sin culpable. Motivo: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows está configurado para guardar un volcado en cada pantalla azul: así Byeblue puede nombrar el controlador culpable.",
+  "detection_checks.windows_is_set_up_to_save": "Windows está configurado para guardar un volcado en cada pantalla azul, que Byeblue puede leer. No siempre señala un controlador.",
   "detection_checks.turn_dumps_back_on": "⚡ Reactivar volcados",
   "detection_checks.automatic_page_file": "⚡ Archivo de paginación automático",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Bloqueos recuperados por Windows (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Análisis incompleto: no se pudieron leer los registros de eventos",
   "diagnostics_engine.scan_incomplete_body": "Al menos un registro de eventos de Windows no se pudo leer por completo: pueden faltar fallos. Reinicia Byeblue como administrador y comprueba que el servicio Registro de eventos de Windows esté en ejecución.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows registró el código de detención, pero ningún informe de error. Si Byeblue tampoco muestra un archivo .dmp para este fallo, revisa «Registro de pantallas azules» en Hardware: un archivo de paginación demasiado pequeño, el registro desactivado o un disco del sistema defectuoso pueden impedirlo.\n\nMensaje de Windows:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "El controlador gráfico ({0}) notificó un error o dejó de responder. Este evento no dice por qué. Causas posibles: el propio controlador, un overclock o undervolt de la tarjeta, su alimentación, el calor o MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "El controlador gráfico ({0}) notificó un error o dejó de responder. Este evento no dice por qué. Causas posibles: el propio controlador, un overclock o undervolt de la tarjeta, su alimentación, el calor o MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, la herramienta de análisis de Microsoft, señala {0}. Su resultado tiene prioridad, pero sigue siendo un análisis automático.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg señala un error de hardware ({0}), no un controlador.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg señala memoria dañada ({0}), sin decir qué la dañó.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg se detiene en el propio Windows ({0}) y no señala ningún controlador.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue había señalado {0}: los dos análisis no coinciden y se conserva el de WinDbg.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue solo tenía {0} como posible pista: WinDbg no la confirma."
 }
