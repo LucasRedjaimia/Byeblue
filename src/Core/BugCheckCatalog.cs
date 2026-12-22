@@ -60,7 +60,7 @@ namespace WinCrashDoctor
             Add(0x19, "BAD_POOL_HEADER", 0, false, new[] { "sfc_repair" },
                 Localizer.Ref("engine.bug_check_catalog.a_kernel_memory_block_was_corrupted"),
                 Localizer.Ref("engine.bug_check_catalog.a_kernel_memory_block_was_corrupted"));
-            Add(0x1A, "MEMORY_MANAGEMENT", 0, true, new[] { "pagefile_auto", "sfc_repair" },
+            Add(0x1A, "MEMORY_MANAGEMENT", 0, true, new[] { "sfc_repair" },
                 Localizer.Ref("engine.bug_check_catalog.windows_memory_manager_found_a_serious"),
                 Localizer.Ref("engine.bug_check_catalog.windows_memory_manager_found_a_serious"));
             Add(0x1E, "KMODE_EXCEPTION_NOT_HANDLED", 2, false, new[] { "sfc_repair" },
@@ -75,7 +75,7 @@ namespace WinCrashDoctor
             Add(0x4E, "PFN_LIST_CORRUPT", 0, true, new[] { "sfc_repair" },
                 Localizer.Ref("engine.bug_check_catalog.the_page_frame_database_is_corrupted"),
                 Localizer.Ref("engine.bug_check_catalog.the_page_frame_database_is_corrupted"));
-            Add(0x50, "PAGE_FAULT_IN_NONPAGED_AREA", 3, false, new[] { "pagefile_auto", "sfc_repair" },
+            Add(0x50, "PAGE_FAULT_IN_NONPAGED_AREA", 3, false, new[] { "sfc_repair" },
                 Localizer.Ref("engine.bug_check_catalog.the_kernel_accessed_memory_that_does"),
                 Localizer.Ref("engine.bug_check_catalog.the_kernel_accessed_memory_that_does"));
             Add(0x7A, "KERNEL_DATA_INPAGE_ERROR", 0, true, new[] { "nvme_hmb", "pcie_aspm" },
@@ -114,13 +114,13 @@ namespace WinCrashDoctor
             Add(0xC5, "DRIVER_CORRUPTED_EXPOOL", 4, false, null,
                 Localizer.Ref("engine.bug_check_catalog.a_driver_corrupted_kernel_memory_paramet"),
                 Localizer.Ref("engine.bug_check_catalog.a_driver_corrupted_kernel_memory_paramet"));
-            Add(0xD1, "DRIVER_IRQL_NOT_LESS_OR_EQUAL", 4, false, new[] { "nic_powersave", "sfc_repair" },
+            Add(0xD1, "DRIVER_IRQL_NOT_LESS_OR_EQUAL", 4, false, new[] { "sfc_repair" },
                 Localizer.Ref("engine.bug_check_catalog.a_driver_accessed_invalid_memory_at"),
                 Localizer.Ref("engine.bug_check_catalog.a_driver_accessed_invalid_memory_at"));
             Add(0xEA, "THREAD_STUCK_IN_DEVICE_DRIVER", 0, false, new[] { "tdr", "mpo" },
                 Localizer.Ref("engine.bug_check_catalog.the_graphics_driver_got_stuck_waiting"),
                 Localizer.Ref("engine.bug_check_catalog.the_graphics_driver_got_stuck_waiting"));
-            Add(0xEF, "CRITICAL_PROCESS_DIED", 0, false, new[] { "sfc_repair", "nvme_hmb" },
+            Add(0xEF, "CRITICAL_PROCESS_DIED", 0, false, new[] { "sfc_repair" },
                 Localizer.Ref("engine.bug_check_catalog.a_process_windows_cannot_live_without"),
                 Localizer.Ref("engine.bug_check_catalog.a_process_windows_cannot_live_without"));
             Add(0xF4, "CRITICAL_OBJECT_TERMINATION", 0, true, new[] { "nvme_hmb", "pcie_aspm" },
@@ -153,13 +153,13 @@ namespace WinCrashDoctor
             Add(0x119, "VIDEO_SCHEDULER_INTERNAL_ERROR", 0, false, new[] { "hags", "mpo", "tdr" },
                 Localizer.Ref("engine.bug_check_catalog.the_graphics_scheduler_detected_an_incon"),
                 Localizer.Ref("engine.bug_check_catalog.the_graphics_scheduler_detected_an_incon"));
-            Add(0x124, "WHEA_UNCORRECTABLE_ERROR", 0, true, new[] { "pcie_aspm" },
+            Add(0x124, "WHEA_UNCORRECTABLE_ERROR", 0, true, null,
                 Localizer.Ref("engine.bug_check_catalog.the_hardware_reported_an_uncorrectable_e"),
                 Localizer.Ref("engine.bug_check_catalog.the_hardware_reported_an_uncorrectable_e"));
             Add(0x12B, "FAULTY_HARDWARE_CORRUPTED_PAGE", 0, true, null,
                 Localizer.Ref("engine.bug_check_catalog.a_memory_page_was_corrupted_by"),
                 Localizer.Ref("engine.bug_check_catalog.a_memory_page_was_corrupted_by"));
-            Add(0x133, "DPC_WATCHDOG_VIOLATION", 0, false, new[] { "nvme_hmb", "pcie_aspm", "sfc_repair" },
+            Add(0x133, "DPC_WATCHDOG_VIOLATION", 0, false, new[] { "sfc_repair" },
                 Localizer.Ref("engine.bug_check_catalog.a_driver_hogged_the_cpu_for"),
                 Localizer.Ref("engine.bug_check_catalog.a_driver_hogged_the_cpu_for"));
             Add(0x139, "KERNEL_SECURITY_CHECK_FAILURE", 0, false, new[] { "sfc_repair" },

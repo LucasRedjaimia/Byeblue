@@ -56,7 +56,6 @@ namespace WinCrashDoctor
                 hw.HasAmdCpu = _cachedHw.HasAmdCpu;
                 hw.HasIntelCpu = _cachedHw.HasIntelCpu;
                 hw.HasAmdGpu = _cachedHw.HasAmdGpu;
-                hw.IsAmdRx7000 = _cachedHw.IsAmdRx7000; // was lost from the 2nd scan on (RDNA3 diagnosis title)
                 hw.HasNvidiaGpu = _cachedHw.HasNvidiaGpu;
                 hw.HasIntelArcGpu = _cachedHw.HasIntelArcGpu;
                 hw.IsIntel13Or14Gen = _cachedHw.IsIntel13Or14Gen;
@@ -114,8 +113,6 @@ namespace WinCrashDoctor
                                 {
                                     amdDiscrete = true;
                                     rank = 3;
-                                    if (Regex.IsMatch(name, @"RX\s*7[6789]\d{2}", RegexOptions.IgnoreCase))
-                                        hw.IsAmdRx7000 = true;
                                 }
                                 else
                                 {
@@ -213,9 +210,8 @@ namespace WinCrashDoctor
             // Driver inventory is WMI-heavy (~3 s): run it alongside the event log scan.
             var driversTask = System.Threading.Tasks.Task.Run(() => DriverInventory.Scan());
             List<CrashEventItem> events = new List<CrashEventItem>();
-            List<DateTime> bugCheckTimes = new List<DateTime>();
 
-            bool systemRead = ScanSystemEvents(startTimeFilter, events, bugCheckTimes);
+            bool systemRead = ScanSystemEvents(startTimeFilter, events);
             bool applicationRead = ScanApplicationEvents(startTimeFilter, events, hw);
             ScanBrowserCrashpad(startTimeFilter, events);
 
@@ -294,7 +290,7 @@ namespace WinCrashDoctor
         }
 
         /// <summary>False when the log could not be read to the end.</summary>
-        private static bool ScanSystemEvents(DateTime? startTime, List<CrashEventItem> list, List<DateTime> bugCheckTimes)
+        private static bool ScanSystemEvents(DateTime? startTime, List<CrashEventItem> list)
         {
             string timeClause = "";
             if (startTime.HasValue)
@@ -339,7 +335,6 @@ namespace WinCrashDoctor
                             {
                                 // Blue screens are always kept (they also pair with Kernel-Power 41 below).
                                 rawRecords.Add(new EventRecordData { Time = ts, Id = id, Provider = provider, Msg = SafeFormatDescription(rec), Props = ExtractProps(rec) });
-                                bugCheckTimes.Add(ts);
                             }
                             else if (provider.IndexOf("Kernel-Power", StringComparison.OrdinalIgnoreCase) >= 0 && id == 41)
                             {
@@ -396,6 +391,12 @@ namespace WinCrashDoctor
             catch (Exception ex) { Log.Warn(ex, "System log"); readable = false; }
             if (capped > 0) Log.Info("System log: " + capped + " older event(s) beyond the per-family caps were counted but not listed");
 
+            // Blue screens Windows also described in an error report (event 1001): time and stop code.
+            var reports = rawRecords
+                .Where(r => r.Id == 1001 && r.Provider.IndexOf("WER-SystemErrorReporting", StringComparison.OrdinalIgnoreCase) >= 0)
+                .Select(r => new KeyValuePair<DateTime, uint>(r.Time, CrashCatalog.ParseStopCode(ExtractBugCheckCode(r.Msg, r.Props))))
+                .ToList();
+
             foreach (var r in rawRecords)
             {
                 if (r.Provider.IndexOf("WER-SystemErrorReporting", StringComparison.OrdinalIgnoreCase) >= 0 && r.Id == 1001)
@@ -418,28 +419,31 @@ namespace WinCrashDoctor
                 }
                 else if (r.Provider.IndexOf("Kernel-Power", StringComparison.OrdinalIgnoreCase) >= 0 && r.Id == 41)
                 {
-                    bool hasPairedBsod = bugCheckTimes.Any(bt => Math.Abs((bt - r.Time).TotalMinutes) <= 3.0);
                     // Kernel-Power 41 says *how* the previous session ended (named event data):
-                    //  BugcheckCode ≠ 0          → a blue screen happened but no dump/WER report was written;
+                    //  BugcheckCode ≠ 0          → a blue screen happened (here: without an error report; a .dmp may still exist);
                     //  PowerButtonTimestamp ≠ 0  → the power button was held (forced off, usually after a freeze);
                     //  SleepInProgress ≠ 0       → power was lost while entering / leaving sleep;
                     //  all 0                     → power loss or a hardware reset (PSU, cable, overclock).
                     uint kpBugcheck = (uint)NamedNumber(r.Named, "BugcheckCode");
+                    bool hasPairedBsod = reports.Any(b => IsSameBlueScreen(r.Time, kpBugcheck, b.Key, b.Value));
                     bool kpButton = NamedNumber(r.Named, "PowerButtonTimestamp") != 0;
                     bool kpSleep = NamedNumber(r.Named, "SleepInProgress") != 0;
                     if (!hasPairedBsod && kpBugcheck != 0)
                     {
                         string hex = string.Format("0x{0:X8}", kpBugcheck);
+                        string titleFr, titleEn, whyFr, whyEn;
+                        DecodeBugCheck(hex, out titleFr, out titleEn, out whyFr, out whyEn);
+                        string details = whyEn + "\n\n" + Localizer.Ref("engine.diagnostics_engine.bsod_without_report_details", r.Msg);
                         list.Add(new CrashEventItem
                         {
                             Timestamp = r.Time,
                             Category = CrashCategory.BSOD,
                             Source = "Kernel-Power",
                             CodeOrId = hex,
-                            SummaryFr = Localizer.Ref("engine.diagnostics_engine.bsod_without_dump", BugCheckCatalog.NameOf(kpBugcheck), hex),
-                            SummaryEn = Localizer.Ref("engine.diagnostics_engine.bsod_without_dump", BugCheckCatalog.NameOf(kpBugcheck), hex),
-                            DetailsFr = Localizer.Ref("engine.diagnostics_engine.bsod_without_dump_details", r.Msg),
-                            DetailsEn = Localizer.Ref("engine.diagnostics_engine.bsod_without_dump_details", r.Msg)
+                            SummaryFr = titleFr,
+                            SummaryEn = titleEn,
+                            DetailsFr = details,
+                            DetailsEn = details
                         });
                     }
                     else if (!hasPairedBsod && kpButton)
@@ -464,6 +468,7 @@ namespace WinCrashDoctor
                             Category = CrashCategory.UnexpectedReboot,
                             Source = "Kernel-Power",
                             CodeOrId = "Event 41",
+                            DuringSleep = true,
                             SummaryFr = Localizer.Ref("engine.diagnostics_engine.power_lost_during_sleep"),
                             SummaryEn = Localizer.Ref("engine.diagnostics_engine.power_lost_during_sleep"),
                             DetailsFr = Localizer.Ref("engine.diagnostics_engine.power_lost_during_sleep_details", r.Msg),
@@ -578,6 +583,7 @@ namespace WinCrashDoctor
                         vendorLabel = "NVIDIA";
                     else if (r.Provider.IndexOf("igdkmd", StringComparison.OrdinalIgnoreCase) >= 0 || r.Provider.IndexOf("igfx", StringComparison.OrdinalIgnoreCase) >= 0)
                         vendorLabel = "Intel Arc / Graphics";
+                    string gpuDetails = Localizer.Ref("engine.diagnostics_engine.gpu_event_details", vendorLabel, string.IsNullOrEmpty(r.Msg) ? propJoined : r.Msg);
 
                     list.Add(new CrashEventItem
                     {
@@ -587,16 +593,23 @@ namespace WinCrashDoctor
                         CodeOrId = "Event " + r.Id,
                         SummaryFr = Localizer.Ref("engine.diagnostics_engine.driver_timeout_fault_id", vendorLabel, r.Provider, r.Id, propJoined),
                         SummaryEn = Localizer.Ref("engine.diagnostics_engine.driver_timeout_fault_id", vendorLabel, r.Provider, r.Id, propJoined),
-                        DetailsFr = isAmd
-                            ? ("Expiration du délai du pilote AMD Radeon (Driver Timeout). Sur Reddit r/AMDHelp, les 3 solutions majeures sont : bloquer l'écrasement du pilote par Windows Update, désactiver ULPS (EnableUlps=0) et désactiver MPO.\n\nDétails : " + (string.IsNullOrEmpty(r.Msg) ? propJoined : r.Msg))
-                            : ("Le pilote graphique NVIDIA a cessé de répondre (TDR). Souvent causé par MPO + Skia Graphite en vidéo Chrome/YouTube, ou un undervolt GPU trop haut entre 750 et 850 mV.\n\nDétails : " + (string.IsNullOrEmpty(r.Msg) ? propJoined : r.Msg)),
-                        DetailsEn = isAmd
-                            ? ("AMD Radeon Driver Timeout. Top r/AMDHelp solutions: block Windows Update from overwriting Adrenalin, disable ULPS (EnableUlps=0), and disable Windows MPO.\n\nDetails: " + (string.IsNullOrEmpty(r.Msg) ? propJoined : r.Msg))
-                            : ("NVIDIA GPU driver hit a timeout/fault (TDR). Commonly triggered by MPO + Chrome Skia Graphite video decoding, or an aggressive GPU undervolt curve at 750–850 mV.\n\nDetails: " + (string.IsNullOrEmpty(r.Msg) ? propJoined : r.Msg))
+                        DetailsFr = gpuDetails,
+                        DetailsEn = gpuDetails
                     });
                 }
             }
             return readable;
+        }
+
+        /// <summary>
+        /// Kernel-Power 41 and an error report (event 1001) describe the same blue screen: logged together, or later in
+        /// the same start with the same stop code (a big dump takes minutes to write before the report is logged).
+        /// </summary>
+        internal static bool IsSameBlueScreen(DateTime powerTime, uint powerCode, DateTime reportTime, uint reportCode)
+        {
+            double minutes = (reportTime - powerTime).TotalMinutes;
+            if (Math.Abs(minutes) <= 3.0) return true;
+            return powerCode != 0 && powerCode == reportCode && minutes > 0 && minutes <= 30;
         }
 
         /// <summary>
@@ -677,10 +690,10 @@ namespace WinCrashDoctor
                             List<string> props = ExtractProps(rec);
                             string appName = props.Count > 0 ? props[0] : "Application";
                             string modName = props.Count > 3 ? props[3] : "-";
-                            string excCode = props.Count > 6 ? props[6] : "";
+                            bool isHang = rec.Id == 1002; // its 7th value is a report identifier, not an exception code
+                            string excCode = !isHang && props.Count > 6 ? props[6] : "";
                             string msg = SafeFormatDescription(rec);
 
-                            bool isHang = rec.Id == 1002;
                             string extraHint = "";
                             if (excCode.IndexOf("c0000005", StringComparison.OrdinalIgnoreCase) >= 0)
                                 extraHint = Localizer.Ref(hw.IsIntel13Or14Gen ? "engine.diagnostics_engine.hint_c0000005_intel_13_14" : "engine.diagnostics_engine.hint_c0000005");
@@ -918,7 +931,7 @@ namespace WinCrashDoctor
                     famFr = Localizer.Ref("engine.diagnostics_engine.gpu_blue_screen"); famEn = famFr; break;
                 case 0x124: case 0x9C: case 0x101: case 0x12B: case 0x80:
                     famFr = Localizer.Ref("engine.diagnostics_engine.fatal_hardware_error"); famEn = famFr; break;
-                case 0xEF: case 0x7A: case 0xF4: case 0x154: case 0x24: case 0x7B: case 0x133:
+                case 0x7A: case 0x77: case 0x24: case 0x7B:
                     famFr = Localizer.Ref("engine.diagnostics_engine.system_storage_blue_screen"); famEn = famFr; break;
                 case 0x9F: case 0xA0:
                     famFr = Localizer.Ref("engine.diagnostics_engine.driver_power_blue_screen"); famEn = famFr; break;
@@ -1002,9 +1015,7 @@ namespace WinCrashDoctor
             {
                 res.IsHealthy = false;
                 main = CrashCategory.GpuDriver;
-                res.DiagnosisTitle = res.Hardware.IsAmdRx7000
-                    ? Localizer.S("diagnostics_engine.rdna_3_issue_detected_radeon_rx")
-                    : Localizer.S("diagnostics_engine.issue_detected_amd_radeon_driver_timeout");
+                res.DiagnosisTitle = Localizer.S("diagnostics_engine.issue_detected_amd_radeon_driver_timeout");
 
                 res.DiagnosisBody = Localizer.S("diagnostics_engine.1_in_fixes_disable_fast_startup");
             }

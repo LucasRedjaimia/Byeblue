@@ -169,8 +169,13 @@ namespace WinCrashDoctor
 
         private static uint StopCode(CrashEventItem ev)
         {
-            if (ev == null || ev.Category != CrashCategory.BSOD || string.IsNullOrEmpty(ev.CodeOrId)) return 0;
-            var m = System.Text.RegularExpressions.Regex.Match(ev.CodeOrId, @"0x([0-9A-Fa-f]{1,8})");
+            return ev == null || ev.Category != CrashCategory.BSOD ? 0 : ParseStopCode(ev.CodeOrId);
+        }
+
+        /// <summary>First 0x… number of a text, 0 when there is none.</summary>
+        internal static uint ParseStopCode(string text)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(text ?? "", @"0x([0-9A-Fa-f]{1,8})");
             uint code;
             return m.Success && uint.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.HexNumber, null, out code) ? code : 0;
         }
@@ -179,10 +184,14 @@ namespace WinCrashDoctor
         private static readonly HashSet<uint> GpuStopCodes = new HashSet<uint> { 0x116, 0x117, 0x113, 0x119, 0x141 };
         /// <summary>Blue screen whose stop code comes from the graphics card or its driver.</summary>
         public static bool IsGpuBlueScreen(CrashEventItem ev) { return GpuStopCodes.Contains(StopCode(ev)); }
-        /// <summary>CRITICAL_PROCESS_DIED, KERNEL_DATA_INPAGE_ERROR, KERNEL_STACK_INPAGE_ERROR, CRITICAL_OBJECT_TERMINATION, UNEXPECTED_STORE_EXCEPTION.</summary>
-        private static readonly HashSet<uint> StorageStopCodes = new HashSet<uint> { 0xEF, 0x7A, 0x77, 0xF4, 0x154 };
-        /// <summary>MEMORY_MANAGEMENT, SYSTEM_SERVICE_EXCEPTION, PAGE_FAULT_IN_NONPAGED_AREA.</summary>
-        private static readonly HashSet<uint> MemoryStopCodes = new HashSet<uint> { 0x1A, 0x3B, 0x50 };
+        /// <summary>KERNEL_DATA_INPAGE_ERROR, KERNEL_STACK_INPAGE_ERROR, CRITICAL_OBJECT_TERMINATION, UNEXPECTED_STORE_EXCEPTION.</summary>
+        private static readonly HashSet<uint> StorageStopCodes = new HashSet<uint> { 0x7A, 0x77, 0xF4, 0x154 };
+
+        /// <summary>Network drivers whose power saving the "nic_powersave" fix controls.</summary>
+        private static bool IsNetworkDriver(string module)
+        {
+            return new[] { "rt25cx", "rtcx21", "rt640", "rt68cx", "rtwlan", "rtwlane", "mtkwl", "netwtw", "e2f", "e1d", "e2k", "ndis.sys", "netadapter" }.Any(module.StartsWith);
+        }
 
         /// <summary>stornvme event 129: Windows reset an NVMe drive that had stopped answering.</summary>
         public static bool IsNvmeReset(CrashEventItem ev)
@@ -202,7 +211,6 @@ namespace WinCrashDoctor
             bool gpuCode = GpuStopCodes.Contains(stop)
                            || module.Contains("nvlddmkm") || module.Contains("amdkmdag") || module.Contains("atikmdag") || module.Contains("igdkmd") || module.Contains("dxgkrnl");
             bool storageCode = StorageStopCodes.Contains(stop) || module.Contains("stornvme") || module.Contains("storport");
-            bool memoryCode = MemoryStopCodes.Contains(stop);
 
             switch (e.Category)
             {
@@ -212,18 +220,24 @@ namespace WinCrashDoctor
                 case CrashCategory.BSOD:
                     if (gpuCode) ids.AddRange(new[] { "mpo", "tdr", "wu_driver_lock", "amd_ulps", "hags" });
                     else if (storageCode) ids.AddRange(new[] { "nvme_hmb", "pcie_aspm" });
-                    else if (memoryCode) ids.AddRange(new[] { "pagefile_auto", "sfc_repair" });
-                    else ids.AddRange(new[] { "sfc_repair", "fast_startup" });
+                    else if (IsNetworkDriver(module)) ids.Insert(0, "nic_powersave");
+                    // PCIe link power saving can only matter when the hardware error comes from that link (parameter 1 = 4).
+                    if (stop == 0x124 && e.Dump != null && e.Dump.BugCheckParameters != null && e.Dump.BugCheckParameters.FirstOrDefault() == "0x4")
+                        ids.Add("pcie_aspm");
                     break;
                 case CrashCategory.UnexpectedReboot:
-                    ids.AddRange(new[] { "fast_startup", "pcie_aspm" });
+                    // A power cut or a held button says nothing about Windows settings; a failed sleep does.
+                    if (e.Event != null && e.Event.DuringSleep) ids.AddRange(new[] { "fast_startup", "pcie_aspm", "usb_suspend" });
                     break;
                 case CrashCategory.StorageNvme:
                     // These two only concern an NVMe drive that stops answering, not a bad sector or a damaged file system.
                     if (IsNvmeReset(e.Event)) ids.AddRange(new[] { "nvme_hmb", "pcie_aspm" });
                     break;
                 case CrashCategory.HardwareWhea:
-                    ids.AddRange(new[] { "pcie_aspm", "usb_suspend" });
+                    // Same category, different findings: no Windows setting repairs a processor, memory or TPM error.
+                    string code = e.Event != null ? e.Event.CodeOrId : "";
+                    if (code == "NDIS 10400") ids.Add("nic_powersave");
+                    else if (code == "WHEA 17") ids.Add("pcie_aspm");
                     break;
                 case CrashCategory.MemoryExhaustion:
                     ids.AddRange(new[] { "pagefile_auto" });

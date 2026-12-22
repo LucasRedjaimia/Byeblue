@@ -79,6 +79,30 @@ namespace WinCrashDoctor.Detection
             expect("lien : même programme accepté", linked(game, dump(@"C:\x\b.dmp", 0, "Game.exe")) && linked(game, dump(@"C:\x\game.exe.4242.dmp", 0, "")));
             var stop = new CrashEventItem { Timestamp = now, Category = CrashCategory.BSOD, CodeOrId = "0x0000007e" };
             expect("lien : écran bleu, code d'arrêt différent refusé", !linked(stop, dump(@"C:\x\c.dmp", 0x124, "System")));
+            // Kernel-Power 41 and the error report of the same blue screen are one crash, not two
+            expect("écran bleu : rapport 12 min plus tard, même code, un seul crash", DiagnosticsEngine.IsSameBlueScreen(now, 0x7E, now.AddMinutes(12), 0x7E));
+            expect("écran bleu : rapport 12 min plus tard, autre code, deux crashs", !DiagnosticsEngine.IsSameBlueScreen(now, 0x7E, now.AddMinutes(12), 0x124));
+            expect("écran bleu : rapport d'un démarrage précédent non confondu", !DiagnosticsEngine.IsSameBlueScreen(now, 0x7E, now.AddMinutes(-12), 0x7E));
+            expect("coupure sans code : rapport éloigné non confondu", !DiagnosticsEngine.IsSameBlueScreen(now, 0, now.AddMinutes(12), 0));
+
+            // Suggested fixes: only those that can act on what was recorded
+            Func<CrashCategory, string, bool, System.Collections.Generic.List<string>> fixes = (cat, code, sleep) =>
+                CrashCatalog.RelatedFixIds(new CrashEntry { Event = new CrashEventItem { Timestamp = now, Category = cat, CodeOrId = code, DuringSleep = sleep } });
+            expect("correctifs : carte réseau réinitialisée, correctif réseau seul", fixes(CrashCategory.HardwareWhea, "NDIS 10400", false).SequenceEqual(new[] { "nic_powersave" }));
+            expect("correctifs : WHEA 18, aucun réglage Windows", fixes(CrashCategory.HardwareWhea, "WHEA 18", false).Count == 0);
+            expect("correctifs : WHEA 17, économie d'énergie PCIe", fixes(CrashCategory.HardwareWhea, "WHEA 17", false).SequenceEqual(new[] { "pcie_aspm" }));
+            expect("correctifs : arrêt brutal, aucun ; en veille, démarrage rapide", fixes(CrashCategory.UnexpectedReboot, "Event 41", false).Count == 0
+                   && fixes(CrashCategory.UnexpectedReboot, "Event 41", true).Contains("fast_startup"));
+            expect("correctifs : 0xEF et 0x133 sans correctif NVMe, 0x7A avec", !fixes(CrashCategory.BSOD, "0x000000ef", false).Contains("nvme_hmb")
+                   && !fixes(CrashCategory.BSOD, "0x00000133", false).Contains("nvme_hmb") && fixes(CrashCategory.BSOD, "0x0000007a", false).Contains("nvme_hmb"));
+            expect("correctifs : 0x1A et 0x50 sans fichier d'échange", !fixes(CrashCategory.BSOD, "0x0000001a", false).Contains("pagefile_auto")
+                   && !fixes(CrashCategory.BSOD, "0x00000050", false).Contains("pagefile_auto"));
+            var pcie = dump(@"C:\x\w.dmp", 0x124, "System");
+            pcie.BugCheckParameters = new[] { "0x4", "0x0", "0x0", "0x0" }.ToList();
+            var cpu = dump(@"C:\x\w2.dmp", 0x124, "System");
+            cpu.BugCheckParameters = new[] { "0x0", "0x0", "0x0", "0x0" }.ToList();
+            expect("correctifs : 0x124, PCIe seulement si l'erreur vient du lien PCIe", CrashCatalog.RelatedFixIds(new CrashEntry { Dump = pcie }).Contains("pcie_aspm")
+                   && !CrashCatalog.RelatedFixIds(new CrashEntry { Dump = cpu }).Contains("pcie_aspm"));
             expect("lien : écran bleu, même code accepté", linked(stop, dump(@"C:\x\c.dmp", 0x1000007E, "System")));
         }
 
