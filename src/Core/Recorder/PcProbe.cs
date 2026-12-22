@@ -250,6 +250,7 @@ namespace WinCrashDoctor
     internal sealed class Nvml : IDisposable
     {
         private IntPtr _device;
+        private bool _oldDriver;
 
         /// <summary>System folder only: a library of that name elsewhere is not NVIDIA's.</summary>
         public static Nvml TryOpen()
@@ -277,17 +278,34 @@ namespace WinCrashDoctor
         public void Read(out float load, out float temp, out float vram)
         {
             Utilization u;
-            Memory m;
             uint t;
             load = nvmlDeviceGetUtilizationRates(_device, out u) == 0 ? u.Gpu : float.NaN;
             temp = nvmlDeviceGetTemperature(_device, 0, out t) == 0 ? t : float.NaN;
-            vram = nvmlDeviceGetMemoryInfo(_device, out m) == 0 && m.Total > 0 ? (float)(100.0 * m.Used / m.Total) : float.NaN;
+            vram = MemoryUsed();
+        }
+
+        /// <summary>
+        /// In %, as nvidia-smi shows it. The first version of this call counts what the driver keeps for itself as used
+        /// (326 MB on an RTX 5080): it only serves with drivers too old for the second one.
+        /// </summary>
+        private float MemoryUsed()
+        {
+            if (!_oldDriver)
+                try
+                {
+                    var m2 = new Memory2 { Version = (uint)Marshal.SizeOf(typeof(Memory2)) | 2u << 24 };
+                    if (nvmlDeviceGetMemoryInfo_v2(_device, ref m2) == 0 && m2.Total > 0) return (float)(100.0 * m2.Used / m2.Total);
+                }
+                catch (EntryPointNotFoundException) { _oldDriver = true; }
+            Memory m;
+            return nvmlDeviceGetMemoryInfo(_device, out m) == 0 && m.Total > 0 ? (float)(100.0 * m.Used / m.Total) : float.NaN;
         }
 
         public void Dispose() { nvmlShutdown(); }
 
         [StructLayout(LayoutKind.Sequential)] private struct Utilization { public uint Gpu, Memory; }
         [StructLayout(LayoutKind.Sequential)] private struct Memory { public ulong Total, Free, Used; }
+        [StructLayout(LayoutKind.Sequential)] private struct Memory2 { public uint Version; public ulong Total, Reserved, Free, Used; }
 
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlInit_v2();
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlShutdown();
@@ -296,6 +314,7 @@ namespace WinCrashDoctor
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetUtilizationRates(IntPtr device, out Utilization u);
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetTemperature(IntPtr device, int sensor, out uint temp);
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetMemoryInfo(IntPtr device, out Memory m);
+        [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetMemoryInfo_v2(IntPtr device, ref Memory2 m);
     }
 
     /// <summary>AMD's display library, installed with the driver (Radeon RX 6000 and later): load and temperature.</summary>
