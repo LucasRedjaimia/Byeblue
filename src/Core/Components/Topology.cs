@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 
-namespace WinCrashDoctor.Stress
+namespace WinCrashDoctor.Components
 {
     /// <summary>One physical core: its logical processors (SMT siblings) and its efficiency class.</summary>
     public sealed class CoreInfo
@@ -19,8 +19,8 @@ namespace WinCrashDoctor.Stress
 
     /// <summary>
     /// CPU topology from GetLogicalProcessorInformationEx: physical cores with their SMT siblings and P/E class,
-    /// and the cache sizes (L1d, L2, L3) used to size the cache-resident workloads and the latency benchmark.
-    /// Processor group 0 only (up to 64 logical processors), like the rest of the stress engine.
+    /// and the cache sizes (L1d, L2, L3).
+    /// Processor group 0 only (up to 64 logical processors).
     /// </summary>
     public static class Topology
     {
@@ -47,24 +47,6 @@ namespace WinCrashDoctor.Stress
 
         public static int PCoreCount { get { return Cores.Count(c => c.IsPCore); } }
         public static int ECoreCount { get { return Hybrid ? Cores.Count(c => !c.IsPCore) : 0; } }
-
-        /// <summary>Cores of a set (falls back to all cores when the set is empty, e.g. E-cores on a non-hybrid CPU).</summary>
-        public static List<CoreInfo> Select(CoreSet set)
-        {
-            List<CoreInfo> all = Cores;
-            List<CoreInfo> pick;
-            if (set == CoreSet.PCores) pick = all.Where(c => c.IsPCore).ToList();
-            else if (set == CoreSet.ECores) pick = Hybrid ? all.Where(c => !c.IsPCore).ToList() : new List<CoreInfo>();
-            else pick = all;
-            return pick.Count > 0 ? pick : all;
-        }
-
-        /// <summary>Physical core number of a logical processor (-1 when unknown).</summary>
-        public static int CoreOf(int logical)
-        {
-            foreach (CoreInfo c in Cores) if (c.Logicals.Contains(logical)) return c.Index;
-            return -1;
-        }
 
         private static void Load()
         {
@@ -125,7 +107,7 @@ namespace WinCrashDoctor.Stress
                 finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); }
 
                 if (cores.Count == 0)
-                    foreach (int l in Native.FirstLogicalOfEachCore()) cores.Add(new CoreInfo { Logicals = new List<int> { l } });
+                    for (int l = 0; l < Environment.ProcessorCount; l++) cores.Add(new CoreInfo { Logicals = new List<int> { l } });
                 cores = cores.OrderBy(c => c.FirstLogical).ToList();
                 for (int i = 0; i < cores.Count; i++) cores[i].Index = i;
                 int maxEff = cores.Max(c => c.EfficiencyClass);
@@ -140,15 +122,6 @@ namespace WinCrashDoctor.Stress
         public static string HybridLabel
         {
             get { return Hybrid ? PCoreCount + " P + " + ECoreCount + " E" : ""; }
-        }
-
-        /// <summary>Pins the calling thread to a set of logical processors.</summary>
-        public static void PinCurrentThread(IEnumerable<int> logicals)
-        {
-            ulong mask = 0;
-            foreach (int l in logicals) if (l >= 0 && l < 64) mask |= 1UL << l;
-            if (mask == 0) { Native.PinCurrentThread(-1); return; }
-            Native.SetThreadAffinityMask(Native.GetCurrentThread(), new UIntPtr(mask));
         }
     }
 }

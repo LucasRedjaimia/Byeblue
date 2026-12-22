@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using WinCrashDoctor.Stress;
 
 namespace WinCrashDoctor
 {
@@ -33,7 +32,7 @@ namespace WinCrashDoctor
             _btnHealthSubCurve.Margin = new Thickness(0, 0, 6, 0);
             _btnHealthSubCurve.Visibility = Visibility.Collapsed;           // shown once an Afterburner NVIDIA curve is found
             _btnHealthSubCurve.Click += (s, e) => SwitchHealthSubTab(HealthSubGpuCurve);
-            if (seg != null) seg.Children.Insert(Math.Max(0, seg.Children.IndexOf(_btnHealthSubStress)), _btnHealthSubCurve);
+            if (seg != null) seg.Children.Insert(Math.Max(0, seg.Children.IndexOf(_btnHealthSubSys)), _btnHealthSubCurve);
 
             _svHealthCurve = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Visibility = Visibility.Collapsed };
             _curvePanel = new StackPanel { Margin = new Thickness(0, 0, 6, 12) };
@@ -85,7 +84,7 @@ namespace WinCrashDoctor
             GpuCurveInfo info = _curveInfo;
             if (info == null)
             {
-                _curvePanel.Children.Add(OptNote(Localizer.S("gpu_curve.none")));
+                _curvePanel.Children.Add(CurveNote(Localizer.S("gpu_curve.none")));
                 return;
             }
             VfProfile curve = SelectedCurve();
@@ -109,7 +108,7 @@ namespace WinCrashDoctor
             refresh.Click += (s, e) => { _ = LoadGpuCurveAsync(); };
             Grid.SetColumn(refresh, 1);
             head.Children.Add(refresh);
-            _curvePanel.Children.Add(OptCard(head));
+            _curvePanel.Children.Add(CurveCard(head));
 
             // ---- Which curve: the applied one, then each saved profile ("applied" badge on those matching it)
             var pills = new WrapPanel { Margin = new Thickness(0, 4, 0, 4) };
@@ -163,10 +162,10 @@ namespace WinCrashDoctor
             _curveChart.SetData(mv, stock, curve.Points.Select(p => p.MHz).ToArray(), advice.Suggested != null ? advice.Suggested.ToArray() : null,
                 Localizer.S("gpu_curve.stock"), curveName, Localizer.S("gpu_curve.suggested"));
             chartBox.Children.Add(_curveChart);
-            _curvePanel.Children.Add(OptCard(chartBox));
+            _curvePanel.Children.Add(CurveCard(chartBox));
 
             // ---- Tips (first: graphics driver crashes of the last 30 days, when a modified curve is shown or applied)
-            _curvePanel.Children.Add(OptSectionTitle(Localizer.S("gpu_curve.tips")));
+            _curvePanel.Children.Add(CurveTitle(Localizer.S("gpu_curve.tips")));
             List<CrashEntry> gpuCrashes = _crashEntries.Where(c => c.Time > DateTime.Now.AddDays(-30) && IsGpuDriverCrash(c)).OrderByDescending(c => c.Time).ToList();
             if (gpuCrashes.Count > 0 && (curve.Modified || (info.Live != null && info.Live.Modified)))
                 _curvePanel.Children.Add(TipCard(new CurveTip
@@ -179,9 +178,9 @@ namespace WinCrashDoctor
             // ---- Suggested values to set by hand, and the test
             if (advice.Suggested != null)
             {
-                _curvePanel.Children.Add(OptSectionTitle(Localizer.S("gpu_curve.values_title")));
+                _curvePanel.Children.Add(CurveTitle(Localizer.S("gpu_curve.values_title")));
                 var vals = new StackPanel();
-                vals.Children.Add(OptNote(Localizer.F("gpu_curve.values_note", GpuCurve.Mv(advice.TargetMv), GpuCurve.Mhz(advice.SuggestedMHz))));
+                vals.Children.Add(CurveNote(Localizer.F("gpu_curve.values_note", GpuCurve.Mv(advice.TargetMv), GpuCurve.Mhz(advice.SuggestedMHz))));
                 var table = new Grid { Margin = new Thickness(0, 2, 0, 6) };
                 table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
                 table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
@@ -197,14 +196,27 @@ namespace WinCrashDoctor
                     row++;
                 }
                 vals.Children.Add(table);
-                vals.Children.Add(OptNote(Localizer.S("gpu_curve.never_written")));
-                var test = CreateFlatButton(Localizer.S("gpu_curve.test"), "Accent", "OnAccent", "Accent", new Thickness(14, 7, 14, 7), 12.5);
-                test.HorizontalAlignment = HorizontalAlignment.Left;
-                test.Click += (s, e) => OpenStress(StressPlanKind.GpuCompute);
-                vals.Children.Add(test);
-                _curvePanel.Children.Add(OptCard(vals));
+                vals.Children.Add(CurveNote(Localizer.S("gpu_curve.never_written")));
+                _curvePanel.Children.Add(CurveCard(vals));
             }
-            _curvePanel.Children.Add(OptNote(Localizer.F("gpu_curve.file_note", info.ProfileFile)));
+            _curvePanel.Children.Add(CurveNote(Localizer.F("gpu_curve.file_note", info.ProfileFile)));
+        }
+
+        private TextBlock CurveTitle(string text)
+        {
+            return ResFg(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 8) }, "TextPrimary");
+        }
+
+        private TextBlock CurveNote(string text)
+        {
+            return ResFg(new TextBlock { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8), LineHeight = 17 }, "TextMuted");
+        }
+
+        private Border CurveCard(UIElement child)
+        {
+            Border b = MakeCard(new Thickness(16, 12, 16, 12), new Thickness(0, 0, 0, 8));
+            b.Child = child;
+            return b;
         }
 
         /// <summary>

@@ -137,7 +137,7 @@ namespace WinCrashDoctor
         public Window ShowConfirmForCapture(bool warning)
         {
             Window dlg = warning
-                ? BuildConfirmDialog(Localizer.S("main_window.restart_as_admin_stops_the_test"), true, false)
+                ? BuildConfirmDialog(Localizer.F("health.restore_all_registry_keys_to_their", DateTime.Now.ToString("g", Localizer.Culture)), true, false)
                 : BuildConfirmDialog(Localizer.F("running_copies.older_running", "6.6.2", UpdateChecker.CurrentVersionText), false, true);
             dlg.Owner = this;
             dlg.WindowStartupLocation = WindowStartupLocation.CenterOwner;

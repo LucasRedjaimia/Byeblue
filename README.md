@@ -20,15 +20,9 @@ Byeblue was called **Dump Finder** up to version 6.
 
 - **Explains crashes.** It reads the Windows event logs and crash dumps, names the driver or component involved and lists its common causes.
 - **Checks the hardware.** BIOS, memory, graphics card, SSDs and drivers known to cause problems.
-- **Tests stability.** It puts the processor, memory, graphics card and drives under load, and checks the results for errors.
 - **Applies fixes.** Well-known Windows settings that stabilise a PC, all reversible.
-- **Cleans up.** Temporary files, startup programs, preinstalled apps and the largest files and folders.
 
 An AI assistant is optional and needs your own API key; everything above works without it. The interface is available in 14 languages. See [Features in detail](#features-in-detail) for the full list.
-
-![Stability test page: the list of tests, live CPU and GPU readings, and the result of the last quick test, with 7 of 7 stages passed and no errors found](docs/stability-test.png)
-
-*The stability test, with the result of a real 24-minute quick test on the same PC.*
 
 ![Hardware page: BIOS version, memory speed, Resizable BAR and PCIe link, each marked Healthy](docs/hardware.png)
 
@@ -57,7 +51,7 @@ Get-FileHash .\Byeblue-<version>.exe
 
 Byeblue is a single file, with no installer:
 
-1. Undo the changes you no longer want in **Tools › History**: deleting the app does not undo them.
+1. Undo the changes you no longer want in **Tools › History**: deleting the app does not undo them. This includes the settings applied from the Optimise page of versions up to 7.1.
 2. Turn off its start with Windows in the settings, if you had turned it on, and remove it from any AI client you connected.
 3. Close it, then delete the exe and the folder `%LOCALAPPDATA%\DumpFinder` (it keeps the app's former name, so settings and history carried over).
 
@@ -75,16 +69,11 @@ Windows releases are not signed yet; an application to SignPath Foundation is be
 
 - **Crashes**: reads the Windows event logs and crash dumps (minidumps), identifies the driver or component involved and explains its common causes.
 - **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Byeblue never writes the curve.
-- **Stability test**: every test checks its own results.
-  - **Tests**: CPU all cores (small / medium / large data set, Normal or Extreme, steady or variable load, integer / SIMD, auto or fixed threads, errors counted per core), CPU core by core (all cores, P-cores or E-cores, 1 or 2 threads per core), Linpack-like matrices (verified by a Freivalds check and run-to-run checksums), memory with presets (standard, extreme, walking bits, bit fade, spikes, heat), CPU + RAM together, GPU compute with a steady, variable or switching load (down to 200 ms), VRAM, Power (CPU + GPU at full load), CPU + GPU load spikes, storage on any drive, and "monitoring only" to record a game session. Quick and thorough suites, Bronze to Platinum **stability certificates** (CPU, memory, GPU, system, system without GPU, 1 h to 12 h) and custom schedules. Safety: thermal cutoffs (CPU, GPU, GPU hot spot, memory junction), stop on error or on a WHEA error, sound alerts. HTML report / certificate export.
-  - **Monitoring**: every sensor LibreHardwareMonitor reads (CPU, GPU, motherboard Super I/O, memory, drives, power supply) with min / max / average, filters and a graph; recorded to CSV during a run. The last readings are saved every few seconds, so after a crash the result shows the "last known status".
-  - **Benchmarks**: CPU single / multi thread, memory bandwidth, cache and RAM latency, storage, compared with previous runs.
-  - **System**: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
+- **System**: the components of the PC on one page, ready to copy: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
 - **Fixes**: well-known Windows settings that stabilise a PC (TDR, MPO, NVMe SSD HMB…), all reversible.
-- **Optimise**: official Windows settings, preinstalled apps, startup programs, temporary file cleanup, and **Storage**: the largest programs (with their own uninstaller), folders (drill-down of the user folder or a whole drive) and files, each with Show in Explorer and Move to Recycle Bin (undoable from Tools › History). Windows, programs, the profile's standard folders, AppData's Microsoft parts and keys only get Show in Explorer.
 - **AI assistant** (optional, with your own API key) and an MCP server.
 - Interface in 14 languages: English, French, Spanish, German, Italian, Portuguese, Polish, Dutch, Turkish, Russian, Ukrainian, Simplified Chinese, Japanese and Korean.
-- Keyboard and screen readers: every control has a name for Narrator / NVDA, **Ctrl+1…7** open the sections, **F5** runs a new scan, **Esc** closes the crash details; Windows contrast themes are followed.
+- Keyboard and screen readers: every control has a name for Narrator / NVDA, **Ctrl+1…6** open the sections, **F5** runs a new scan, **Esc** closes the crash details; Windows contrast themes are followed.
 
 ## Build
 
@@ -105,13 +94,12 @@ The app has built-in self-tests. Each one writes a report and returns the number
 | `Byeblue.exe --parse-selftest out.txt` | crash dump parsers on truncated / corrupted files (no exception, no hang); Afterburner curve and control memory decoding, active profile, curve analysis |
 | `Byeblue.exe --detect-selftest out.txt` | detection rules (drivers, Windows versions, BIOS, NVMe), read-only |
 | `Byeblue.exe --update-selftest out.txt` | version parsing, release link safety, one request to GitHub |
-| `Byeblue.exe --optimize-selftest out.txt` | Optimise page; applies then undoes one harmless setting (Game Mode); Storage sizes, protection, Recycle Bin and undo in a temporary folder |
-| `Byeblue.exe --stress-selftest out.txt [cpu,cpuopts,linpack,ram,ramopts,monitor,sensors,disk,gpu,bench]` | each stress engine and option set, clean (must pass) and with an injected fault (must fail) |
+| `Byeblue.exe --undo-selftest out.txt` | changes made by an earlier version (former Optimise page) can still be undone; a forged journal is refused. Writes one harmless setting (Game Mode) and puts it back |
 | `Byeblue.exe --ui-selftest out.txt` | opens the window: text contrast of both themes (WCAG AA), a screen-reader name on every control, keyboard shortcuts |
 
 `dotnet run --project tools/I18nTool -- --check src src/Locales` checks the translations (missing keys, placeholders, plural forms).
 
-GitHub Actions runs the build, the translation check and the self-tests (without the GPU stress test) on every pull request and on `main`.
+GitHub Actions runs the build, the translation check and the self-tests on every pull request and on `main`.
 
 ## Translations
 
@@ -173,8 +161,6 @@ Users see the new version the next time they open the app.
 
 ## Third-party components
 
-- [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0): CPU temperature, through the [PawnIO](https://pawnio.eu/) driver.
-  It brings [PawnIO modules](https://github.com/namazso/PawnIO.Modules) (LGPL-2.1), [DiskInfoToolkit](https://github.com/Blacktempel/DiskInfoToolkit), [RAMSPDToolkit](https://github.com/Blacktempel/RAMSPDToolkit) and [BlackSharp](https://github.com/Blacktempel/BlackSharp) (MPL-2.0), and [HidSharp](https://software.seekye.com/hidsharp) (Apache-2.0).
 - [Anthropic SDK for C#](https://github.com/anthropics/anthropic-sdk-csharp) (Apache-2.0).
-- [.NET libraries](https://github.com/dotnet) from Microsoft (MIT): the `System.*`, `Microsoft.Bcl.*` and `Microsoft.Extensions.AI.Abstractions` packages the two libraries above depend on.
+- [.NET libraries](https://github.com/dotnet) from Microsoft (MIT): the `System.*`, `Microsoft.Bcl.*` and `Microsoft.Extensions.AI.Abstractions` packages the library above depends on.
 - [Costura.Fody](https://github.com/Fody/Costura) and [Fody](https://github.com/Fody/Fody) (MIT): bundle the dependencies into a single executable.

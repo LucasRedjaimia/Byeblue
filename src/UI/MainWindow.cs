@@ -20,7 +20,7 @@ namespace WinCrashDoctor
     public partial class MainWindow : Window
     {
         // UI State
-        private int _activeTab = 0;          // 0 = Overview, 1 = Health & Conflicts, 2 = Fixes, 3 = Stress, 4 = Guide/Report
+        private int _activeTab = 0;          // 0 = Overview, 1 = Health & Conflicts, 2 = Fixes, 3 = Guide/Report
         private int _selectedRangeMode = 2;  // 0 = Boot, 1 = 3d, 2 = 30d, 3 = All
         private int _eventFilterMode = 0;    // 0 = All, 1 = BSOD, 2 = GPU, 3 = NVMe, 4 = WHEA/RAM, 5 = Apps
         private FixGroup _fixGroupFilter = FixGroup.All;
@@ -32,8 +32,8 @@ namespace WinCrashDoctor
         private Border[] _navIndicators = new Border[NavCount];
         private TextBlock[] _navLabels = new TextBlock[NavCount];
 
-        // Navigation (v6): 5 sections + Settings
-        private const int TabHome = 0, TabCrashes = 1, TabHardware = 2, TabFixes = 3, TabOptimize = 4, TabTools = 5, TabSettings = 6, NavCount = 7;
+        // Navigation: 5 sections + Settings
+        private const int TabHome = 0, TabCrashes = 1, TabHardware = 2, TabFixes = 3, TabTools = 4, TabSettings = 5, NavCount = 6;
         private Border _navHealthBadge;
         private TextBlock _lblNavHealthCount;
         private Border _navFixesBadge;
@@ -51,7 +51,6 @@ namespace WinCrashDoctor
 
         // Page Containers
         private Grid _pageFixes;
-        private Grid _pageStress;
         private Grid _pageGuide;
 
         // Hardware Adaptive Filtering
@@ -150,13 +149,9 @@ namespace WinCrashDoctor
                 StartupUpdateCheck();
             };
 
-            // Leftover test files from an interrupted disk stress test: clean them in the background
+            // Leftover files of the former SSD test: cleaned in the background
             // (here rather than in Loaded so a tray-only start cleans them too).
-            Task.Run(() =>
-            {
-                try { WinCrashDoctor.Stress.DiskStress.SweepOrphans(); }
-                catch (Exception ex) { Log.Warn(ex, "DiskStress.SweepOrphans"); }
-            });
+            Task.Run(() => RetiredFeatures.SweepTestFiles());
         }
 
         private bool _loadedOnce;
@@ -164,20 +159,6 @@ namespace WinCrashDoctor
 
         private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            if (!_forceExit && _stressRunner.IsRunning)
-            {
-                if (!Confirm(Localizer.S("main_window.a_stability_test_is_running_yes"), warning: true))
-                {
-                    e.Cancel = true;
-                    return;
-                }
-                // Same as the Stop button: the runner finishes its stage and clears the marker itself.
-                _stressRunner.RequestStop();
-                if (_btnStopStress != null) _btnStopStress.IsEnabled = false;
-                if (_lblStressStatus != null)
-                    _lblStressStatus.Text = Localizer.S("main_window.stopping");
-            }
-
             if (_sentinelEnabled && !_forceExit)
             {
                 e.Cancel = true;
@@ -201,13 +182,6 @@ namespace WinCrashDoctor
                 SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
             }
             catch (Exception ex) { Log.Warn(ex, "Exit: SystemEvents"); }
-
-            try
-            {
-                // Closing the app mid-test is not a crash: drop the "test running" marker.
-                if (_stressRunner.IsRunning) { _stressRunner.RequestStop(); History.ClearStressMarker(); }
-            }
-            catch (Exception ex) { Log.Warn(ex, "Exit: stress"); }
 
             try { CancelDrawerAi(); }
             catch (Exception ex) { Log.Warn(ex, "Exit: AI"); }
@@ -331,9 +305,9 @@ namespace WinCrashDoctor
             sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Hardware summary
             sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Settings
 
-            // Navigation: 6 sections (Settings lives at the bottom of the sidebar)
+            // Navigation: 5 sections (Settings lives at the bottom of the sidebar)
             StackPanel navStack = new StackPanel();
-            string[] icons = new[] { Glyph.Home, Glyph.Diagnostic, Glyph.Component, Glyph.Repair, Glyph.Speed, Glyph.DevTools, Glyph.Settings };
+            string[] icons = new[] { Glyph.Home, Glyph.Diagnostic, Glyph.Component, Glyph.Repair, Glyph.DevTools, Glyph.Settings };
             for (int i = 0; i < NavCount; i++)
             {
                 int tabIdx = i;
@@ -531,15 +505,13 @@ namespace WinCrashDoctor
             // Legacy builders first: their blocks are re-hosted by the v6 sections below.
             BuildHealthPage();
             BuildFixesPage();
-            BuildStressPage();
             BuildWinToolsPage();
             BuildAiPage();
             BuildGuidePage();
             BuildHomePage();
             BuildCrashesPage();
             BuildSettingsPage();
-            BuildOptimizePage();
-            HostStressInHardware();
+            HostSysInfoInHardware();
             HostDriversInHardware();
             HostGpuCurveInHardware();
             HostReportInTools();
@@ -550,7 +522,6 @@ namespace WinCrashDoctor
             pageHost.Children.Add(_pageCrashes);
             pageHost.Children.Add(_pageHealth);
             pageHost.Children.Add(_pageFixes);
-            pageHost.Children.Add(_pageOptimize);
             pageHost.Children.Add(_pageWinTools);
             pageHost.Children.Add(_pageSettings);
             Grid.SetRow(pageHost, 0);
@@ -702,7 +673,6 @@ namespace WinCrashDoctor
             UpdateFixGroupStyles();
         }
 
-        // ==================== PAGE 2: CLEAN STRESS TEST ====================
         // ==================== PAGE 3: ACCORDION GUIDE & REPORT ====================
         private void BuildGuidePage()
         {
@@ -879,7 +849,7 @@ namespace WinCrashDoctor
         {
             if (idx < 0 || idx >= NavCount) idx = TabHome;
             _activeTab = idx;
-            FrameworkElement[] pages = { _pageHome, _pageCrashes, _pageHealth, _pageFixes, _pageOptimize, _pageWinTools, _pageSettings };
+            FrameworkElement[] pages = { _pageHome, _pageCrashes, _pageHealth, _pageFixes, _pageWinTools, _pageSettings };
             for (int p = 0; p < pages.Length; p++)
                 pages[p].Visibility = (p == idx) ? Visibility.Visible : Visibility.Collapsed;
 
@@ -1004,7 +974,6 @@ namespace WinCrashDoctor
             if (_lastResult != null)
                 RenderScanResult(_lastResult);
             RenderKnowledgeBase();
-            RedrawStressChart();
         }
 
         private void PopulateLocalizedDropdowns()
@@ -1047,7 +1016,6 @@ namespace WinCrashDoctor
             _navLabels[TabCrashes].Text = Localizer.S("crashes.crashes");
             _navLabels[TabHardware].Text = Localizer.S("main_window.hardware");
             _navLabels[TabFixes].Text = Localizer.S("main_window.fixes");
-            _navLabels[TabOptimize].Text = Localizer.S("main_window.optimize");
             _navLabels[TabTools].Text = Localizer.S("main_window.tools");
             _navLabels[TabSettings].Text = Localizer.S("main_window.settings");
 
@@ -1056,7 +1024,6 @@ namespace WinCrashDoctor
             RefreshShellLabels();
             RefreshHealthPageLabels();
             RefreshWinToolsPageLabels();
-            RefreshOptimizeLabels();
             RefreshAiPageLabels();
             RefreshHomeLabels();
             RefreshCrashesLabels();
@@ -1081,7 +1048,7 @@ namespace WinCrashDoctor
             for (int i = 0; i < groups.Length; i++)
                 _fixGroupBtns[i].Content = Localizer.FixGroupName(groups[i]);
 
-            RefreshStressPageLabels();
+            RefreshSysInfoLabels();
 
             // Page 6 (Guide & Report)
             _btnCopyReport.Content = Localizer.S("main_window.copy_report");
@@ -1182,7 +1149,6 @@ namespace WinCrashDoctor
 
         private void RenderScanResult(ScanResult res)
         {
-            RefreshStressResultsIfShown(); // fix titles in the stress verdict come from the scan
             _lblHwGpu.Text = res.Hardware.GpuName;
             _lblHwCpu.Text = res.Hardware.CpuName;
             _btnElevate.Visibility = res.Hardware.IsAdmin ? Visibility.Collapsed : Visibility.Visible;
@@ -1269,7 +1235,7 @@ namespace WinCrashDoctor
             return fix.Status == FixStatus.Recommended ? "WarnBorder" : "BorderCard";
         }
 
-        /// <summary>One fix / setting card (title, status, explanation, primary button, technical drawer). Shared with Optimiser.</summary>
+        /// <summary>One fix card (title, status, explanation, primary button, technical drawer).</summary>
         private Border BuildFixCard(RegistryFixItem fix, Action<string, string, object> run)
         {
                 string stBg = "BgSubtle", stFg = "TextSecondary", stBd = "BorderCard";
@@ -1596,8 +1562,6 @@ namespace WinCrashDoctor
         /// <summary>Human title of an operation, from the current fix list when possible.</summary>
         private string OpTitle(string op)
         {
-            string optTitle = Optimize.OptOps.IsOp(op) ? Optimize.OptOps.Title(op) : null;
-            if (optTitle != null) return optTitle;
             string id = FixIdOf(op);
             var fix = _lastResult != null && _lastResult.Fixes != null ? _lastResult.Fixes.FirstOrDefault(f => f.Id == id) : null;
             string title = fix != null ? fix.Title : id;
@@ -1653,7 +1617,7 @@ namespace WinCrashDoctor
         }
 
         // ==================== FIX RE-ENTRANCY GUARD ====================
-        /// <summary>True while a fix, a fix batch, a cleanup, an app removal or an undo runs (UI thread only).</summary>
+        /// <summary>True while a fix, a fix batch or an undo runs (UI thread only).</summary>
         private bool _fixInProgress;
 
         /// <summary>
@@ -1833,15 +1797,10 @@ namespace WinCrashDoctor
                 SetToast(Localizer.S("main_window.another_operation_is_already_running_wai"), "WarnFg");
                 return;
             }
-            // A stability test or benchmark would be killed too: ask first, before the UAC prompt.
-            if (_stressRunner.IsRunning || _benchRunning)
-            {
-                if (!Confirm(Localizer.S("main_window.restart_as_admin_stops_the_test"), warning: true, defaultYes: false)) return;
-            }
             if (Elevation.RestartAppElevated())
             {
                 // Same as the tray "Quit": a real exit. The Closing handler must not hide to tray,
-                // and the cleanup (tray icon, stress marker, SystemEvents, AI stream) must run.
+                // and the cleanup (tray icon, SystemEvents, AI stream) must run.
                 _forceExit = true;
                 RunExitCleanup();
                 Application.Current.Shutdown();

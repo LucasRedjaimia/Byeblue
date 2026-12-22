@@ -337,7 +337,7 @@ namespace WinCrashDoctor
         /// <summary>
         /// Reads a curve the way the GPU will use it and suggests a safer version of the same idea: same target
         /// voltage, the plateau a little lower, a ramp that climbs no faster than the stock curve plus the plateau's
-        /// offset, and nothing above the plateau. The tips are heuristics to validate with the stability test, not proof.
+        /// offset, and nothing above the plateau. The tips are heuristics to validate with a stability test, not proof.
         /// </summary>
         public static CurveAdvice Analyze(VfProfile curve, VfProfile stock)
         {

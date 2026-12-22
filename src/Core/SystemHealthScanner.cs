@@ -137,8 +137,8 @@ namespace WinCrashDoctor
                     Level = xmpDisabled ? HealthLevel.Warning : HealthLevel.Good,
                     GuideTitle = ramGuideTitle,
                     GuideSteps = ramGuideSteps,
-                    QuickActionLabel = Localizer.S("system_health_scanner.run_ram_stability_test"),
-                    QuickActionCommand = "nav:stress_ram"
+                    QuickActionLabel = Localizer.S("win_tools.windows_memory_diagnostic_mdsched"),
+                    QuickActionCommand = "tool:mdsched"
                 });
             }
             catch (Exception ex) { Log.Warn(ex); }

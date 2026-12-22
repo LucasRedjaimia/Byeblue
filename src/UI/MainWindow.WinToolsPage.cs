@@ -16,9 +16,9 @@ namespace WinCrashDoctor
         private Button _btnQuickSfcAdmin;
 
         private TextBlock[] _lblWinToolCatHeaders = new TextBlock[4];
-        private TextBlock[] _lblWinToolItemTitles = new TextBlock[10];
-        private TextBlock[] _lblWinToolItemDescs = new TextBlock[10];
-        private Button[] _btnWinToolLaunch = new Button[10];
+        private TextBlock[] _lblWinToolItemTitles = new TextBlock[9];
+        private TextBlock[] _lblWinToolItemDescs = new TextBlock[9];
+        private Button[] _btnWinToolLaunch = new Button[9];
 
         private readonly string[] _toolExes = new[]
         {
@@ -30,13 +30,12 @@ namespace WinCrashDoctor
             "dxdiag.exe",    // 5: DirectX Diagnostic
             "resmon.exe",    // 6: Resource Monitor
             "diskmgmt.msc",  // 7: Disk Management
-            "sfc_admin",     // 8: SFC & DISM cmd launcher
-            "cleanmgr.exe"   // 9: Disk Cleanup
+            "sfc_admin"      // 8: SFC & DISM cmd launcher
         };
 
         private readonly string[] _toolArgs = new[]
         {
-            "/rel", "", "", "", "", "", "", "", "", "/lowdisk"
+            "/rel", "", "", "", "", "", "", "", ""
         };
 
         private void BuildWinToolsPage()
@@ -76,7 +75,7 @@ namespace WinCrashDoctor
                 new int[] { 0, 1 },       // Cat 0: Crashs & Fiabilité
                 new int[] { 2, 3, 4, 5 }, // Cat 1: Matériel & Périphériques
                 new int[] { 6, 7 },       // Cat 2: Surveillance & Disques
-                new int[] { 8, 9 }        // Cat 3: Maintenance & Nettoyage
+                new int[] { 8 }           // Cat 3: Intégrité système
             };
 
             for (int c = 0; c < 4; c++)
@@ -202,7 +201,7 @@ namespace WinCrashDoctor
             _lblWinToolCatHeaders[0].Text = Localizer.S("win_tools.1_crash_logs_reliability_history");
             _lblWinToolCatHeaders[1].Text = Localizer.S("win_tools.2_hardware_diagnostics_bios_drivers");
             _lblWinToolCatHeaders[2].Text = Localizer.S("win_tools.3_real_time_resources_storage_management");
-            _lblWinToolCatHeaders[3].Text = Localizer.S("win_tools.4_system_integrity_disk_cleanup");
+            _lblWinToolCatHeaders[3].Text = Localizer.S("win_tools.4_system_integrity");
 
             // Tool Items
             // 0: Reliability Monitor
@@ -241,12 +240,8 @@ namespace WinCrashDoctor
             _lblWinToolItemTitles[8].Text = Localizer.S("win_tools.sfc_dism_integrity_console");
             _lblWinToolItemDescs[8].Text = Localizer.S("win_tools.opens_an_elevated_console_executing_sfc");
 
-            // 9: Disk Cleanup
-            _lblWinToolItemTitles[9].Text = Localizer.S("win_tools.disk_cleanup_cleanmgr_exe");
-            _lblWinToolItemDescs[9].Text = Localizer.S("win_tools.purges_old_memory_crash_dumps_temporary");
-
             string openBtnText = Localizer.S("win_tools.launch");
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < _btnWinToolLaunch.Length; i++)
             {
                 if (_btnWinToolLaunch[i] != null)
                     _btnWinToolLaunch[i].Content = openBtnText;

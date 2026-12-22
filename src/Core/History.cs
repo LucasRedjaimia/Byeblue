@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Web.Script.Serialization;
-using WinCrashDoctor.Stress;
 
 namespace WinCrashDoctor
 {
@@ -78,11 +77,6 @@ namespace WinCrashDoctor
         private static string ScansFile { get { return Path.Combine(Dir, "scans.json"); } }
         private static string JournalFile { get { return Path.Combine(Dir, "journal.json"); } }
         private static string SeenFile { get { return Path.Combine(Dir, "seen_crashes.json"); } }
-        private static string StressFile { get { return Path.Combine(Dir, "stress.json"); } }
-        private static string StressMarkerFile { get { return Path.Combine(Dir, "stress_running.json"); } }
-        private const int MaxStressRuns = 50;
-        private static string BenchFile { get { return Path.Combine(Dir, "bench.json"); } }
-        private const int MaxBench = 40;
 
         // ---------------- Scans
         public static List<ScanRecord> Scans()
@@ -194,54 +188,6 @@ namespace WinCrashDoctor
         public static DateTime Local(DateTime t)
         {
             return t.Kind == DateTimeKind.Utc ? t.ToLocalTime() : t;
-        }
-
-        // ---------------- Stability tests
-        public static List<StressRunRecord> StressRuns()
-        {
-            var list = Load<List<StressRunRecord>>(StressFile) ?? new List<StressRunRecord>();
-            foreach (var r in list) r.Time = Local(r.Time);
-            return list.OrderByDescending(r => r.Time).ToList();
-        }
-
-        public static void AddStressRun(StressRunRecord r)
-        {
-            using (HistoryLock.Take())
-            {
-                var list = Load<List<StressRunRecord>>(StressFile) ?? new List<StressRunRecord>();
-                list.Add(r);
-                if (list.Count > MaxStressRuns) list = list.Skip(list.Count - MaxStressRuns).ToList();
-                Save(StressFile, list);
-            }
-        }
-
-        // ---------------- Benchmarks
-        public static List<BenchRecord> Benchmarks()
-        {
-            var list = Load<List<BenchRecord>>(BenchFile) ?? new List<BenchRecord>();
-            foreach (var b in list) b.Time = Local(b.Time);
-            return list.Where(b => b.Results != null).OrderByDescending(b => b.Time).ToList();
-        }
-
-        public static void AddBenchmark(BenchRecord r)
-        {
-            using (HistoryLock.Take())
-            {
-                var list = Load<List<BenchRecord>>(BenchFile) ?? new List<BenchRecord>();
-                list.Add(r);
-                if (list.Count > MaxBench) list = list.Skip(list.Count - MaxBench).ToList();
-                Save(BenchFile, list);
-            }
-        }
-
-        public static void SaveStressMarker(StressRunningMarker m) { Save(StressMarkerFile, m); }
-
-        public static StressRunningMarker PeekStressMarker() { return Load<StressRunningMarker>(StressMarkerFile); }
-
-        public static void ClearStressMarker()
-        {
-            if (Localizer.ReadOnlySettings) return;
-            try { if (File.Exists(StressMarkerFile)) File.Delete(StressMarkerFile); } catch (Exception ex) { Log.Warn(ex); }
         }
 
         // ---------------- IO

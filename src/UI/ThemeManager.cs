@@ -100,13 +100,6 @@ namespace WinCrashDoctor
                 r["FocusRing"]     = Hex("#86ADFF");
                 r["ToastBg"]       = Hex("#1C212D");
                 r["ScrimBg"]       = Hex("#9904060A");
-
-                r["ChartBg"]       = Hex("#0E1118");
-                r["ChartGrid"]     = Hex("#202634");
-                r["ChartPower"]    = Hex("#86ADFF");
-                r["ChartTemp"]     = Hex("#F5B544");
-                r["ChartSeries3"]  = Hex("#4FD1A5");
-                r["ChartSeries4"]  = Hex("#FF7A9C");
             }
             else
             {
@@ -145,13 +138,6 @@ namespace WinCrashDoctor
                 r["FocusRing"]     = Hex("#1F5AE8");
                 r["ToastBg"]       = Hex("#FFFFFF");
                 r["ScrimBg"]       = Hex("#6610151F");
-
-                r["ChartBg"]       = Hex("#FAFBFD");
-                r["ChartGrid"]     = Hex("#DFE5EF");
-                r["ChartPower"]    = Hex("#1F5AE8");
-                r["ChartTemp"]     = Hex("#C27A00");
-                r["ChartSeries3"]  = Hex("#0E8A62");
-                r["ChartSeries4"]  = Hex("#C2185B");
             }
 
             ApplyTitleBarTheme(win, dark);
@@ -196,10 +182,6 @@ namespace WinCrashDoctor
             r["ToastBg"] = window;
             Color w = SystemColors.WindowColor;
             r["ScrimBg"] = Frozen(new SolidColorBrush(Color.FromArgb(0xB0, w.R, w.G, w.B)));
-
-            r["ChartBg"] = window; r["ChartGrid"] = SystemColors.GrayTextBrush;
-            r["ChartPower"] = highlight; r["ChartTemp"] = link;
-            r["ChartSeries3"] = text; r["ChartSeries4"] = SystemColors.GrayTextBrush;
         }
 
         private static Brush Frozen(SolidColorBrush b) { b.Freeze(); return b; }

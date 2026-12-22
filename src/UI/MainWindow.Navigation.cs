@@ -7,16 +7,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-using WinCrashDoctor.Stress;
 
 namespace WinCrashDoctor
 {
     /// <summary>
-    /// In-app navigation commands ("nav:…") shared by the health quick actions, the stress results
+    /// In-app navigation commands ("nav:…") shared by the health quick actions
     /// and the tray alerts. A nav: command never reaches the shell (Process.Start).
     /// <list type="bullet">
-    /// <item>nav:home · nav:crashes · nav:hardware · nav:conflicts · nav:drivers · nav:fixes · nav:optimize · nav:tools · nav:settings</item>
-    /// <item>nav:stress · nav:stress_ram · nav:stress_cpu: stability test page, with that plan preselected</item>
+    /// <item>nav:home · nav:crashes · nav:hardware · nav:conflicts · nav:system · nav:drivers · nav:fixes · nav:tools · nav:settings</item>
     /// <item>nav:fixes:&lt;fixId&gt;: the fix card, made visible, scrolled into view and highlighted (<see cref="OpenFix"/>)</item>
     /// <item>nav:crash:&lt;key&gt;: that crash in Crashs (<see cref="OpenCrash"/>)</item>
     /// </list>
@@ -72,14 +70,11 @@ namespace WinCrashDoctor
                 case "hardware": OpenHardwareSub(0); return true;
                 case "conflicts": OpenHardwareSub(1); return true;
                 case "drivers": OpenHardwareSub(3); return true;
-                case "stress": OpenStress(null); return true;
-                case "stress_ram": OpenStress(StressPlanKind.Ram); return true;
-                case "stress_cpu": OpenStress(StressPlanKind.CpuAllCore); return true;
+                case "system": OpenHardwareSub(2); return true;
                 case "fixes":
                     if (string.IsNullOrEmpty(arg)) SwitchTab(TabFixes);
                     else OpenFix(arg);
                     return true;
-                case "optimize": SwitchTab(TabOptimize); return true;
                 case "tools": SwitchTab(TabTools); return true;
                 case "settings": SwitchTab(TabSettings); return true;
                 default: return false;
@@ -104,15 +99,6 @@ namespace WinCrashDoctor
         {
             SwitchTab(TabHardware);
             SwitchHealthSubTab(sub);
-        }
-
-        /// <summary>Stability test page; preselects <paramref name="plan"/> unless a test is already running.</summary>
-        private void OpenStress(StressPlanKind? plan)
-        {
-            OpenHardwareSub(2);
-            if (!plan.HasValue || _stressRunner.IsRunning || _stressRail == null) return;
-            SwitchStressView(StressViewTests);
-            SelectStressPlan(plan.Value); // SelectionChanged refreshes the options and the hint
         }
 
         /// <summary>
@@ -238,7 +224,7 @@ namespace WinCrashDoctor
 
         /// <summary>
         /// Capture harness only: runs every nav: command and tray alert action on the live window, checks
-        /// where it landed (tab, sub-tab, stress plan, visible + highlighted fix card, selected crash), writes
+        /// where it landed (tab, sub-tab, visible + highlighted fix card, selected crash), writes
         /// nav_selftest.txt, then restores the navigation state it touched. Returns true when all checks pass.
         /// </summary>
         public bool RunNavSelfCheck(string outFile)
@@ -253,21 +239,14 @@ namespace WinCrashDoctor
 
             FixGroup savedGroup = _fixGroupFilter;
             bool savedHwFilter = _onlyHardwareRelevantFixes;
-            StressPlanKind savedPlan = _stressPlan;
             int savedTab = _activeTab, savedSub = _healthSubTab;
 
             try
             {
                 UpdateLayout();
 
-                // Stress plans
-                bool running = _stressRunner.IsRunning;
-                check(TryNavigate("nav:stress_ram", false) && _activeTab == TabHardware && _healthSubTab == 2
-                      && (running || IsStressPlanShown(StressPlanKind.Ram)),
-                      "nav:stress_ram -> Matériel › Test de stabilité, plan RAM");
-                check(TryNavigate("nav:stress_cpu", false) && _activeTab == TabHardware && _healthSubTab == 2
-                      && (running || IsStressPlanShown(StressPlanKind.CpuAllCore)),
-                      "nav:stress_cpu -> Matériel › Test de stabilité, plan CPU");
+                // Hardware sub-views
+                check(TryNavigate("nav:system", false) && _activeTab == TabHardware && _healthSubTab == 2, "nav:system -> Matériel › Système");
                 check(TryNavigate("nav:hardware", false) && _activeTab == TabHardware && _healthSubTab == 0, "nav:hardware -> Matériel › Matériel & BIOS");
 
                 // Fix cards (the three tray targets + one hidden by both filters when this PC has one)
@@ -351,8 +330,6 @@ namespace WinCrashDoctor
                 _onlyHardwareRelevantFixes = savedHwFilter;
                 UpdateFixGroupStyles();
                 if (_lastResult != null && _lastResult.Fixes != null) RenderFixesCards(_lastResult.Fixes);
-                if (!_stressRunner.IsRunning && _stressRail != null && StressPlanIndex(savedPlan) >= 0)
-                    SelectStressPlan(savedPlan);
                 SwitchHealthSubTab(savedSub);
                 SwitchTab(savedTab);
             }

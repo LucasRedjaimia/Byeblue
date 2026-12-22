@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Windows;
 
 [assembly: AssemblyTitle("Byeblue")]
-[assembly: AssemblyDescription("Windows Crash & Minidump Diagnostics, Hardware Check, AI Advisor, Native MCP Server & Stress Tester")]
+[assembly: AssemblyDescription("Windows Crash & Minidump Diagnostics, Hardware Check, AI Advisor & Native MCP Server")]
 [assembly: AssemblyProduct("Byeblue")]
 [assembly: AssemblyVersion("7.1.0.0")]
 [assembly: AssemblyFileVersion("7.1.0.0")]
@@ -57,12 +57,8 @@ namespace WinCrashDoctor
                     System.IO.File.WriteAllText(args[2], (reply.Ok ? "OK: " : "ERR: ") + reply.Text, System.Text.Encoding.UTF8);
                     return 0;
                 }
-                if (args[0] == "--sensor-pipe" && args.Length >= 3)
-                    return WinCrashDoctor.Stress.SensorHub.ServePipe(args[1], args[2]);
-                if (args[0] == "--cpu-temp-probe" && args.Length >= 2)
-                    return WinCrashDoctor.Stress.CpuTempReader.Probe(args[1]);
-                if (args[0] == "--optimize-selftest" && args.Length >= 2)
-                    return WinCrashDoctor.Optimize.OptimizeSelfTest.Run(args[1]);
+                if (args[0] == "--undo-selftest" && args.Length >= 2)
+                    return UndoSelfTest.Run(args[1]);
                 if (args[0] == "--detect-selftest" && args.Length >= 2)
                     return WinCrashDoctor.Detection.DetectionSelfTest.Run(args[1]);
                 if (args[0] == "--parse-selftest" && args.Length >= 2)
@@ -73,8 +69,6 @@ namespace WinCrashDoctor
                     return UpdateSelfTest.Run(args[1]);
                 if (args[0] == "--driver-update-selftest" && args.Length >= 2)
                     return DriverUpdateSelfTest.Run(args[1]);
-                if (args[0] == "--stress-selftest" && args.Length >= 2)
-                    return WinCrashDoctor.Stress.StressSelfTest.Run(args[1], args.Length >= 3 ? args[2] : null);
                 if (args[0] == "--deep-analyze")
                 {
                     // Diagnostic helper: run WinDbg !analyze on one dump (fills the analysis cache).
@@ -159,31 +153,8 @@ namespace WinCrashDoctor
                             sWin.CaptureSubView("conflicts-bottom");
                             await shot(-1, "v6_4b_materiel_conflits_bas.png");
                             sWin.SwitchHealthSubTab(2);
-                            await shot(-1, "v6_5_materiel_stress.png");
-                            sWin.SelectStressPlanForCapture(WinCrashDoctor.Stress.StressPlanKind.CpuAllCore);
-                            await shot(-1, "v6_5h_stress_options_cpu.png");
-                            sWin.SelectStressPlanForCapture(WinCrashDoctor.Stress.StressPlanKind.CertSystem);
-                            await shot(-1, "v6_5i_stress_certificat.png");
-                            sWin.SelectStressPlanForCapture(WinCrashDoctor.Stress.StressPlanKind.GpuCompute);
-                            await shot(-1, "v6_5j_stress_gpu.png");
-                            sWin.SelectStressPlanForCapture(WinCrashDoctor.Stress.StressPlanKind.Quick);
-                            sWin.ShowStressViewForCapture(2);
-                            await System.Threading.Tasks.Task.Delay(4000);
-                            await shot(-1, "v6_5k_stress_monitoring.png");
-                            sWin.ShowStressViewForCapture(1);
-                            await shot(-1, "v6_5l_stress_benchmarks.png");
-                            sWin.ShowStressViewForCapture(3);
                             await System.Threading.Tasks.Task.Delay(6000);
-                            await shot(-1, "v6_5m_stress_systeme.png");
-                            sWin.ShowStressViewForCapture(0);
-                            if (Array.IndexOf(args, "--stress-demo") > 0)
-                            {
-                                var demo = sWin.RunStressDemoForCapture();
-                                await System.Threading.Tasks.Task.Delay(9000);
-                                capture("v6_5c_stress_en_cours.png");
-                                await demo;
-                                await shot(-1, "v6_5d_stress_resultats.png");
-                            }
+                            await shot(-1, "v6_5_materiel_systeme.png");
                             sWin.SwitchHealthSubTab(3);
                             await shot(-1, "v6_5b_materiel_pilotes.png");
                             if (await sWin.OpenGpuCurveForCapture())     // only with MSI Afterburner and an NVIDIA card
@@ -198,32 +169,14 @@ namespace WinCrashDoctor
                             await shot(3, "v6_6_correctifs.png");
                             sWin.CaptureSubView("fixes-bottom");
                             await shot(-1, "v6_6b_correctifs_bas.png");
-                            await shot(4, "v6_7a_optimiser.png");
-                            sWin.CaptureSubView("optimize-apps");
-                            await System.Threading.Tasks.Task.Delay(4000);
-                            await shot(-1, "v6_7b_optimiser_apps.png");
-                            sWin.CaptureSubView("optimize-startup");
-                            await System.Threading.Tasks.Task.Delay(1500);
-                            await shot(-1, "v6_7c_optimiser_demarrage.png");
-                            sWin.CaptureSubView("optimize-clean");
-                            await System.Threading.Tasks.Task.Delay(2500);
-                            await shot(-1, "v6_7d_optimiser_nettoyage.png");
-                            await sWin.RunStorageScanForCapture();
-                            await shot(-1, "v6_7f_optimiser_stockage_dossiers.png");
-                            sWin.ShowStorageModeForCapture(0);
-                            await shot(-1, "v6_7g_optimiser_stockage_programmes.png");
-                            sWin.ShowStorageModeForCapture(2);
-                            await shot(-1, "v6_7h_optimiser_stockage_fichiers.png");
-                            sWin.CaptureSubView("optimize-myths");
-                            await shot(-1, "v6_7e_optimiser_mythes.png");
-                            await shot(5, "v6_7_outils.png");
+                            await shot(4, "v6_7_outils.png");
                             sWin.CaptureSubView("tools-report");
                             await shot(-1, "v6_8_outils_rapport.png");
                             sWin.CaptureSubView("tools-history");
                             await shot(-1, "v6_8b_outils_historique.png");
                             sWin.ExportAllReportsTo(outDir);
                             sWin.CaptureSubView("tools-windows");
-                            await shot(6, "v6_9_parametres.png");
+                            await shot(5, "v6_9_parametres.png");
 
                             sWin.SwitchTab(0);
                             sWin.StartOnboarding();
