@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Registrazione delle schermate blu (dump)",
   "detection_checks.mode_dump_s_written_failure_s": "Modalità: {0} · {1} dump scritto/i, {2} errore/i in 60 giorni",
   "detection_checks.without_a_dump_a_blue_screen": "Senza dump, una schermata blu lascia solo un «Kernel-Power 41» senza colpevole. Motivo: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows è configurato per salvare un dump a ogni schermata blu: così Byeblue può indicare il driver colpevole.",
+  "detection_checks.windows_is_set_up_to_save": "Windows è configurato per salvare un dump a ogni schermata blu, che Byeblue può leggere. Non sempre indica un driver.",
   "detection_checks.turn_dumps_back_on": "⚡ Riattiva i dump",
   "detection_checks.automatic_page_file": "⚡ File di paging automatico",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Blocchi recuperati da Windows (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Scansione incompleta: registri eventi non leggibili",
   "diagnostics_engine.scan_incomplete_body": "Almeno un registro eventi di Windows non è stato letto per intero: potrebbero mancare dei crash. Riavvia Byeblue come amministratore e controlla che il servizio Registro eventi di Windows sia in esecuzione.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows ha registrato il codice di arresto, ma nessun rapporto di errore. Se Byeblue non mostra nemmeno un file .dmp per questo crash, controlla «Registrazione delle schermate blu» in Hardware: un file di paging troppo piccolo, la registrazione disattivata o un disco di sistema difettoso possono impedirlo.\n\nMessaggio di Windows:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "Il driver grafico ({0}) ha segnalato un errore o ha smesso di rispondere. Questo evento non dice perché. Cause possibili: il driver stesso, un overclock o undervolt della scheda, la sua alimentazione, il calore o MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "Il driver grafico ({0}) ha segnalato un errore o ha smesso di rispondere. Questo evento non dice perché. Cause possibili: il driver stesso, un overclock o undervolt della scheda, la sua alimentazione, il calore o MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, lo strumento di analisi di Microsoft, indica {0}. Il suo risultato ha la precedenza, ma resta un'analisi automatica.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg segnala un errore hardware ({0}), non un driver.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg segnala memoria danneggiata ({0}), senza dire che cosa l'ha danneggiata.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg si ferma in Windows stesso ({0}) e non indica alcun driver.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue aveva indicato {0}: le due analisi non concordano e vale quella di WinDbg.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue aveva {0} solo come possibile pista: WinDbg non la conferma."
 }

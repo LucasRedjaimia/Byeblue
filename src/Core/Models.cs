@@ -250,6 +250,12 @@ namespace WinCrashDoctor
         public bool StructuredParse { get; set; }
         /// <summary>Readable copy of a protected kernel dump (C:\Windows\Minidump), made by the admin scan.</summary>
         public string LocalCopyPath { get; set; }
+
+        // ---- WinDbg result, applied over Byeblue's own reading by DeepAnalyzer.Apply
+        /// <summary>The module (or its absence) comes from WinDbg !analyze, which takes precedence.</summary>
+        public bool FromWinDbg { get; set; }
+        /// <summary>Byeblue had named another module.</summary>
+        public bool WinDbgDisagrees { get; set; }
     }
 
     public class DiskSmartInfo

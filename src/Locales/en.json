@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Blue screen recording (dumps)",
   "detection_checks.mode_dump_s_written_failure_s": "Mode: {0} · {1} dump(s) written, {2} failure(s) in 60 days",
   "detection_checks.without_a_dump_a_blue_screen": "Without a dump, a blue screen only leaves a 'Kernel-Power 41' with no identifiable culprit. Because: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows is set up to save a dump at every blue screen: that is what lets Byeblue name the faulty driver.",
+  "detection_checks.windows_is_set_up_to_save": "Windows is set up to save a dump at every blue screen, which Byeblue can read. It does not always name a driver.",
   "detection_checks.turn_dumps_back_on": "⚡ Turn dumps back on",
   "detection_checks.automatic_page_file": "⚡ Automatic page file",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Hangs Windows recovered from (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Scan incomplete: event logs unreadable",
   "diagnostics_engine.scan_incomplete_body": "At least one Windows event log could not be read in full, so crashes may be missing. Restart Byeblue as administrator and check that the Windows Event Log service is running.",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows recorded the stop code but no error report. If Byeblue shows no .dmp file for this crash either, check \"Blue screen recording\" in Hardware: a page file that is too small, recording turned off or a failing system drive can prevent it.\n\nWindows Message:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "The graphics driver ({0}) reported an error or stopped responding. This event does not say why. Possible causes: the driver itself, an overclock or undervolt of the card, its power supply, heat, or MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "The graphics driver ({0}) reported an error or stopped responding. This event does not say why. Possible causes: the driver itself, an overclock or undervolt of the card, its power supply, heat, or MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, Microsoft's analysis tool, names {0}. Its result takes precedence, but it is still an automatic analysis.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg reports a hardware error ({0}), not a driver.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg reports corrupted memory ({0}), without saying what damaged it.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg stops in Windows itself ({0}) and names no driver.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue had named {0}: the two analyses disagree, and WinDbg's is kept.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue only had {0} as a possible lead: WinDbg does not confirm it."
 }

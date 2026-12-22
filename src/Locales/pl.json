@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Zapisywanie niebieskich ekranów (zrzuty)",
   "detection_checks.mode_dump_s_written_failure_s": "Tryb: {0} · w ciągu 60 dni zapisane zrzuty: {1}, nieudane: {2}",
   "detection_checks.without_a_dump_a_blue_screen": "Bez zrzutu niebieski ekran zostawia tylko 'Kernel-Power 41' bez wskazania winowajcy. Powód: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows jest skonfigurowany tak, by zapisywać zrzut przy każdym niebieskim ekranie: dzięki temu Byeblue może wskazać wadliwy sterownik.",
+  "detection_checks.windows_is_set_up_to_save": "Windows jest skonfigurowany tak, by zapisywać zrzut przy każdym niebieskim ekranie, a Byeblue może go odczytać. Nie zawsze wskazuje on sterownik.",
   "detection_checks.turn_dumps_back_on": "⚡ Włącz zrzuty",
   "detection_checks.automatic_page_file": "⚡ Automatyczny plik stronicowania",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Zawieszenia, z których Windows się podniósł (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Skan niepełny: nie można odczytać dzienników zdarzeń",
   "diagnostics_engine.scan_incomplete_body": "Co najmniej jednego dziennika zdarzeń Windows nie udało się odczytać w całości: może brakować awarii. Uruchom ponownie Byeblue jako administrator i sprawdź, czy działa usługa Dziennik zdarzeń systemu Windows.",
   "engine.diagnostics_engine.bsod_without_report_details": "System Windows zapisał kod zatrzymania, ale nie raport o błędzie. Jeśli Byeblue nie pokazuje też pliku .dmp dla tej awarii, sprawdź „Zapisywanie niebieskich ekranów” w zakładce Sprzęt: może to uniemożliwiać zbyt mały plik stronicowania, wyłączony zapis lub uszkodzony dysk systemowy.\n\nKomunikat systemu Windows:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "Sterownik grafiki ({0}) zgłosił błąd lub przestał odpowiadać. To zdarzenie nie mówi dlaczego. Możliwe przyczyny: sam sterownik, podkręcenie lub undervolting karty, jej zasilanie, temperatura albo MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "Sterownik grafiki ({0}) zgłosił błąd lub przestał odpowiadać. To zdarzenie nie mówi dlaczego. Możliwe przyczyny: sam sterownik, podkręcenie lub undervolting karty, jej zasilanie, temperatura albo MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, narzędzie analityczne firmy Microsoft, wskazuje {0}. Jego wynik ma pierwszeństwo, ale to nadal analiza automatyczna.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg zgłasza błąd sprzętowy ({0}), a nie sterownik.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg zgłasza uszkodzoną pamięć ({0}), nie mówiąc, co ją uszkodziło.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg zatrzymuje się w samym systemie Windows ({0}) i nie wskazuje sterownika.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue wskazał {0}: obie analizy są sprzeczne, przyjęto wynik WinDbg.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue miał {0} tylko jako możliwy trop: WinDbg go nie potwierdza."
 }

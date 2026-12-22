@@ -692,6 +692,7 @@ namespace WinCrashDoctor
                         foreach (var kd in payload.KernelDumps)
                         {
                             kd.CrashTime = History.Local(kd.CrashTime);
+                            DeepAnalyzer.ApplyCached(kd); // WinDbg worked on the readable copy, unknown when the child parsed the original
                             if (!res.Minidumps.Any(x => string.Equals(x.FullPath, kd.FullPath, StringComparison.OrdinalIgnoreCase)))
                                 res.Minidumps.Add(kd);
                         }

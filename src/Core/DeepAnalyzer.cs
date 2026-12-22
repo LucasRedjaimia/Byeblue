@@ -86,6 +86,71 @@ namespace WinCrashDoctor
             }
         }
 
+        /// <summary>WinDbg result already stored for this dump (readable copy first), or null.</summary>
+        public static DeepAnalysisResult Cached(MinidumpReportItem d)
+        {
+            if (d == null) return null;
+            DeepAnalysisResult r = TryLoadCached(d.LocalCopyPath);
+            return r != null && r.Ok ? r : TryLoadCached(d.FullPath) ?? r;
+        }
+
+        /// <summary>Applies the stored WinDbg result, if any, to a decoded dump.</summary>
+        public static MinidumpReportItem ApplyCached(MinidumpReportItem d)
+        {
+            Apply(d, Cached(d));
+            return d;
+        }
+
+        /// <summary>
+        /// WinDbg has the symbols and unwinds the stack: what it names replaces Byeblue's own reading, and a different
+        /// reading is reported, not hidden. When WinDbg names nothing, Byeblue's reading stays. Applied once per dump.
+        /// </summary>
+        internal static void Apply(MinidumpReportItem d, DeepAnalysisResult r)
+        {
+            if (d == null || d.FromWinDbg || r == null || !r.Ok) return;
+            string image = (r.ImageName ?? "").Trim();
+            string module = "", evidence;
+            if (StartsWithAny(image, "GenuineIntel", "AuthenticAMD", "hardware"))
+                evidence = Localizer.Ref("engine.deep_analyzer.windbg_hardware", image);
+            else if (image.IndexOf("corruption", StringComparison.OrdinalIgnoreCase) >= 0)
+                evidence = Localizer.Ref("engine.deep_analyzer.windbg_corruption", image);
+            else if (!IsModuleFile(image))
+                return; // Unknown_Image, ANALYSIS_INCONCLUSIVE…
+            else if (KernelDumpParser.IsCoreImage(image))
+                evidence = Localizer.Ref("engine.deep_analyzer.windbg_windows_itself", image);
+            else
+            {
+                module = image;
+                evidence = Localizer.Ref("engine.deep_analyzer.windbg_names_module", image);
+            }
+
+            string own = d.PrimaryCulpritModule ?? "";
+            if (own.Length > 0 && !string.Equals(own, module, StringComparison.OrdinalIgnoreCase))
+            {
+                d.WinDbgDisagrees = true;
+                evidence += " " + Localizer.Ref(d.Certainty == CulpritCertainty.Proven
+                    ? "engine.deep_analyzer.windbg_disagrees" : "engine.deep_analyzer.windbg_does_not_confirm", own);
+            }
+
+            d.FromWinDbg = true;
+            d.PrimaryCulpritModule = module;
+            d.Certainty = module.Length > 0 ? CulpritCertainty.Proven : CulpritCertainty.Unknown;
+            d.CulpritEvidenceFr = d.CulpritEvidenceEn = evidence;
+            d.HumanExplanationFr = d.HumanExplanationEn = MinidumpAnalyzer.Explain(d);
+        }
+
+        private static bool StartsWithAny(string s, params string[] prefixes)
+        {
+            return prefixes.Any(p => s.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>A real file name: WinDbg also puts words such as "Unknown_Image" in this field.</summary>
+        private static bool IsModuleFile(string image)
+        {
+            return !image.StartsWith("unknown", StringComparison.OrdinalIgnoreCase)
+                   && new[] { ".sys", ".exe", ".dll", ".ocx", ".drv", ".node", ".asi" }.Any(x => image.EndsWith(x, StringComparison.OrdinalIgnoreCase));
+        }
+
         /// <summary>Blocking: runs cdb (≈15 s once symbols are cached, longer the first time). Call off the UI thread.</summary>
         public static DeepAnalysisResult Analyze(string dumpPath, int timeoutMs = 300000)
         {
@@ -141,7 +206,7 @@ namespace WinCrashDoctor
             return result;
         }
 
-        private static void ParseAnalyze(string output, DeepAnalysisResult r)
+        internal static void ParseAnalyze(string output, DeepAnalysisResult r)
         {
             string[] lines = output.Replace("\r", "").Split('\n');
             for (int i = 0; i < lines.Length; i++)

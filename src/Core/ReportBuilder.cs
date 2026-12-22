@@ -138,7 +138,7 @@ namespace WinCrashDoctor
                     var drv = DriverInventory.FindByImage(res.Drivers, m.PrimaryCulpritModule);
                     if (drv != null) Dl(sb, Localizer.S("engine.report_builder.installed_driver"), drv.DeviceName + " — " + drv.Provider + " " + drv.Version);
                     sb.Append("</dl>");
-                    var deep = DeepAnalyzer.TryLoadCached(!string.IsNullOrEmpty(m.LocalCopyPath) ? m.LocalCopyPath : m.FullPath);
+                    var deep = DeepAnalyzer.Cached(m);
                     if (deep != null && deep.Ok)
                     {
                         sb.Append("<div class=\"muted\">WinDbg <code>!analyze -v</code> : <code>").Append(H(deep.BucketId)).Append("</code></div>");
@@ -242,9 +242,9 @@ namespace WinCrashDoctor
                 var dump = new Dictionary<string, object>
                 {
                     { "file", m.FileName }, { "type", m.DumpType }, { "code", m.BugCheckOrException }, { "culprit", m.PrimaryCulpritModule }, { "certainty", m.Certainty.ToString().ToLowerInvariant() },
-                    { "evidence", Localizer.RenderEn(m.CulpritEvidenceEn) }, { "parameters", m.BugCheckParameters }, { "stackModules", m.StackModules }, { "structured", m.StructuredParse }
+                    { "culpritSource", m.FromWinDbg ? "windbg" : "byeblue" }, { "windbgDisagrees", m.WinDbgDisagrees }, { "evidence", Localizer.RenderEn(m.CulpritEvidenceEn) }, { "parameters", m.BugCheckParameters }, { "stackModules", m.StackModules }, { "structured", m.StructuredParse }
                 };
-                var deep = DeepAnalyzer.TryLoadCached(!string.IsNullOrEmpty(m.LocalCopyPath) ? m.LocalCopyPath : m.FullPath);
+                var deep = DeepAnalyzer.Cached(m);
                 if (deep != null && deep.Ok)
                     dump["windbg"] = new Dictionary<string, object> { { "bucket", deep.BucketId }, { "image", deep.ImageName }, { "symbol", deep.SymbolName }, { "stack", deep.StackFrames } };
                 o["dump"] = dump;

@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Запис синіх екранів (дампи)",
   "detection_checks.mode_dump_s_written_failure_s": "Режим: {0} · за 60 днів записано дампів: {1}, невдач: {2}",
   "detection_checks.without_a_dump_a_blue_screen": "Без дампа синій екран залишає лише «Kernel-Power 41» без визначеного винуватця. Причина: ",
-  "detection_checks.windows_is_set_up_to_save": "Windows налаштовано зберігати дамп при кожному синьому екрані: саме це дає змогу Byeblue назвати несправний драйвер.",
+  "detection_checks.windows_is_set_up_to_save": "Windows налаштовано зберігати дамп при кожному синьому екрані, і Byeblue зможе його прочитати. Він не завжди вказує драйвер.",
   "detection_checks.turn_dumps_back_on": "⚡ Увімкнути дампи",
   "detection_checks.automatic_page_file": "⚡ Автоматичний файл підкачки",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Зависання, після яких Windows відновилася (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Перевірка неповна: журнали подій не читаються",
   "diagnostics_engine.scan_incomplete_body": "Щонайменше один журнал подій Windows не вдалося прочитати повністю: деяких збоїв може бракувати. Перезапустіть Byeblue від імені адміністратора й перевірте, чи працює служба «Журнал подій Windows».",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows записала код зупинки, але не звіт про помилку. Якщо Byeblue не показує і файл .dmp для цього збою, перевірте «Запис синіх екранів» у розділі «Обладнання»: завадити може замалий файл підкачки, вимкнений запис або несправний системний диск.\n\nПовідомлення Windows:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "Графічний драйвер ({0}) повідомив про помилку або перестав відповідати. Ця подія не каже чому. Можливі причини: сам драйвер, розгін або андервольт карти, її живлення, нагрів чи MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "Графічний драйвер ({0}) повідомив про помилку або перестав відповідати. Ця подія не каже чому. Можливі причини: сам драйвер, розгін або андервольт карти, її живлення, нагрів чи MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "WinDbg, інструмент аналізу Microsoft, вказує на {0}. Його результат має перевагу, але це все одно автоматичний аналіз.",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg повідомляє про апаратну помилку ({0}), а не про драйвер.",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg повідомляє про пошкоджену пам'ять ({0}), не називаючи винуватця.",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg зупиняється в самій Windows ({0}) і не вказує драйвер.",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue вказував на {0}: аналізи розходяться, прийнято результат WinDbg.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue мав {0} лише як можливу зачіпку: WinDbg її не підтверджує."
 }

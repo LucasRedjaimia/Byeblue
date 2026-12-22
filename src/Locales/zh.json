@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "蓝屏记录（转储）",
   "detection_checks.mode_dump_s_written_failure_s": "模式：{0} · 60 天内写入 {1} 个转储，失败 {2} 次",
   "detection_checks.without_a_dump_a_blue_screen": "没有转储时，蓝屏只会留下一条“Kernel-Power 41”，无法确定罪魁祸首。原因： ",
-  "detection_checks.windows_is_set_up_to_save": "Windows 已设置为每次蓝屏时保存转储：Byeblue 正是靠它来找出出错的驱动。",
+  "detection_checks.windows_is_set_up_to_save": "Windows 已设置为每次蓝屏时保存转储，Byeblue 可以读取。转储并不总能指出某个驱动。",
   "detection_checks.turn_dumps_back_on": "⚡ 重新开启转储",
   "detection_checks.automatic_page_file": "⚡ 自动管理页面文件",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Windows 已恢复的挂起（LiveKernelReports）",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "扫描不完整：无法读取事件日志",
   "diagnostics_engine.scan_incomplete_body": "至少有一个 Windows 事件日志未能完整读取，可能缺少部分崩溃记录。请以管理员身份重新启动 Byeblue，并检查 Windows Event Log 服务是否正在运行。",
   "engine.diagnostics_engine.bsod_without_report_details": "Windows 记录了停止代码，但没有错误报告。如果 Byeblue 也没有显示此次崩溃的 .dmp 文件，请在“硬件”中检查“蓝屏记录”：页面文件太小、记录被关闭或系统盘故障都可能导致无法写入。\n\nWindows 消息：\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "显卡驱动 ({0}) 报告了错误或停止响应。该事件没有说明原因。可能的原因：驱动本身、显卡超频或降压、供电、发热或 MPO。\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "显卡驱动 ({0}) 报告了错误或停止响应。该事件没有说明原因。可能的原因：驱动本身、显卡超频或降压、供电、发热或 MPO。\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "微软的分析工具 WinDbg 指向 {0}。以它的结果为准，但这仍是自动分析。",
+  "engine.deep_analyzer.windbg_hardware": "WinDbg 报告的是硬件错误 ({0})，而不是驱动。",
+  "engine.deep_analyzer.windbg_corruption": "WinDbg 报告内存损坏 ({0})，但没有说明由什么造成。",
+  "engine.deep_analyzer.windbg_windows_itself": "WinDbg 停在 Windows 自身 ({0})，没有指出任何驱动。",
+  "engine.deep_analyzer.windbg_disagrees": "Byeblue 曾指向 {0}：两种分析不一致，采用 WinDbg 的结果。",
+  "engine.deep_analyzer.windbg_does_not_confirm": "Byeblue 仅将 {0} 视为可能的线索：WinDbg 没有证实。"
 }

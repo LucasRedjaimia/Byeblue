@@ -30,7 +30,7 @@
   "detection_checks.blue_screen_recording_dumps": "Registro das telas azuis (dumps)",
   "detection_checks.mode_dump_s_written_failure_s": "Modo: {0} · {1} dump(s) gravado(s), {2} falha(s) em 60 dias",
   "detection_checks.without_a_dump_a_blue_screen": "Sem dump, uma tela azul só deixa um «Kernel-Power 41» sem culpado. Motivo: ",
-  "detection_checks.windows_is_set_up_to_save": "O Windows está configurado para salvar um dump a cada tela azul: é assim que o Byeblue identifica o driver culpado.",
+  "detection_checks.windows_is_set_up_to_save": "O Windows está configurado para salvar um dump a cada tela azul, que o Byeblue pode ler. Ele nem sempre aponta um driver.",
   "detection_checks.turn_dumps_back_on": "⚡ Reativar dumps",
   "detection_checks.automatic_page_file": "⚡ Arquivo de paginação automático",
   "detection_checks.hangs_windows_recovered_from_livekernelr": "Travamentos recuperados pelo Windows (LiveKernelReports)",
@@ -1033,5 +1033,11 @@
   "diagnostics_engine.scan_incomplete_title": "Verificação incompleta: logs de eventos ilegíveis",
   "diagnostics_engine.scan_incomplete_body": "Pelo menos um log de eventos do Windows não pôde ser lido por completo: podem faltar falhas. Reinicie o Byeblue como administrador e verifique se o serviço Log de Eventos do Windows está em execução.",
   "engine.diagnostics_engine.bsod_without_report_details": "O Windows registrou o código de parada, mas nenhum relatório de erro. Se o Byeblue também não mostrar um arquivo .dmp para esta falha, verifique «Registro das telas azuis» em Hardware: um arquivo de paginação pequeno demais, o registro desligado ou um disco do sistema com falha podem impedir isso.\n\nMensagem do Windows:\n{0}",
-  "engine.diagnostics_engine.gpu_event_details": "O driver de vídeo ({0}) relatou um erro ou parou de responder. Este evento não diz por quê. Causas possíveis: o próprio driver, um overclock ou undervolt da placa, a alimentação dela, o calor ou o MPO.\n\n{1}"
+  "engine.diagnostics_engine.gpu_event_details": "O driver de vídeo ({0}) relatou um erro ou parou de responder. Este evento não diz por quê. Causas possíveis: o próprio driver, um overclock ou undervolt da placa, a alimentação dela, o calor ou o MPO.\n\n{1}",
+  "engine.deep_analyzer.windbg_names_module": "O WinDbg, a ferramenta de análise da Microsoft, aponta {0}. O resultado dele tem prioridade, mas ainda é uma análise automática.",
+  "engine.deep_analyzer.windbg_hardware": "O WinDbg indica um erro de hardware ({0}), não um driver.",
+  "engine.deep_analyzer.windbg_corruption": "O WinDbg indica memória corrompida ({0}), sem dizer o que a danificou.",
+  "engine.deep_analyzer.windbg_windows_itself": "O WinDbg para no próprio Windows ({0}) e não aponta nenhum driver.",
+  "engine.deep_analyzer.windbg_disagrees": "O Byeblue havia apontado {0}: as duas análises discordam, e vale a do WinDbg.",
+  "engine.deep_analyzer.windbg_does_not_confirm": "O Byeblue tinha {0} apenas como pista possível: o WinDbg não a confirma."
 }

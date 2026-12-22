@@ -146,6 +146,11 @@ namespace WinCrashDoctor
         /// <summary>English one-liner for forums and AI clients: the certainty travels with the name.</summary>
         public static string ModuleLineEn(MinidumpReportItem d)
         {
+            if (d.FromWinDbg)
+            {
+                string line = d.ProvenModule().Length > 0 ? "Faulting module (named by WinDbg !analyze): " + d.PrimaryCulpritModule : "Faulting module: WinDbg !analyze names no driver";
+                return line + (d.WinDbgDisagrees ? " (Byeblue's own reading was different)" : "");
+            }
             switch (string.IsNullOrEmpty(d.PrimaryCulpritModule) ? CulpritCertainty.Unknown : d.Certainty)
             {
                 case CulpritCertainty.Proven: return "Faulting module (the faulting address is inside it): " + d.PrimaryCulpritModule;
@@ -288,7 +293,7 @@ namespace WinCrashDoctor
                 sb.AppendLine("- " + ModuleLineEn(e.Dump));
                 if (e.Dump.BugCheckParameters != null) sb.AppendLine("- Parameters: `" + string.Join(", ", e.Dump.BugCheckParameters) + "`");
                 if (e.Dump.StackModules != null && e.Dump.StackModules.Count > 0) sb.AppendLine("- Drivers on stack: `" + string.Join(" -> ", e.Dump.StackModules) + "`");
-                var deepF = DeepAnalyzer.TryLoadCached(!string.IsNullOrEmpty(e.Dump.LocalCopyPath) ? e.Dump.LocalCopyPath : e.Dump.FullPath);
+                var deepF = DeepAnalyzer.Cached(e.Dump);
                 if (deepF != null && deepF.Ok)
                 {
                     sb.AppendLine("- WinDbg bucket: `" + deepF.BucketId + "`");
@@ -340,8 +345,7 @@ namespace WinCrashDoctor
                 if (e.Dump.StackModules != null && e.Dump.StackModules.Count > 0)
                     sb.Append(" Drivers on the raw stack: ").Append(string.Join(" -> ", e.Dump.StackModules)).Append(".");
                 if (e.Dump.BugCheckParameters != null) sb.Append(" Parameters: ").Append(string.Join(", ", e.Dump.BugCheckParameters)).Append(".");
-                string path = !string.IsNullOrEmpty(e.Dump.LocalCopyPath) ? e.Dump.LocalCopyPath : e.Dump.FullPath;
-                var deep = DeepAnalyzer.TryLoadCached(path);
+                var deep = DeepAnalyzer.Cached(e.Dump);
                 if (deep != null && deep.Ok)
                     sb.Append(" WinDbg !analyze: bucket ").Append(deep.BucketId).Append(", symbol ").Append(deep.SymbolName)
                       .Append(", stack: ").Append(string.Join(" | ", deep.StackFrames ?? new List<string>())).Append(".");
