@@ -64,11 +64,13 @@ namespace WinCrashDoctor
             }
             // Windows 11 palette: neutral greys, translucent layers over the acrylic window, one accent.
             // BgShell is the solid window colour when Windows gives no transparency; ToastBg is for opaque flyouts.
+            // BgVeil, over the whole window, then BgLayer, behind the pages, keep only a hint of what is behind: text stays readable.
             if (dark)
             {
                 r["BgShell"]       = Hex("#202020");
-                r["BgLayer"]       = Hex("#263A3A3A");
-                r["BgCard"]        = Hex("#0DFFFFFF");
+                r["BgVeil"]        = Hex("#B3202020");
+                r["BgLayer"]       = Hex("#A6282828");
+                r["BgCard"]        = Hex("#12FFFFFF");
                 r["BgSubtle"]      = Hex("#0FFFFFFF");
                 r["BgInput"]       = Hex("#0FFFFFFF");
                 r["BorderCard"]    = Hex("#17FFFFFF");
@@ -98,7 +100,8 @@ namespace WinCrashDoctor
             else
             {
                 r["BgShell"]       = Hex("#F3F3F3");
-                r["BgLayer"]       = Hex("#40FFFFFF");
+                r["BgVeil"]        = Hex("#B3F3F3F3");
+                r["BgLayer"]       = Hex("#A6F9F9F9");
                 r["BgCard"]        = Hex("#B3FFFFFF");
                 r["BgSubtle"]      = Hex("#0A000000");
                 r["BgInput"]       = Hex("#B3FFFFFF");
@@ -128,7 +131,7 @@ namespace WinCrashDoctor
             }
             UseWindowsAccent(r, dark);
             r["Clear"] = Brushes.Transparent;
-            r["Grain"] = MakeGrain(dark, VisualTreeHelper.GetDpi(win).DpiScaleX);
+            r["Grain"] = MakeGrain(VisualTreeHelper.GetDpi(win).DpiScaleX);
 
             ApplyTitleBarTheme(win, dark);
         }
@@ -159,7 +162,7 @@ namespace WinCrashDoctor
         /// Fine film grain laid over the window material, behind the content. Generated (same tile every time) rather
         /// than shipped as an image, one grain per physical pixel whatever the display scaling.
         /// </summary>
-        private static Brush MakeGrain(bool dark, double scale)
+        private static Brush MakeGrain(double scale)
         {
             const int n = 256;
             var px = new byte[n * n * 4];
@@ -168,7 +171,7 @@ namespace WinCrashDoctor
             {
                 bool white = rnd.Next(2) == 0;
                 px[i] = px[i + 1] = px[i + 2] = (byte)(white ? 255 : 0);
-                px[i + 3] = (byte)rnd.Next(dark == white ? 6 : 13); // the tone close to the background needs more to show
+                px[i + 3] = (byte)rnd.Next(2); // barely there: more than this hurts reading
             }
             var tile = System.Windows.Media.Imaging.BitmapSource.Create(n, n, 96, 96, PixelFormats.Bgra32, null, px, n * 4);
             tile.Freeze();
@@ -195,7 +198,7 @@ namespace WinCrashDoctor
             Brush highlight = SystemColors.HighlightBrush, onHighlight = SystemColors.HighlightTextBrush;
             Brush link = SystemColors.HotTrackBrush, button = SystemColors.ControlBrush;
 
-            r["BgShell"] = window; r["BgLayer"] = window; r["Grain"] = Brushes.Transparent; r["Clear"] = window; r["BgCard"] = window;
+            r["BgShell"] = window; r["BgVeil"] = window; r["BgLayer"] = window; r["Grain"] = Brushes.Transparent; r["Clear"] = window; r["BgCard"] = window;
             r["BgSubtle"] = button; r["BgInput"] = window;
             r["BorderCard"] = text; r["BorderStrong"] = text;
 

@@ -278,10 +278,11 @@ namespace WinCrashDoctor
             var fg = Resources[fgKey] as SolidColorBrush;
             var bg = Resources[bgKey] as SolidColorBrush;
             if (fg == null || bg == null) { low.Add(fgKey + "/" + bgKey + " absent"); return; }
-            // Translucent layers: window, content layer, card, then the surface itself. The window is the solid colour, or
+            // Translucent layers: window, veil, content layer, card, then the surface itself. The window is the solid colour, or
             // the acrylic at its worst: over a black desktop in light mode, over a white one in dark mode.
-            foreach (Color window in new[] { ((SolidColorBrush)Resources["BgShell"]).Color, ThemeManager.IsDark ? Color.FromRgb(0x33, 0x33, 0x33) : Color.FromRgb(0xD6, 0xD6, 0xD6) })
+            foreach (Color behind in new[] { ((SolidColorBrush)Resources["BgShell"]).Color, ThemeManager.IsDark ? Color.FromRgb(0x33, 0x33, 0x33) : Color.FromRgb(0xD6, 0xD6, 0xD6) })
             {
+                Color window = Over(((SolidColorBrush)Resources["BgVeil"]).Color, behind);
                 Color layer = Over(((SolidColorBrush)Resources["BgLayer"]).Color, window);
                 Color card = Over(((SolidColorBrush)Resources["BgCard"]).Color, layer);
                 Color back = bgKey == "BgShell" ? window : bgKey == "BgLayer" ? layer : bgKey == "BgCard" ? card : Over(bg.Color, card);

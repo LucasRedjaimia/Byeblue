@@ -525,7 +525,8 @@ namespace WinCrashDoctor
             shell.Children.Add(canvas);
 
             _rootGrid = new Grid();
-            // Window material: the acrylic as Windows draws it, and a fine grain.
+            // Window material: the acrylic as Windows draws it, a veil that calms it down, and a very light grain.
+            _rootGrid.Children.Add(ResBg(new Border { IsHitTestVisible = false }, "BgVeil"));
             _rootGrid.Children.Add(ResBg(new Border { IsHitTestVisible = false }, "Grain"));
             _rootGrid.Children.Add(shell);
             _rootGrid.Children.Add(BuildToastHost());
