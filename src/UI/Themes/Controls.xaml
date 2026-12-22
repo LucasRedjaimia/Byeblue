@@ -11,7 +11,7 @@
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Margin="-2" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource FocusRing}" SnapsToDevicePixels="True"/>
+                    <Border Margin="-2" CornerRadius="6" BorderThickness="2" BorderBrush="{DynamicResource FocusRing}" SnapsToDevicePixels="True"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -26,7 +26,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ComboBoxItem}">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5" Margin="3,1" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4" Margin="3,1" Padding="{TemplateBinding Padding}">
                         <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -51,7 +51,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderCard}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="10,6,8,6"/>
-        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -60,7 +60,7 @@
                 <ControlTemplate TargetType="{x:Type ComboBox}">
                     <Grid>
                         <!-- Keyboard focus ring (the toggle part is not focusable: the ComboBox itself holds the focus) -->
-                        <Border x:Name="Focus" Margin="-3" CornerRadius="9" BorderThickness="2"
+                        <Border x:Name="Focus" Margin="-3" CornerRadius="6" BorderThickness="2"
                                 BorderBrush="{DynamicResource FocusRing}" Visibility="Collapsed" IsHitTestVisible="False"/>
                         <ToggleButton x:Name="ToggleButton"
                                       Focusable="False"
@@ -72,7 +72,7 @@
                                             Background="{DynamicResource BgCard}"
                                             BorderBrush="{DynamicResource BorderCard}"
                                             BorderThickness="1"
-                                            CornerRadius="6">
+                                            CornerRadius="4">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -115,10 +115,10 @@
                                     MinWidth="{TemplateBinding ActualWidth}"
                                     MaxHeight="300"
                                     Margin="0,4,0,0"
-                                    Background="{DynamicResource BgCard}"
+                                    Background="{DynamicResource ToastBg}"
                                     BorderBrush="{DynamicResource BorderStrong}"
                                     BorderThickness="1"
-                                    CornerRadius="7"
+                                    CornerRadius="8"
                                     Padding="2,4">
                                 <ScrollViewer SnapsToDevicePixels="True" VerticalScrollBarVisibility="Auto">
                                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -150,7 +150,7 @@
                         <!-- Keyboard focus ring around the whole track (arrow keys move the thumb) -->
                         <Border x:Name="Focus" Margin="-6,-3" CornerRadius="11" BorderThickness="2"
                                 BorderBrush="{DynamicResource FocusRing}" Visibility="Collapsed" IsHitTestVisible="False"/>
-                        <Border Height="4" CornerRadius="2" Background="{DynamicResource BgSubtle}" VerticalAlignment="Center"/>
+                        <Border Height="4" CornerRadius="2" Background="{DynamicResource BorderStrong}" VerticalAlignment="Center"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Opacity="0" Focusable="False"/>
@@ -164,7 +164,7 @@
                                         <ControlTemplate TargetType="{x:Type Thumb}">
                                             <Ellipse x:Name="ThumbCircle"
                                                      Fill="{DynamicResource Accent}"
-                                                     Stroke="{DynamicResource BgCard}"
+                                                     Stroke="{DynamicResource ToastBg}"
                                                      StrokeThickness="2"/>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
@@ -206,7 +206,7 @@
                                         <Thumb>
                                             <Thumb.Template>
                                                 <ControlTemplate TargetType="{x:Type Thumb}">
-                                                    <Border Background="{DynamicResource BorderStrong}" CornerRadius="4" Margin="1,2"/>
+                                                    <Border Background="{DynamicResource TextMuted}" Opacity="0.55" CornerRadius="2" Margin="3,2"/>
                                                 </ControlTemplate>
                                             </Thumb.Template>
                                         </Thumb>
@@ -225,27 +225,32 @@
          ================================================================ -->
 
     <!-- Shared button template: background + hover/press overlay + keyboard focus ring.
-         Tag can carry a CornerRadius override (defaults to 8). -->
+         Tag can carry a CornerRadius override (defaults to 4). -->
     <ControlTemplate x:Key="DfButtonTemplate" TargetType="{x:Type ButtonBase}">
         <Grid>
             <Border x:Name="Bd"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="8"
+                    CornerRadius="4"
                     SnapsToDevicePixels="True"/>
-            <Border x:Name="Overlay" Background="Transparent" CornerRadius="8"/>
+            <Border x:Name="Overlay" Opacity="0" Background="{DynamicResource HoverOverlay}" CornerRadius="4"/>
             <ContentPresenter Margin="{TemplateBinding Padding}"
                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                               RecognizesAccessKey="True"
                               SnapsToDevicePixels="True"/>
-            <Border x:Name="Focus" Margin="-3" CornerRadius="11" BorderThickness="2"
+            <Border x:Name="Focus" Margin="-3" CornerRadius="6" BorderThickness="2"
                     BorderBrush="{DynamicResource FocusRing}" Visibility="Collapsed" IsHitTestVisible="False"/>
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource HoverOverlay}"/>
+                <Trigger.EnterActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.083"/></Storyboard></BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.167"/></Storyboard></BeginStoryboard>
+                </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource PressOverlay}"/>
@@ -259,20 +264,91 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- Sidebar navigation item -->
-    <ControlTemplate x:Key="DfNavButtonTemplate" TargetType="{x:Type ButtonBase}">
+    <!-- Windows 11 on / off switch, its state written on the left -->
+    <ControlTemplate x:Key="DfSwitchTemplate" TargetType="{x:Type ToggleButton}">
+        <Grid Background="Transparent" MinHeight="32">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+            <Grid Grid.Column="1" Width="40" Height="20" VerticalAlignment="Center">
+                <Border x:Name="Off" CornerRadius="10" BorderThickness="1" Background="{DynamicResource BgSubtle}" BorderBrush="{DynamicResource TextMuted}"/>
+                <Border x:Name="On" CornerRadius="10" Background="{DynamicResource Accent}" Visibility="Hidden"/>
+                <Ellipse x:Name="Knob" Width="12" Height="12" HorizontalAlignment="Left" Margin="4,0,0,0" Fill="{DynamicResource TextSecondary}">
+                    <Ellipse.RenderTransform><TranslateTransform x:Name="Slide" X="0"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Border x:Name="Focus" Margin="-4" CornerRadius="14" BorderThickness="2"
+                        BorderBrush="{DynamicResource FocusRing}" Visibility="Collapsed" IsHitTestVisible="False"/>
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Slide" Storyboard.TargetProperty="X" To="20" Duration="0:0:0.167"/></Storyboard></BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Slide" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.167"/></Storyboard></BeginStoryboard>
+                </Trigger.ExitActions>
+                <Setter TargetName="On" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="Off" Property="Visibility" Value="Hidden"/>
+                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource OnAccent}"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Knob" Property="Width" Value="14"/>
+                <Setter TargetName="Knob" Property="Height" Value="14"/>
+                <Setter TargetName="Knob" Property="Margin" Value="3,0,0,0"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Focus" Property="Visibility" Value="Visible"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Tab of a page or a filter: text, with the Windows 11 accent line (BorderBrush) under the active one -->
+    <ControlTemplate x:Key="DfTabTemplate" TargetType="{x:Type ButtonBase}">
         <Grid>
-            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8"/>
-            <Border x:Name="Overlay" Background="Transparent" CornerRadius="8"/>
-            <ContentPresenter Margin="{TemplateBinding Padding}"
-                              HorizontalAlignment="Stretch"
-                              VerticalAlignment="Center"/>
-            <Border x:Name="Focus" CornerRadius="8" BorderThickness="2"
+            <Border x:Name="Overlay" Opacity="0" Background="{DynamicResource HoverOverlay}" CornerRadius="4"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border Width="16" Height="3" CornerRadius="1.5" Background="{TemplateBinding BorderBrush}"
+                    HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+            <Border x:Name="Focus" CornerRadius="4" BorderThickness="2"
                     BorderBrush="{DynamicResource FocusRing}" Visibility="Collapsed" IsHitTestVisible="False"/>
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource HoverOverlay}"/>
+                <Trigger.EnterActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.083"/></Storyboard></BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.167"/></Storyboard></BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Focus" Property="Visibility" Value="Visible"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Sidebar navigation item -->
+    <ControlTemplate x:Key="DfNavButtonTemplate" TargetType="{x:Type ButtonBase}">
+        <Grid>
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4"/>
+            <Border x:Name="Overlay" Opacity="0" Background="{DynamicResource HoverOverlay}" CornerRadius="4"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"/>
+            <Border x:Name="Focus" CornerRadius="4" BorderThickness="2"
+                    BorderBrush="{DynamicResource FocusRing}" Visibility="Collapsed" IsHitTestVisible="False"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.083"/></Storyboard></BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.167"/></Storyboard></BeginStoryboard>
+                </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource PressOverlay}"/>
@@ -346,9 +422,9 @@
 
     <!-- Slim rounded ProgressBar -->
     <Style TargetType="{x:Type ProgressBar}">
-        <Setter Property="Height" Value="6"/>
+        <Setter Property="Height" Value="3"/>
         <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-        <Setter Property="Background" Value="{DynamicResource BgSubtle}"/>
+        <Setter Property="Background" Value="{DynamicResource BorderStrong}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ProgressBar}">
@@ -371,7 +447,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToolTip}">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="9,5">
+                            BorderThickness="1" CornerRadius="4" Padding="9,5">
                         <ContentPresenter/>
                     </Border>
                 </ControlTemplate>

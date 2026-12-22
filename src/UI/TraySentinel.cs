@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.Drawing;
 using System.Reflection;
@@ -9,7 +10,10 @@ namespace WinCrashDoctor
     public class TraySentinel : IDisposable
     {
         private NotifyIcon _notifyIcon;
-        private EventLogWatcher _watcher;
+        private EventLogWatcher _watcher, _appWatcher;
+        /// <summary>Last notification per program (UI thread only).</summary>
+        private readonly Dictionary<string, DateTime> _appAlerts = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        private static readonly TimeSpan SameAppPause = TimeSpan.FromHours(1);
         private ToolStripMenuItem _miOpen;
         private ToolStripMenuItem _miScan;
         private ToolStripMenuItem _miExit;
@@ -46,6 +50,7 @@ namespace WinCrashDoctor
 
             if (enabled)
             {
+                WindowsToast.Register();
                 EnsureTrayCreated();
                 _notifyIcon.Visible = true;
                 StartEventWatcher();
@@ -53,6 +58,7 @@ namespace WinCrashDoctor
             else
             {
                 StopEventWatcher();
+                WindowsToast.Unregister();
                 if (_notifyIcon != null)
                     _notifyIcon.Visible = false;
             }
@@ -69,20 +75,23 @@ namespace WinCrashDoctor
         }
 
         /// <summary>
-        /// Windows 10/11 shows tray balloon tips as native toast notifications (Action Center).
-        /// <paramref name="onClick"/> runs when the user clicks it.
+        /// A Windows notification, or the balloon of the tray icon when Windows refuses it.
+        /// A click runs <paramref name="navCommand"/> (null: just opens the window).
         /// </summary>
-        public void Notify(string title, string message, bool warning, Action onClick)
+        public void Notify(string title, string message, string navCommand)
         {
             if (_disposed || _notifyIcon == null || !_notifyIcon.Visible) return;
-            _pendingClick = onClick;
-            _notifyIcon.ShowBalloonTip(8000, title, message, warning ? ToolTipIcon.Warning : ToolTipIcon.Info);
+            Log.Info("Notification: " + title);
+            if (WindowsToast.Show(title, message, navCommand)) return;
+            _pendingClick = navCommand == null || _onNavigate == null ? (Action)null : () => _onNavigate(navCommand);
+            _notifyIcon.ShowBalloonTip(8000, title, message, ToolTipIcon.Warning);
         }
 
         public void ShowMinimizedHintOnce()
         {
             if (_disposed || _minimizedHintShown || _notifyIcon == null || !_notifyIcon.Visible) return;
             _minimizedHintShown = true;
+            _pendingClick = null;
             _notifyIcon.ShowBalloonTip(
                 2800,
                 "Byeblue",
@@ -129,11 +138,11 @@ namespace WinCrashDoctor
             _notifyIcon.DoubleClick += (s, e) => { if (_onOpenRequested != null) _onOpenRequested(); };
             _notifyIcon.BalloonTipClicked += (s, e) =>
             {
+                // Kept after the banner is gone: the notification can still be clicked in the notification centre.
                 var a = _pendingClick ?? _onOpenRequested;
                 _pendingClick = null;
                 if (a != null) a();
             };
-            _notifyIcon.BalloonTipClosed += (s, e) => _pendingClick = null;
 
             RefreshMenuLocalization();
         }
@@ -189,20 +198,61 @@ namespace WinCrashDoctor
                 _watcher.Enabled = true;
             }
             catch (Exception ex) { Log.Warn(ex); }
+            try
+            {
+                _appWatcher = new EventLogWatcher(new EventLogQuery("Application", PathType.LogName, DiagnosticsEngine.AppCrashQuery));
+                _appWatcher.EventRecordWritten += OnAppCrashWritten;
+                _appWatcher.Enabled = true;
+            }
+            catch (Exception ex) { Log.Warn(ex, "Application log watch"); }
         }
 
         private void StopEventWatcher()
         {
-            if (_watcher != null)
+            foreach (EventLogWatcher w in new[] { _watcher, _appWatcher })
             {
+                if (w == null) continue;
                 try
                 {
-                    _watcher.Enabled = false;
-                    _watcher.Dispose();
+                    w.Enabled = false;
+                    w.Dispose();
                 }
                 catch (Exception ex) { Log.Warn(ex); }
-                _watcher = null;
             }
+            _watcher = _appWatcher = null;
+        }
+
+        /// <summary>A program crashed or froze (thread-pool thread).</summary>
+        private void OnAppCrashWritten(object sender, EventRecordWrittenEventArgs e)
+        {
+            try
+            {
+                if (_disposed || e.EventRecord == null) return;
+                CrashEventItem crash;
+                using (e.EventRecord) crash = DiagnosticsEngine.ReadAppCrash(e.EventRecord, false);
+                if (crash != null) _dispatcher.BeginInvoke(new Action(() => ShowAppCrash(crash)));
+            }
+            catch (Exception ex) { Log.Warn(ex); }
+        }
+
+        /// <summary>UI thread. A click opens that crash.</summary>
+        private void ShowAppCrash(CrashEventItem crash)
+        {
+            if (_disposed || !IsEnabled || !TakeAppTurn(_appAlerts, crash.Source, DateTime.UtcNow)) return;
+            string cmd = "nav:crash:" + new CrashEntry { Event = crash }.Key;
+            Notify(
+                Localizer.F(crash.CodeOrId.StartsWith("Hang", StringComparison.Ordinal) ? "sentinel.app_froze" : "sentinel.app_crashed", crash.Source),
+                Localizer.S("sentinel.click_to_see_the_analysis"),
+                cmd);
+        }
+
+        /// <summary>One notification per program and per hour: a program that crashes in a loop must not flood the user.</summary>
+        internal static bool TakeAppTurn(Dictionary<string, DateTime> last, string app, DateTime nowUtc)
+        {
+            DateTime before;
+            if (last.TryGetValue(app ?? "", out before) && nowUtc - before < SameAppPause) return false;
+            last[app ?? ""] = nowUtc;
+            return true;
         }
 
         private void OnSystemEventWritten(object sender, EventRecordWrittenEventArgs e)
@@ -257,8 +307,7 @@ namespace WinCrashDoctor
                 if (_disposed || _notifyIcon == null || !_notifyIcon.Visible) return;
                 if ((DateTime.Now - _lastAlertTime).TotalSeconds < 6) return;
                 _lastAlertTime = DateTime.Now;
-                _pendingClick = ClickActionFor(kind);
-                _notifyIcon.ShowBalloonTip(6000, title, msg, ToolTipIcon.Warning);
+                Notify(title, msg, NavCommandFor(kind));
             }
             catch (Exception ex) { Log.Warn(ex); }
         }

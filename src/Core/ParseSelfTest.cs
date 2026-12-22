@@ -164,6 +164,7 @@ namespace WinCrashDoctor
             Encoding.Unicode.GetBytes("game.exe").CopyTo(app, 0x304);
             PutU64(app, 0x100 + 24, 0x10010);
             r = Analyze(dir, "app.dmp", app);
+            expect("MDMP : explication en clair, sans nom de champ technique", r != null && Localizer.RenderEn(r.HumanExplanationEn).StartsWith("game.exe crashed in its own code. ", StringComparison.Ordinal));
             expect("MDMP : adresse dans le module, module désigné", r != null && r.Certainty == CulpritCertainty.Proven && r.PrimaryCulpritModule == "game.exe");
             PutU64(app, 0x100 + 24, 0x90000);
             r = Analyze(dir, "app2.dmp", app);
@@ -215,6 +216,11 @@ namespace WinCrashDoctor
             expect("WinDbg : mémoire corrompue, aucun coupable", m.PrimaryCulpritModule == "" && says(m, "windbg_corruption"));
             m = after(0xD1, "byetestnet.sys", CulpritCertainty.Proven, "Unknown_Image");
             expect("WinDbg : sans réponse, l'analyse de l'appli reste", !m.FromWinDbg && m.ProvenModule() == "byetestnet.sys" && m.CulpritEvidenceEn == "avant");
+            var crash = new MinidumpReportItem { BugCheckOrException = "0xC0000005", DumpType = "Application / GPU (MDMP)", ProcessName = "jeu.exe", PrimaryCulpritModule = "ntdll.dll", Certainty = CulpritCertainty.Proven };
+            DeepAnalyzer.Apply(crash, read("clr.dll"));
+            var shown = new CrashEntry { Dump = crash, Event = new CrashEventItem { Category = CrashCategory.AppCrash, Source = "jeu.exe", SummaryFr = "ntdll.dll", SummaryEn = "ntdll.dll" } };
+            expect("WinDbg : titre du crash d'application avec son module", shown.Title.Contains("clr.dll") && shown.Title.Contains("jeu.exe") && !shown.Title.Contains("ntdll"));
+            expect("WinDbg : explication du crash d'application en clair", Localizer.RenderEn(crash.HumanExplanationEn).StartsWith("jeu.exe crashed in clr.dll. It tried to use memory", StringComparison.Ordinal));
             var failed = read("nvlddmkm.sys");
             failed.Ok = false;
             var own2 = new MinidumpReportItem { PrimaryCulpritModule = "byetestnet.sys", Certainty = CulpritCertainty.Lead };

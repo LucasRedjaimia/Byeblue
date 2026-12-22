@@ -49,7 +49,7 @@ namespace WinCrashDoctor
         private TraySentinel _traySentinel;
         private bool _sentinelEnabled = false;
         private bool _forceExit = false;
-        private Button _btnSentinelToggle;
+        private System.Windows.Controls.Primitives.ToggleButton _btnSentinelToggle;
 
         // Fixes Header Extra Buttons
         private Button _btnCreateRestorePt;
@@ -59,13 +59,7 @@ namespace WinCrashDoctor
         {
             _sentinelEnabled = initialEnabled;
             _traySentinel = new TraySentinel(
-                onOpen: () => Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    Show();
-                    if (WindowState == WindowState.Minimized)
-                        WindowState = WindowState.Normal;
-                    Activate();
-                })),
+                onOpen: () => Dispatcher.BeginInvoke(new Action(BringBack)),
                 onRescan: () => Dispatcher.BeginInvoke(new Action(() =>
                 {
                     // First Show() of a tray-started window raises Loaded, which scans already:
@@ -90,6 +84,15 @@ namespace WinCrashDoctor
             }
         }
 
+        /// <summary>Shows the window again, from the notification area or a minimized state (UI thread).</summary>
+        internal void BringBack()
+        {
+            Show();
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            Activate();
+        }
+
         private void ToggleSentinel()
         {
             _sentinelEnabled = !_sentinelEnabled;
@@ -99,9 +102,14 @@ namespace WinCrashDoctor
             UpdateSentinelButtonVisual();
             SaveCurrentPreferences();
 
+            // A blue screen can only be announced after the restart if Byeblue starts with Windows.
+            bool starts = Autostart.IsEnabled == _sentinelEnabled || Autostart.Set(_sentinelEnabled);
+            RefreshAutostartVisual();
+
             SetToast(
                 _sentinelEnabled
-                    ? Localizer.S("health.sentinel_enabled_background_tray_monitor")
+                    ? Localizer.S("health.sentinel_enabled_background_tray_monitor") + " "
+                        + Localizer.S(starts ? "sentinel.dump_finder_will_start_with_windows" : "sentinel.could_not_change_automatic_start")
                     : Localizer.S("health.sentinel_disabled"),
                 _sentinelEnabled ? "SuccessFg" : "TextMuted");
         }
@@ -110,14 +118,8 @@ namespace WinCrashDoctor
         {
             if (_btnSentinelToggle == null) return;
 
-            string label = _sentinelEnabled
-                ? Localizer.S("health.sentinel_active")
-                : Localizer.S("health.sentinel_off");
-
-            _btnSentinelToggle.Content = label;
-            _btnSentinelToggle.SetResourceReference(Button.BackgroundProperty, _sentinelEnabled ? "SuccessSoftBg" : "BgCard");
-            _btnSentinelToggle.SetResourceReference(Button.ForegroundProperty, _sentinelEnabled ? "SuccessFg" : "TextSecondary");
-            _btnSentinelToggle.SetResourceReference(Button.BorderBrushProperty, _sentinelEnabled ? "SuccessBorder" : "BorderCard");
+            _btnSentinelToggle.IsChecked = _sentinelEnabled;
+            _btnSentinelToggle.Content = Localizer.S(_sentinelEnabled ? "sentinel.on" : "sentinel.off");
 
             if (_traySentinel != null)
                 _traySentinel.RefreshMenuLocalization();
@@ -140,8 +142,8 @@ namespace WinCrashDoctor
             hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             StackPanel left = new StackPanel { Margin = new Thickness(0, 0, 14, 0) };
-            _lblHealthTitle = ResFg(new TextBlock { FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
-            _lblHealthSub = ResFg(new TextBlock { FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
+            _lblHealthTitle = ResFg(new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
+            _lblHealthSub = ResFg(new TextBlock { FontSize = 14, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
             left.Children.Add(_lblHealthTitle);
             left.Children.Add(_lblHealthSub);
             Grid.SetColumn(left, 0);
@@ -149,17 +151,14 @@ namespace WinCrashDoctor
 
             StackPanel seg = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             _btnHealthSubHw = CreateFlatButton("", "Accent", "OnAccent", "Accent", new Thickness(12, 6, 12, 6), 12.2);
-            _btnHealthSubHw.FontWeight = FontWeights.SemiBold;
             _btnHealthSubHw.Margin = new Thickness(0, 0, 6, 0);
             _btnHealthSubHw.Click += (s, e) => SwitchHealthSubTab(0);
 
             _btnHealthSubConf = CreateFlatButton("", "BgCard", "TextSecondary", "BorderCard", new Thickness(12, 6, 12, 6), 12.2);
-            _btnHealthSubConf.FontWeight = FontWeights.SemiBold;
             _btnHealthSubConf.Margin = new Thickness(0, 0, 6, 0);
             _btnHealthSubConf.Click += (s, e) => SwitchHealthSubTab(1);
 
             _btnHealthSubSys = CreateFlatButton("", "BgCard", "TextSecondary", "BorderCard", new Thickness(12, 6, 12, 6), 12.2);
-            _btnHealthSubSys.FontWeight = FontWeights.SemiBold;
             _btnHealthSubSys.Click += (s, e) => SwitchHealthSubTab(2);
 
             seg.Children.Add(_btnHealthSubHw);
@@ -176,12 +175,12 @@ namespace WinCrashDoctor
 
             _hwAdminBanner = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(14, 10, 14, 10),
                 Margin = new Thickness(0, 0, 0, 10),
                 Visibility = Visibility.Collapsed
-            }, "AccentSoftBg"), "BorderStrong");
+            }, "BgCard"), "BorderCard");
 
             Grid bannerGrid = new Grid();
             bannerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -197,7 +196,6 @@ namespace WinCrashDoctor
             bannerGrid.Children.Add(_lblHwAdminHint);
 
             _btnHwAdminScan = CreateFlatButton("", "Accent", "OnAccent", "Accent", new Thickness(12, 5, 12, 5), 11.8);
-            _btnHwAdminScan.FontWeight = FontWeights.SemiBold;
             _btnHwAdminScan.VerticalAlignment = VerticalAlignment.Center;
             _btnHwAdminScan.Click += OnRunAdminDeepScanClick;
             Grid.SetColumn(_btnHwAdminScan, 1);
@@ -299,61 +297,29 @@ namespace WinCrashDoctor
             if (item == null) return new Border();
 
             HealthLevel level = item.Level;
-            string bBg = "BgSubtle", bFg = "TextSecondary", bBd = "BorderCard", cardBd = "BorderCard";
-            switch (level)
-            {
-                case HealthLevel.Good:
-                    bBg = "SuccessSoftBg"; bFg = "SuccessFg"; bBd = "SuccessBorder"; break;
-                case HealthLevel.Warning:
-                    bBg = "WarnSoftBg"; bFg = "WarnFg"; bBd = "WarnBorder"; cardBd = "WarnBorder"; break;
-                case HealthLevel.Critical:
-                    bBg = "DangerSoftBg"; bFg = "DangerFg"; bBd = "DangerFg"; cardBd = "DangerFg"; break;
-                case HealthLevel.Info:
-                    bBg = "AccentSoftBg"; bFg = "AccentText"; bBd = "BorderCard"; break;
-            }
+            string bFg = level == HealthLevel.Good ? "SuccessFg" : level == HealthLevel.Warning ? "WarnFg" : level == HealthLevel.Critical ? "DangerFg" : "TextMuted";
 
             Border card = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
-                Padding = new Thickness(16, 13, 16, 13),
-                Margin = new Thickness(0, 0, 0, 10)
-            }, "BgCard"), cardBd);
+                Padding = new Thickness(18, 14, 18, 14),
+                Margin = new Thickness(0, 0, 0, 4)
+            }, "BgCard"), "BorderCard");
 
             StackPanel sp = new StackPanel();
             Grid top = new Grid();
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            WrapPanel titleRow = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-            titleRow.Children.Add(ResBg(new Border
-            {
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(7, 2, 7, 2),
-                Margin = new Thickness(0, 0, 9, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = ResFg(new TextBlock { Text = item.Tag, FontSize = 11, FontWeight = FontWeights.Bold }, "AccentText")
-            }, "AccentSoftBg"));
-
-            titleRow.Children.Add(ResFg(new TextBlock
-            {
-                Text = item.Title,
-                FontSize = 13,
-                FontWeight = FontWeights.SemiBold,
-                VerticalAlignment = VerticalAlignment.Center
-            }, "TextPrimary"));
+            StackPanel titleRow = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            titleRow.Children.Add(ResFg(new TextBlock { Text = item.Title, FontSize = 14, TextWrapping = TextWrapping.Wrap }, "TextPrimary"));
+            titleRow.Children.Add(ResFg(new TextBlock { Text = item.Tag, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
 
             Grid.SetColumn(titleRow, 0);
             top.Children.Add(titleRow);
 
-            Border badge = ResBorder(ResBg(new Border
-            {
-                CornerRadius = new CornerRadius(6),
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(8, 2, 8, 2),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = ResFg(new TextBlock { Text = Localizer.HealthBadgeText(level), FontSize = 11, FontWeight = FontWeights.SemiBold }, bFg)
-            }, bBg), bBd);
+            TextBlock badge = ResFg(new TextBlock { Text = Localizer.HealthBadgeText(level), FontSize = 12, Margin = new Thickness(12, 2, 0, 0) }, bFg);
             Grid.SetColumn(badge, 1);
             top.Children.Add(badge);
             sp.Children.Add(top);
@@ -361,10 +327,8 @@ namespace WinCrashDoctor
             sp.Children.Add(ResFg(new TextBlock
             {
                 Text = item.ValueSummary,
-                FontFamily = new FontFamily("Consolas"),
-                FontSize = 13,
-                FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, 7, 0, 4),
+                FontSize = 14,
+                Margin = new Thickness(0, 10, 0, 2),
                 TextWrapping = TextWrapping.Wrap
             }, "TextPrimary"));
 
@@ -387,20 +351,7 @@ namespace WinCrashDoctor
                 // 1. In-App Remediation Button or "Already Applied" badge
                 if (item.InAppFixApplied)
                 {
-                    Border appliedBadge = ResBorder(ResBg(new Border
-                    {
-                        CornerRadius = new CornerRadius(6),
-                        BorderThickness = new Thickness(1),
-                        Padding = new Thickness(10, 5, 10, 5),
-                        Margin = new Thickness(0, 0, 8, 4),
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Child = ResFg(new TextBlock
-                        {
-                            Text = Localizer.S("health.optimized_in_app"),
-                            FontSize = 11,
-                            FontWeight = FontWeights.SemiBold
-                        }, "SuccessFg")
-                    }, "SuccessSoftBg"), "SuccessBorder");
+                    TextBlock appliedBadge = ResFg(new TextBlock { Text = Localizer.S("health.optimized_in_app"), FontSize = 12, Margin = new Thickness(0, 0, 12, 4), VerticalAlignment = VerticalAlignment.Center }, "SuccessFg");
                     actionsRow.Children.Add(appliedBadge);
                 }
                 else if (hasInAppFix)
@@ -409,7 +360,6 @@ namespace WinCrashDoctor
                         item.InAppFixLabel ?? Localizer.S("health.fix_in_app"),
                         "Accent", "OnAccent", "Accent",
                         new Thickness(12, 6, 12, 6), 11.5);
-                    btnFix.FontWeight = FontWeights.SemiBold;
                     btnFix.Margin = new Thickness(0, 0, 8, 4);
                     btnFix.Click += (s, e) => ExecuteInAppHealthFix(item, s);
                     actionsRow.Children.Add(btnFix);
@@ -422,14 +372,13 @@ namespace WinCrashDoctor
                 {
                     btnGuide = CreateFlatButton(
                         Localizer.S("health.learn_more"),
-                        "BgSubtle", "TextPrimary", "BorderCard",
+                        "BgCard", "TextPrimary", "BorderCard",
                         new Thickness(11, 6, 11, 6), 11.5);
-                    btnGuide.FontWeight = FontWeights.SemiBold;
                     btnGuide.Margin = new Thickness(0, 0, 8, 4);
 
                     guideDrawer = ResBorder(ResBg(new Border
                     {
-                        CornerRadius = new CornerRadius(8),
+                        CornerRadius = new CornerRadius(4),
                         BorderThickness = new Thickness(1),
                         Padding = new Thickness(14, 12, 14, 12),
                         Margin = new Thickness(0, 8, 0, 2),
@@ -443,7 +392,7 @@ namespace WinCrashDoctor
                         {
                             Text = item.GuideTitle,
                             FontSize = 12,
-                            FontWeight = FontWeights.Bold,
+                            FontWeight = FontWeights.SemiBold,
                             Margin = new Thickness(0, 0, 0, 6)
                         }, "TextPrimary"));
                     }
@@ -476,7 +425,7 @@ namespace WinCrashDoctor
                 {
                     Button btnQuick = CreateFlatButton(
                         item.QuickActionLabel,
-                        "BgSubtle", "TextSecondary", "BorderCard",
+                        "BgCard", "TextPrimary", "BorderCard",
                         new Thickness(11, 6, 11, 6), 11.5);
                     btnQuick.FontWeight = FontWeights.Normal;
                     btnQuick.Margin = new Thickness(0, 0, 8, 4);
@@ -699,6 +648,7 @@ namespace WinCrashDoctor
                         res.Minidumps = res.Minidumps.OrderByDescending(d => d.CrashTime).ToList();
                     }
 
+                    res.CountEvents();
                     DiagnosticsEngine.BuildSmartDiagnosis(res); // the dumps just read can contradict "stable"
                     // A rescan may have replaced the result during the hardware probe.
                     if (ReferenceEquals(res, _lastResult)) RenderScanResult(res);

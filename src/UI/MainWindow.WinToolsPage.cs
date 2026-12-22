@@ -50,8 +50,8 @@ namespace WinCrashDoctor
             hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             StackPanel left = new StackPanel { Margin = new Thickness(0, 0, 14, 0) };
-            _lblWinToolsMainTitle = ResFg(new TextBlock { FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
-            _lblWinToolsMainSub = ResFg(new TextBlock { FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
+            _lblWinToolsMainTitle = ResFg(new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
+            _lblWinToolsMainSub = ResFg(new TextBlock { FontSize = 14, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
             left.Children.Add(_lblWinToolsMainTitle);
             left.Children.Add(_lblWinToolsMainSub);
             Grid.SetColumn(left, 0);
@@ -69,7 +69,6 @@ namespace WinCrashDoctor
             ScrollViewer sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             StackPanel contentStack = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
 
-            string[] catIcons = new[] { Glyph.Diagnostic, Glyph.Component, Glyph.Lightning, Glyph.Shield };
             int[][] catTools = new int[][]
             {
                 new int[] { 0, 1 },       // Cat 0: Crashs & Fiabilité
@@ -81,20 +80,13 @@ namespace WinCrashDoctor
             for (int c = 0; c < 4; c++)
             {
                 int catIdx = c;
-                Border card = ResBorder(ResBg(new Border
-                {
-                    CornerRadius = new CornerRadius(12),
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(16, 14, 16, 14),
-                    Margin = new Thickness(0, 0, 0, 12)
-                }, "BgCard"), "BorderCard");
+                Border card = new Border { Margin = new Thickness(0, 0, 0, 20) };
 
                 StackPanel cardInner = new StackPanel();
 
                 // Category Title Row
                 StackPanel catTitleRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
-                TextBlock catIcon = ResFg(Ds.Icon(catIcons[c], 15), "AccentText"); catIcon.Margin = new Thickness(0, 0, 9, 0); catTitleRow.Children.Add(catIcon);
-                _lblWinToolCatHeaders[c] = ResFg(new TextBlock { FontSize = 13, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary");
+                _lblWinToolCatHeaders[c] = ResFg(new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary");
                 catTitleRow.Children.Add(_lblWinToolCatHeaders[c]);
                 cardInner.Children.Add(catTitleRow);
 
@@ -108,26 +100,25 @@ namespace WinCrashDoctor
 
                     Border itemBd = ResBorder(ResBg(new Border
                     {
-                        CornerRadius = new CornerRadius(8),
+                        CornerRadius = new CornerRadius(4),
                         BorderThickness = new Thickness(1),
-                        Padding = new Thickness(12, 10, 12, 10),
-                        Margin = new Thickness((t % 2 == 0) ? 0 : 5, 0, (t % 2 == 0) ? 5 : 0, 8)
-                    }, "BgSubtle"), "BorderCard");
+                        Padding = new Thickness(16, 12, 14, 12),
+                        Margin = new Thickness((t % 2 == 0) ? 0 : 2, 0, (t % 2 == 0) ? 2 : 0, 4)
+                    }, "BgCard"), "BorderCard");
 
                     Grid itemGrid = new Grid();
                     itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                     itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
                     StackPanel itemText = new StackPanel { Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-                    _lblWinToolItemTitles[toolIdx] = ResFg(new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold }, "TextPrimary");
-                    _lblWinToolItemDescs[toolIdx] = ResFg(new TextBlock { FontSize = 11, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
+                    _lblWinToolItemTitles[toolIdx] = ResFg(new TextBlock { FontSize = 14 }, "TextPrimary");
+                    _lblWinToolItemDescs[toolIdx] = ResFg(new TextBlock { FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
                     itemText.Children.Add(_lblWinToolItemTitles[toolIdx]);
                     itemText.Children.Add(_lblWinToolItemDescs[toolIdx]);
                     Grid.SetColumn(itemText, 0);
                     itemGrid.Children.Add(itemText);
 
-                    Button btnLaunch = CreateFlatButton("Ouvrir ↗", "BgCard", "AccentText", "BorderStrong", new Thickness(12, 6, 12, 6), 11.5);
-                    btnLaunch.FontWeight = FontWeights.SemiBold;
+                    Button btnLaunch = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(12, 6, 12, 6), 11.5);
                     btnLaunch.VerticalAlignment = VerticalAlignment.Center;
                     btnLaunch.Click += (s, e) => ExecuteWindowsTool(toolIdx);
                     _btnWinToolLaunch[toolIdx] = btnLaunch;

@@ -69,6 +69,30 @@ namespace WinCrashDoctor.Detection
             expect("verdict : dump d'écran bleu de ce PC, pas « stable »", !stableWith(dump(MinidumpAnalyzer.KernelDumpFolder + @"\a.dmp", 0x7E, "System")));
             expect("verdict : dump ouvert à la main (autre PC) sans effet", stableWith(dump(@"D:\envoi\a.dmp", 0x7E, "System")));
 
+            // A blue screen known only from its dump weighs like any other, once
+            Func<CrashEventItem[], MinidumpReportItem[], ScanResult> scan = (evs, dumps) =>
+            {
+                var res = new ScanResult { Hardware = new HardwareSummary(), Events = evs.ToList(), Minidumps = dumps.ToList() };
+                res.CountEvents();
+                DiagnosticsEngine.BuildSmartDiagnosis(res);
+                return res;
+            };
+            Func<ScanResult, int> score = res => Stability.Score(res.EventsAndLoneDumps(), now);
+            var ownTdr = dump(MinidumpAnalyzer.KernelDumpFolder + @"\a.dmp", 0x116, "System");
+            var tdrEvent = new CrashEventItem { Timestamp = now, Category = CrashCategory.BSOD, Source = "BugCheck", CodeOrId = "0x00000116" };
+            var alone = scan(new CrashEventItem[0], new[] { ownTdr });
+            expect("score : écran bleu sans événement compté comme les autres", score(alone) < 100 && score(alone) == score(scan(new[] { tdrEvent }, new MinidumpReportItem[0])));
+            expect("verdict : 0x116 sans événement annoncé comme graphique", alone.GpuBsodCount == 1 && alone.DiagnosisTitle == gpuTitle);
+            expect("score : dump et événement liés, un seul écran bleu", scan(new[] { tdrEvent }, new[] { ownTdr }).BsodAndRebootCount == 1);
+            var late = new CrashEventItem { Timestamp = now.AddHours(10), Category = CrashCategory.UnexpectedReboot, Source = "Kernel-Power", CodeOrId = "Event 41" };
+            expect("score : redémarrage noté des heures après le dump, un seul crash", scan(new[] { late }, new[] { ownTdr }).BsodAndRebootCount == 1);
+            var other = new CrashEventItem { Timestamp = now, Category = CrashCategory.BSOD, Source = "BugCheck", CodeOrId = "0x0000007e" };
+            expect("score : deux codes d'arrêt différents, deux écrans bleus", scan(new[] { other }, new[] { ownTdr }).BsodAndRebootCount == 2);
+            expect("score : dump d'un autre PC sans effet", score(scan(new CrashEventItem[0], new[] { dump(@"D:\envoi\a.dmp", 0x116, "System") })) == 100);
+            var old = dump(MinidumpAnalyzer.KernelDumpFolder + @"\old.dmp", 0x116, "System");
+            old.CrashTime = now.AddDays(-60);
+            expect("compteurs : dump antérieur à la période ignoré", CrashCatalog.BlueScreensWithoutEvent(new ScanResult { FilterStartTime = now.AddDays(-30), Minidumps = new System.Collections.Generic.List<MinidumpReportItem> { old } }).Count == 0);
+
             // Event / dump links: same program, same stop code
             Func<CrashEventItem, MinidumpReportItem, bool> linked = (ev, d) => CrashCatalog.Build(new ScanResult
             {

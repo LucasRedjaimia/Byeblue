@@ -53,7 +53,7 @@ namespace WinCrashDoctor
         private ReportData BuildReportData()
         {
             if (_lastResult == null) return null;
-            var window = (_lastResult.Events ?? new System.Collections.Generic.List<CrashEventItem>())
+            var window = _lastResult.EventsAndLoneDumps()
                 .Where(e => (DateTime.Now - e.Timestamp).TotalDays <= Stability.WindowDays).ToList();
             return new ReportData
             {

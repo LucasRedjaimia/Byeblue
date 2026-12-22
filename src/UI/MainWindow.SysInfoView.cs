@@ -32,11 +32,11 @@ namespace WinCrashDoctor
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
-            _btnSysRefresh = CreateFlatButton("", "BgSubtle", "TextPrimary", "BorderCard", new Thickness(10, 5, 10, 5), 12);
+            _btnSysRefresh = CreateFlatButton("", "BgCard", "TextPrimary", "BorderCard", new Thickness(10, 5, 10, 5), 12);
             _btnSysRefresh.Margin = new Thickness(0, 0, 8, 0);
             _btnSysRefresh.Click += (s, e) => { _sysInfo = null; EnsureSysInfo(); };
             bar.Children.Add(_btnSysRefresh);
-            _btnSysCopy = CreateFlatButton("", "BgSubtle", "AccentText", "BorderCard", new Thickness(10, 5, 10, 5), 12);
+            _btnSysCopy = CreateFlatButton("", "BgCard", "TextPrimary", "BorderCard", new Thickness(10, 5, 10, 5), 12);
             _btnSysCopy.Margin = new Thickness(0, 0, 12, 0);
             _btnSysCopy.Click += (s, e) =>
             {

@@ -18,7 +18,6 @@ namespace WinCrashDoctor
         private Button _btnHomeExport;
 
         private Border _homeHero;
-        private ScoreRing _scoreRing;
         private TextBlock _lblScoreValue;
         private TextBlock _lblScoreCaption;
         private Border _homeLevelPill;
@@ -46,45 +45,45 @@ namespace WinCrashDoctor
         {
             return ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
                 Padding = padding,
                 Margin = margin
             }, "BgCard"), "BorderCard");
         }
 
+        /// <summary>Short status next to a title: coloured text, no badge behind it.</summary>
         private Border MakePill(string text, string bgKey, string fgKey)
         {
-            return ResBg(new Border
+            return new Border
             {
-                CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(9, 2, 9, 3),
+                Padding = new Thickness(0, 0, 8, 0),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
-                Child = ResFg(new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold }, fgKey)
-            }, bgKey);
+                Child = ResFg(new TextBlock { Text = text, FontSize = 12 }, fgKey == "AccentText" ? "TextSecondary" : fgKey)
+            };
         }
 
-        private Border MakeIconTile(string glyph, string bgKey, string fgKey, double size = 32)
+        /// <summary>Leading icon of a row. Colour is kept for what is wrong; everything else stays neutral.</summary>
+        private Border MakeIconTile(string glyph, string bgKey, string fgKey, double size = 28)
         {
-            return ResBg(new Border
+            return new Border
             {
                 Width = size,
                 Height = size,
-                CornerRadius = new CornerRadius(9),
                 VerticalAlignment = VerticalAlignment.Center,
-                Child = ResFg(Ds.Icon(glyph, 14), fgKey)
-            }, bgKey);
+                Child = ResFg(Ds.Icon(glyph, size > 32 ? size * 0.6 : 16), fgKey == "AccentText" ? "TextSecondary" : fgKey)
+            };
         }
 
         private TextBlock MakeSectionTitle()
         {
-            return ResFg(new TextBlock { FontSize = 15, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary");
+            return ResFg(new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary");
         }
 
         private Button MakeLinkButton(Action onClick)
         {
-            Button b = CreateFlatButton("", "BgCard", "AccentText", "BgCard", new Thickness(8, 3, 8, 3), 12);
+            Button b = CreateFlatButton("", "Clear", "AccentText", "Clear", new Thickness(8, 3, 8, 3), 12);
             b.BorderThickness = new Thickness(0);
             b.Padding = new Thickness(8, 3, 8, 3);
             b.HorizontalAlignment = HorizontalAlignment.Right;
@@ -107,7 +106,7 @@ namespace WinCrashDoctor
             hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel titles = new StackPanel();
             _lblHomeTitle = ResFg(new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
-            _lblHomeSub = ResFg(new TextBlock { FontSize = 13, Margin = new Thickness(0, 2, 0, 0) }, "TextSecondary");
+            _lblHomeSub = ResFg(new TextBlock { FontSize = 14, Margin = new Thickness(0, 2, 0, 0) }, "TextSecondary");
             titles.Children.Add(_lblHomeTitle);
             titles.Children.Add(_lblHomeSub);
             hdr.Children.Add(titles);
@@ -117,7 +116,7 @@ namespace WinCrashDoctor
             _btnHomeExport.Margin = new Thickness(0, 0, 8, 0);
             _btnHomeExport.Click += (s, e) => ExportHtmlReport();
             actions.Children.Add(_btnHomeExport);
-            _btnRescan = CreatePrimaryButton("", "Accent", "OnAccent", new Thickness(16, 7, 16, 7), 13);
+            _btnRescan = CreateFlatButton("", "BgCard", "TextPrimary", "BorderCard", new Thickness(14, 7, 14, 7), 13);
             _btnRescan.Click += (s, e) => RunScanAsync();
             actions.Children.Add(_btnRescan);
             Grid.SetColumn(actions, 1);
@@ -125,25 +124,20 @@ namespace WinCrashDoctor
             stack.Children.Add(hdr);
 
             // ---- Hero: score + verdict
-            _homeHero = MakeCard(new Thickness(24, 22, 24, 22), new Thickness(0, 0, 0, 16));
+            // Straight on the window material: the number, then what it means.
+            _homeHero = new Border { Margin = new Thickness(0, 14, 0, 36) };
             Grid hero = new Grid();
             hero.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             hero.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            Grid ringHost = new Grid { Width = 128, Height = 128, Margin = new Thickness(0, 0, 26, 0), VerticalAlignment = VerticalAlignment.Center };
-            _scoreRing = new ScoreRing { StrokeWidth = 11 };
-            _scoreRing.SetResourceReference(ScoreRing.TrackBrushProperty, "BgSubtle");
-            _scoreRing.SetResourceReference(ScoreRing.FillBrushProperty, "Accent");
-            ringHost.Children.Add(_scoreRing);
-            StackPanel ringText = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            _lblScoreValue = ResFg(new TextBlock { Text = "—", FontSize = 36, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, HorizontalAlignment = HorizontalAlignment.Center }, "TextPrimary");
-            _lblScoreCaption = ResFg(new TextBlock { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, -2, 0, 0) }, "TextMuted");
-            ringText.Children.Add(_lblScoreValue);
-            ringText.Children.Add(_lblScoreCaption);
-            ringHost.Children.Add(ringText);
-            hero.Children.Add(ringHost);
+            StackPanel number = new StackPanel { MinWidth = 112, Margin = new Thickness(0, 0, 36, 0) };
+            _lblScoreValue = ResFg(new TextBlock { Text = "—", FontSize = 88, FontWeight = FontWeights.Light, FontFamily = Ds.DisplayFont, LineHeight = 88, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, Margin = new Thickness(-4, -8, 0, 0) }, "TextPrimary");
+            _lblScoreCaption = ResFg(new TextBlock { FontSize = 12, Margin = new Thickness(2, 6, 0, 0) }, "TextMuted");
+            number.Children.Add(_lblScoreValue);
+            number.Children.Add(_lblScoreCaption);
+            hero.Children.Add(number);
 
-            StackPanel verdict = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            StackPanel verdict = new StackPanel { MaxWidth = 680, HorizontalAlignment = HorizontalAlignment.Left };
             _homeLevelPill = MakePill("", "BgSubtle", "TextSecondary");
             _lblHomeLevel = (TextBlock)_homeLevelPill.Child;
             StackPanel pills = new StackPanel { Orientation = Orientation.Horizontal };
@@ -157,12 +151,12 @@ namespace WinCrashDoctor
             _homeDeltaPill.Visibility = Visibility.Collapsed;
             pills.Children.Add(_homeDeltaPill);
             verdict.Children.Add(pills);
-            _heroTitle = ResFg(new TextBlock { FontSize = 18, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 9, 0, 5) }, "TextPrimary");
-            _heroBody = ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, MaxHeight = 58, TextTrimming = TextTrimming.WordEllipsis, LineHeight = 19 }, "TextSecondary");
+            _heroTitle = ResFg(new TextBlock { FontSize = 20, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 6) }, "TextPrimary");
+            _heroBody = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, MaxHeight = 63, TextTrimming = TextTrimming.WordEllipsis, LineHeight = 21 }, "TextSecondary");
             verdict.Children.Add(_heroTitle);
             verdict.Children.Add(_heroBody);
             // Hidden until the first scan result: both buttons act on it, and their text depends on it.
-            _heroButtons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0), Visibility = Visibility.Collapsed };
+            _heroButtons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 18, 0, 0), Visibility = Visibility.Collapsed };
             _btnHeroPrimary = CreatePrimaryButton("", "Accent", "OnAccent", new Thickness(16, 7, 16, 7), 13);
             _btnHeroPrimary.Margin = new Thickness(0, 0, 8, 0);
             _btnHeroPrimary.Click += OnHeroPrimaryClick;
@@ -177,7 +171,7 @@ namespace WinCrashDoctor
             stack.Children.Add(_homeHero);
 
             // ---- Timeline
-            Border tlCard = MakeCard(new Thickness(20, 16, 20, 14), new Thickness(0, 0, 0, 16));
+            Border tlCard = new Border { Margin = new Thickness(0, 0, 0, 32) };
             StackPanel tl = new StackPanel();
             Grid tlHdr = new Grid { Margin = new Thickness(0, 0, 0, 10) };
             tlHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -188,8 +182,8 @@ namespace WinCrashDoctor
             Grid.SetColumn(_timelineLegend, 1);
             tlHdr.Children.Add(_timelineLegend);
             tl.Children.Add(tlHdr);
-            _stabilityChart = new StabilityChart { Height = 120 };
-            _stabilityChart.SetResourceReference(StabilityChart.LineBrushProperty, "AccentText");
+            _stabilityChart = new StabilityChart { Height = 132 };
+            _stabilityChart.SetResourceReference(StabilityChart.LineBrushProperty, "BorderStrong");
             _stabilityChart.SetResourceReference(StabilityChart.GridBrushProperty, "BorderCard");
             _stabilityChart.SetResourceReference(StabilityChart.LabelBrushProperty, "TextMuted");
             _stabilityChart.SetResourceReference(StabilityChart.SevereBrushProperty, "DangerFg");
@@ -202,10 +196,10 @@ namespace WinCrashDoctor
             // ---- Lower: actions + recent crashes
             Grid lower = new Grid();
             lower.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            lower.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
+            lower.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
             lower.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            Border actCard = MakeCard(new Thickness(18, 14, 18, 10), new Thickness(0));
+            Border actCard = new Border();
             StackPanel actStack = new StackPanel();
             Grid actHdr = new Grid { Margin = new Thickness(0, 0, 0, 6) };
             actHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -221,7 +215,7 @@ namespace WinCrashDoctor
             actCard.Child = actStack;
             lower.Children.Add(actCard);
 
-            Border recCard = MakeCard(new Thickness(18, 14, 18, 10), new Thickness(0));
+            Border recCard = new Border();
             StackPanel recStack = new StackPanel();
             Grid recHdr = new Grid { Margin = new Thickness(0, 0, 0, 6) };
             recHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -243,10 +237,7 @@ namespace WinCrashDoctor
         private void RefreshHomeLabels()
         {
             if (_lblHomeTitle == null) return;
-            int h = DateTime.Now.Hour;
-            _lblHomeTitle.Text = h >= 18 || h < 5
-                ? Localizer.S("home.good_evening")
-                : Localizer.S("home.hello");
+            _lblHomeTitle.Text = Localizer.S("main_window.home");
             _btnHomeExport.Content = Localizer.S("home.report");
             _btnRescan.Content = Localizer.S("home.scan");
             _lblScoreCaption.Text = Localizer.S("home.100_stability");
@@ -265,7 +256,7 @@ namespace WinCrashDoctor
         private UIElement LegendItem(string brushKey, string text)
         {
             StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 0, 0) };
-            sp.Children.Add(ResBg(new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 1, 6, 0), VerticalAlignment = VerticalAlignment.Center }, brushKey));
+            sp.Children.Add(ResBg(new Border { Width = 4, Height = 12, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 1, 6, 0), VerticalAlignment = VerticalAlignment.Center }, brushKey));
             sp.Children.Add(ResFg(new TextBlock { Text = text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, "TextSecondary"));
             return sp;
         }
@@ -282,7 +273,7 @@ namespace WinCrashDoctor
             DateTime now = DateTime.Now;
             _lblHomeSub.Text = Localizer.F("home.last_scan_0_hh_mm_last", now, res.Hardware.GetProfileBadge());
 
-            var window = (res.Events ?? new List<CrashEventItem>()).Where(e => (now - e.Timestamp).TotalDays <= Stability.WindowDays).ToList();
+            var window = res.EventsAndLoneDumps().Where(e => (now - e.Timestamp).TotalDays <= Stability.WindowDays).ToList();
             int ownScore = Stability.Score(window, now);
             double? winIndex = Reliability.Latest(res.Reliability);
             // Blend with Windows' own reliability index when available (60 % crash analysis, 40 % Windows).
@@ -301,31 +292,27 @@ namespace WinCrashDoctor
             {
                 int d = _homeScore - prev.Score;
                 ((TextBlock)_homeDeltaPill.Child).Text = (d > 0 ? "↑ +" : "↓ ") + d + Localizer.S("home.since") + Localizer.DayMonth(prev.Time);
-                _homeDeltaPill.SetResourceReference(Border.BackgroundProperty, d > 0 ? "SuccessSoftBg" : "DangerSoftBg");
                 ((TextBlock)_homeDeltaPill.Child).SetResourceReference(TextBlock.ForegroundProperty, d > 0 ? "SuccessFg" : "DangerFg");
                 _homeDeltaPill.Visibility = Visibility.Visible;
             }
             else _homeDeltaPill.Visibility = Visibility.Collapsed;
-            _scoreRing.Value = _homeScore;
 
-            string fg, soft, label;
+            string fg, label;
             switch (level)
             {
                 case StabilityLevel.Stable:
-                    fg = "SuccessFg"; soft = "SuccessSoftBg";
+                    fg = "SuccessFg";
                     label = Localizer.S("home.stable");
                     break;
                 case StabilityLevel.Fragile:
-                    fg = "WarnFg"; soft = "WarnSoftBg";
+                    fg = "WarnFg";
                     label = Localizer.S("home.fragile");
                     break;
                 default:
-                    fg = "DangerFg"; soft = "DangerSoftBg";
+                    fg = "DangerFg";
                     label = Localizer.S("home.unstable");
                     break;
             }
-            _scoreRing.SetResourceReference(ScoreRing.FillBrushProperty, fg);
-            _homeLevelPill.SetResourceReference(Border.BackgroundProperty, soft);
             _lblHomeLevel.SetResourceReference(TextBlock.ForegroundProperty, fg);
             _lblHomeLevel.Text = label;
 
@@ -334,7 +321,6 @@ namespace WinCrashDoctor
             if (res.EventLogUnreadable)
             {
                 _lblScoreValue.Text = "—";
-                _scoreRing.Value = 0;
                 _homeDeltaPill.Visibility = Visibility.Collapsed;
             }
 
@@ -384,11 +370,11 @@ namespace WinCrashDoctor
 
                 row.Children.Add(MakeIconTile(GroupGlyph(fix.Group), "AccentSoftBg", "AccentText"));
                 StackPanel t = new StackPanel { Margin = new Thickness(12, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-                t.Children.Add(ResFg(new TextBlock { Text = fix.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
-                t.Children.Add(ResFg(new TextBlock { Text = fix.VendorTag + (fix.CanRestore ? Localizer.S("home.reversible") : ""), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) }, "TextMuted"));
+                t.Children.Add(ResFg(new TextBlock { Text = fix.Title, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
+                t.Children.Add(ResFg(new TextBlock { Text = fix.VendorTag + (fix.CanRestore ? Localizer.S("home.reversible") : ""), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) }, "TextMuted"));
                 Grid.SetColumn(t, 1);
                 row.Children.Add(t);
-                Button apply = CreateFlatButton(Localizer.S("opt_tweaks.apply"), "BgCard", "AccentText", "BorderCard", new Thickness(12, 5, 12, 5), 12);
+                Button apply = CreateFlatButton(Localizer.S("opt_tweaks.apply"), "BgCard", "TextPrimary", "BorderCard", new Thickness(12, 5, 12, 5), 12);
                 apply.VerticalAlignment = VerticalAlignment.Center;
                 apply.Click += (s, e) => ExecuteSingleFix(fixId + "_apply", fixId, s);
                 Grid.SetColumn(apply, 2);
@@ -402,7 +388,7 @@ namespace WinCrashDoctor
         private void RenderHomeRecent(DateTime now)
         {
             _homeRecentList.Children.Clear();
-            var recent = _crashEntries.Take(4).ToList();
+            var recent = _crashEntries.Take(3).ToList();
             if (recent.Count == 0 && _lastResult != null && _lastResult.EventLogUnreadable)
             {
                 _homeRecentList.Children.Add(MakeEmptyLine(Glyph.Info, "WarnFg", Localizer.S("diagnostics_engine.scan_incomplete_title")));
@@ -425,11 +411,11 @@ namespace WinCrashDoctor
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.Children.Add(MakeIconTile(CategoryGlyph(c.Category), bg, fg));
                 StackPanel t = new StackPanel { Margin = new Thickness(12, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-                t.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
-                t.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 11, FontFamily = Ds.MonoFont, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) }, "TextMuted"));
+                t.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
+                t.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) }, "TextMuted"));
                 Grid.SetColumn(t, 1);
                 row.Children.Add(t);
-                TextBlock when = ResFg(new TextBlock { Text = RelativeTime(c.Time, now), FontSize = 11, VerticalAlignment = VerticalAlignment.Center }, "TextMuted");
+                TextBlock when = ResFg(new TextBlock { Text = RelativeTime(c.Time, now), FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, "TextMuted");
                 Grid.SetColumn(when, 2);
                 row.Children.Add(when);
 
@@ -453,7 +439,7 @@ namespace WinCrashDoctor
             TextBlock ic = ResFg(Ds.Icon(glyph, 16), fgKey);
             ic.Margin = new Thickness(0, 0, 10, 0);
             sp.Children.Add(ic);
-            sp.Children.Add(ResFg(new TextBlock { Text = text, FontSize = 13, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, "TextSecondary"));
+            sp.Children.Add(ResFg(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, "TextSecondary"));
             return sp;
         }
 
@@ -490,7 +476,7 @@ namespace WinCrashDoctor
                 case CrashCategory.BrowserGpu:
                     bgKey = "WarnSoftBg"; fgKey = "WarnFg"; return;
                 default:
-                    bgKey = "AccentSoftBg"; fgKey = "AccentText"; return;
+                    bgKey = "BgSubtle"; fgKey = "TextSecondary"; return;
             }
         }
 

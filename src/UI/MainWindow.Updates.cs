@@ -27,7 +27,8 @@ namespace WinCrashDoctor
         private bool _updateChecking, _updateInstalling;
         private TextBlock _lblUpdStatus;
 
-        private Button _btnUpdToggle, _btnUpdCheckNow;
+        private Button _btnUpdCheckNow;
+        private System.Windows.Controls.Primitives.ToggleButton _btnUpdToggle;
         private TextBlock _lblSetUpdTitle, _lblSetUpdDesc;
 
         // ==================== Overlay ====================
@@ -41,18 +42,18 @@ namespace WinCrashDoctor
             Border card = ResBorder(ResBg(new Border
             {
                 Width = 580,
-                CornerRadius = new CornerRadius(18),
+                CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(30, 26, 30, 22),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                Effect = new DropShadowEffect { BlurRadius = 48, ShadowDepth = 14, Direction = 270, Opacity = 0.4, Color = Colors.Black }
-            }, "BgCard"), "BorderStrong");
+                Effect = new DropShadowEffect { BlurRadius = 48, ShadowDepth = 14, Direction = 270, Opacity = 0.22, Color = Colors.Black }
+            }, "ToastBg"), "BorderCard");
 
             StackPanel sp = new StackPanel();
             _lblUpdKicker = ResFg(new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold }, "AccentText");
-            _lblUpdTitle = ResFg(new TextBlock { FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 4) }, "TextPrimary");
-            _lblUpdSub = ResFg(new TextBlock { FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) }, "TextSecondary");
+            _lblUpdTitle = ResFg(new TextBlock { FontSize = 20, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 4) }, "TextPrimary");
+            _lblUpdSub = ResFg(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) }, "TextSecondary");
             sp.Children.Add(_lblUpdKicker);
             sp.Children.Add(_lblUpdTitle);
             sp.Children.Add(_lblUpdSub);
@@ -60,7 +61,7 @@ namespace WinCrashDoctor
             _updNotes = new StackPanel();
             Border notesBox = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(10),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(16, 12, 16, 12),
                 Child = new ScrollViewer { MaxHeight = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _updNotes }
@@ -69,19 +70,19 @@ namespace WinCrashDoctor
 
             // "View on GitHub" sits under the notes, on its own: in the button row the four items did not fit the
             // 580 px card in French ("Mettre à jour vers 6.5.2" was cut off on the right).
-            _btnUpdPage = CreateFlatButton("", "BgCard", "AccentText", "BgCard", new Thickness(0, 4, 0, 4), 12.5);
+            _btnUpdPage = CreateFlatButton("", "Clear", "AccentText", "Clear", new Thickness(0, 4, 0, 4), 12.5);
             _btnUpdPage.BorderThickness = new Thickness(0);
             _btnUpdPage.HorizontalAlignment = HorizontalAlignment.Left;
             _btnUpdPage.Margin = new Thickness(0, 8, 0, 0);
             _btnUpdPage.Click += (s, e) => { if (_shownUpdate != null) OpenRepoUrl(_shownUpdate.PageUrl); };
             sp.Children.Add(_btnUpdPage);
 
-            _lblUpdStatus = ResFg(new TextBlock { FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), Visibility = Visibility.Collapsed }, "TextSecondary");
+            _lblUpdStatus = ResFg(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), Visibility = Visibility.Collapsed }, "TextSecondary");
             sp.Children.Add(_lblUpdStatus);
 
             // Buttons on the right; in a longer language they move to a second line instead of being cut off.
             WrapPanel btns = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
-            _btnUpdSkip = CreateFlatButton("", "BgCard", "TextSecondary", "BgCard", new Thickness(12, 7, 12, 7), 13);
+            _btnUpdSkip = CreateFlatButton("", "Clear", "TextSecondary", "Clear", new Thickness(12, 7, 12, 7), 13);
             _btnUpdSkip.BorderThickness = new Thickness(0);
             _btnUpdSkip.Margin = new Thickness(0, 4, 0, 0);
             _btnUpdSkip.Click += (s, e) => SkipShownUpdate();
@@ -243,7 +244,7 @@ namespace WinCrashDoctor
             _updNotes.Children.Clear();
             if (string.IsNullOrWhiteSpace(md))
             {
-                _updNotes.Children.Add(ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Text = Localizer.S("updates.no_description_for_this_release") }, "TextSecondary"));
+                _updNotes.Children.Add(ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Text = Localizer.S("updates.no_description_for_this_release") }, "TextSecondary"));
                 return;
             }
             bool firstLine = true;
@@ -343,8 +344,7 @@ namespace WinCrashDoctor
         // ==================== Settings row ====================
         private UIElement BuildUpdateSettingsRow()
         {
-            _btnUpdToggle = CreateFlatButton("", "BgCard", "TextSecondary", "BorderCard", new Thickness(12, 6, 12, 6), 12);
-            _btnUpdToggle.MinWidth = 120;
+            _btnUpdToggle = CreateSwitch();
             _btnUpdToggle.Click += (s, e) =>
             {
                 if (_appSettings == null) return;
@@ -353,24 +353,22 @@ namespace WinCrashDoctor
                 RefreshUpdateSettingsVisual();
             };
             _btnUpdCheckNow = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(12, 6, 12, 6), 12);
-            _btnUpdCheckNow.Margin = new Thickness(8, 0, 0, 0);
+            _btnUpdCheckNow.Margin = new Thickness(0, 0, 16, 0);
             _btnUpdCheckNow.Click += (s, e) => CheckForUpdatesNow();
             StackPanel ctl = new StackPanel { Orientation = Orientation.Horizontal };
-            ctl.Children.Add(_btnUpdToggle);
             ctl.Children.Add(_btnUpdCheckNow);
-            return SettingRow(Glyph.Refresh, out _lblSetUpdTitle, out _lblSetUpdDesc, ctl, false);
+            ctl.Children.Add(_btnUpdToggle);
+            var row = SettingRow(Glyph.Refresh, out _lblSetUpdTitle, out _lblSetUpdDesc, ctl, false);
+            A11y.LabelFor(_btnUpdToggle, _lblSetUpdTitle);
+            return row;
         }
 
         private void RefreshUpdateSettingsVisual()
         {
             if (_btnUpdToggle == null) return;
             bool on = _appSettings == null || !_appSettings.UpdateCheckDisabled;
-            _btnUpdToggle.Content = on
-                ? Localizer.S("sentinel.on")
-                : Localizer.S("sentinel.off");
-            _btnUpdToggle.SetResourceReference(Button.BackgroundProperty, on ? "SuccessSoftBg" : "BgCard");
-            _btnUpdToggle.SetResourceReference(Button.ForegroundProperty, on ? "SuccessFg" : "TextSecondary");
-            _btnUpdToggle.SetResourceReference(Button.BorderBrushProperty, on ? "SuccessBorder" : "BorderCard");
+            _btnUpdToggle.IsChecked = on;
+            _btnUpdToggle.Content = Localizer.S(on ? "sentinel.on" : "sentinel.off");
             _btnUpdCheckNow.Content = Localizer.S("updates.check_now");
             _lblSetUpdTitle.Text = Localizer.S("updates.updates");
             _lblSetUpdDesc.Text = Localizer.F("updates.version_at_launch_the_app_checks", UpdateChecker.CurrentVersionText);

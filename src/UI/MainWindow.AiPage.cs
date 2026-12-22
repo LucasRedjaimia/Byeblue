@@ -48,7 +48,7 @@ namespace WinCrashDoctor
         {
             _aiProviderCard = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(18, 14, 18, 16)
             }, "BgCard"), "BorderCard");
@@ -61,7 +61,7 @@ namespace WinCrashDoctor
             cfgGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             StackPanel provCol = new StackPanel();
-            _lblAiProviderCaption = ResFg(new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, "TextMuted");
+            _lblAiProviderCaption = ResFg(new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, "TextMuted");
             _cbAiProvider = new ComboBox();
             A11y.LabelFor(_cbAiProvider, _lblAiProviderCaption);
             _cbAiProvider.Items.Add("Google Gemini");
@@ -91,12 +91,12 @@ namespace WinCrashDoctor
             cfgGrid.Children.Add(provCol);
 
             StackPanel credCol = new StackPanel();
-            _lblAiCredentialCaption = ResFg(new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, "TextMuted");
+            _lblAiCredentialCaption = ResFg(new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, "TextMuted");
             credCol.Children.Add(_lblAiCredentialCaption);
 
             _bdAiApiKeyWrap = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(9, 5, 9, 5)
             }, "BgInput"), "BorderCard");
@@ -104,7 +104,7 @@ namespace WinCrashDoctor
             {
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
-                FontSize = 13,
+                FontSize = 14,
                 Password = (Localizer.CachedSettings != null && Localizer.CachedSettings.AiApiKey != null) ? Localizer.CachedSettings.AiApiKey : ""
             }, "TextPrimary");
             _pbAiApiKey.PasswordChanged += (s, e) => SaveAiSettingsFromUi();
@@ -114,7 +114,7 @@ namespace WinCrashDoctor
 
             _bdOllamaModelWrap = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(9, 5, 9, 5),
                 Visibility = Visibility.Collapsed
@@ -123,7 +123,7 @@ namespace WinCrashDoctor
             {
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
-                FontSize = 13,
+                FontSize = 14,
                 Text = (Localizer.CachedSettings != null && !string.IsNullOrEmpty(Localizer.CachedSettings.OllamaModel)) ? Localizer.CachedSettings.OllamaModel : "llama3.2"
             }, "TextPrimary");
             _txtOllamaModel.TextChanged += (s, e) => SaveAiSettingsFromUi();
@@ -133,7 +133,7 @@ namespace WinCrashDoctor
             Grid.SetColumn(credCol, 2);
             cfgGrid.Children.Add(credCol);
 
-            _btnCopyAiPrompt = CreateFlatButton("", "AccentSoftBg", "AccentText", "AccentSoftBg", new Thickness(13, 7, 13, 7), 12);
+            _btnCopyAiPrompt = CreateFlatButton("", "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 7, 13, 7), 12);
             _btnCopyAiPrompt.VerticalAlignment = VerticalAlignment.Bottom;
             _btnCopyAiPrompt.Click += (s, e) => OnCopyAiPromptClick();
             Grid.SetColumn(_btnCopyAiPrompt, 4);
@@ -147,7 +147,7 @@ namespace WinCrashDoctor
             _mcpCardStack = new StackPanel();
             Border mcpCard = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(18, 16, 18, 16),
                 Margin = new Thickness(0, 0, 0, 14)
@@ -157,21 +157,21 @@ namespace WinCrashDoctor
             Grid mcpHdr = new Grid { Margin = new Thickness(0, 0, 0, 8) };
             mcpHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             mcpHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            _lblMcpCardTitle = ResFg(new TextBlock { FontSize = 15, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary");
+            _lblMcpCardTitle = ResFg(new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary");
             mcpHdr.Children.Add(_lblMcpCardTitle);
-            _bdMcpStatusBadge = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center };
-            _lblMcpStatusBadge = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold };
+            _bdMcpStatusBadge = new Border { CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center };
+            _lblMcpStatusBadge = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold };
             _bdMcpStatusBadge.Child = _lblMcpStatusBadge;
             Grid.SetColumn(_bdMcpStatusBadge, 1);
             mcpHdr.Children.Add(_bdMcpStatusBadge);
             mcpInner.Children.Add(mcpHdr);
 
-            _lblMcpCardDesc = ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) }, "TextSecondary");
+            _lblMcpCardDesc = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) }, "TextSecondary");
             mcpInner.Children.Add(_lblMcpCardDesc);
 
             Border codeWrap = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(12, 9, 12, 9),
                 Margin = new Thickness(0, 0, 0, 12)

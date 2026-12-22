@@ -23,6 +23,14 @@ namespace WinCrashDoctor
                 e.SetObserved();
             };
 
+            // Click on a notification: byeblue: link. First and alone, whatever follows it is ignored.
+            string open = null;
+            if (args != null && args.Length >= 1 && args[0] == WindowsToast.OpenArg)
+            {
+                open = args.Length >= 2 ? WindowsToast.CommandOf(args[1]) : null;
+                args = new string[0];
+            }
+
             if (args != null && args.Length >= 1 && args[0] == "--mcp")
             {
                 return McpServer.RunStdioLoop();
@@ -83,7 +91,9 @@ namespace WinCrashDoctor
                 if (args[0] == "--screenshot")
                 {
                     string outDir = args[1];
-                    WindowShell.ForceSolidBackground = true; // RenderTargetBitmap cannot capture Mica
+                    // --live: real screen pixels (acrylic, shadow, wallpaper around), which RenderTargetBitmap cannot capture
+                    bool live = Array.IndexOf(args, "--live") > 0;
+                    WindowShell.ForceSolidBackground = !live || Array.IndexOf(args, "--backdrop") > 0; // the app then draws its own caption buttons
                     Localizer.ReadOnlySettings = true;       // captures must never alter the user's settings
                     ThemeManager.ForceHighContrast = Array.IndexOf(args, "--high-contrast") > 0; // contrast-theme palette, system colours
                     AppSettings sSaved = Localizer.LoadSettings();
@@ -107,12 +117,40 @@ namespace WinCrashDoctor
 
                     sWin.Loaded += async (s, e) =>
                     {
+                        if (live)
+                        {
+                            sWin.Topmost = true;
+                            sWin.Activate();
+                            System.Windows.Forms.Cursor.Position = new System.Drawing.Point(0, 0); // no hover, no tooltip
+                        }
+                        // --backdrop <image of the screen>: stands in for the acrylic on a machine without graphics acceleration
+                        int backArg = Array.IndexOf(args, "--backdrop");
+                        if (backArg > 0 && backArg + 1 < args.Length)
+                            ((System.Windows.Controls.Panel)sWin.Content).Background = new System.Windows.Media.ImageBrush(
+                                new System.Windows.Media.Imaging.BitmapImage(new Uri(args[backArg + 1])))
+                            {
+                                ViewboxUnits = System.Windows.Media.BrushMappingMode.RelativeToBoundingBox,
+                                Viewbox = new Rect(sWin.Left / SystemParameters.PrimaryScreenWidth, sWin.Top / SystemParameters.PrimaryScreenHeight,
+                                    sWin.ActualWidth / SystemParameters.PrimaryScreenWidth, sWin.ActualHeight / SystemParameters.PrimaryScreenHeight)
+                            };
                         if (captureCollapsed) sWin.SetSidebarCollapsedForCapture(true);
                         await System.Threading.Tasks.Task.Delay(3200);
                         Window overDialog = null;   // a question window, drawn over the main one
                         Action<string> capture = (fileName) =>
                         {
                             sWin.UpdateLayout();
+                            if (live)
+                            {
+                                const int around = 40;
+                                Point a = sWin.PointToScreen(new Point(0, 0)), z = sWin.PointToScreen(new Point(sWin.ActualWidth, sWin.ActualHeight));
+                                using (var bmp = new System.Drawing.Bitmap((int)(z.X - a.X) + 2 * around, (int)(z.Y - a.Y) + 2 * around))
+                                {
+                                    using (var gr = System.Drawing.Graphics.FromImage(bmp))
+                                        gr.CopyFromScreen((int)a.X - around, (int)a.Y - around, 0, 0, bmp.Size);
+                                    bmp.Save(System.IO.Path.Combine(outDir, fileName), System.Drawing.Imaging.ImageFormat.Png);
+                                }
+                                return;
+                            }
                             int w = (int)sWin.ActualWidth; if (w <= 0) w = 1190;
                             int h = (int)sWin.ActualHeight; if (h <= 0) h = 810;
                             var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
@@ -218,7 +256,9 @@ namespace WinCrashDoctor
 
             // Started by Windows at logon (Settings › Start with Windows): live in the tray, no window.
             bool trayStart = args != null && Array.IndexOf(args, Autostart.TrayArg) >= 0;
-            if (trayStart && !saved.TraySentinelEnabled) return 0;
+            if (trayStart && (!saved.TraySentinelEnabled || RunningWindow.Exists())) return 0;
+            // Opened by hand while the Sentinel keeps it running: show that window rather than a second copy.
+            if ((args == null || args.Length == 0) && RunningWindow.ShowExisting(open)) return 0;
 
             Application app = new Application();
             app.DispatcherUnhandledException += (s, e) =>
@@ -229,6 +269,11 @@ namespace WinCrashDoctor
             };
             MainWindow win = new MainWindow(saved);
             Autostart.RefreshPathIfEnabled();
+            RunningWindow.Listen(cmd => win.Dispatcher.Invoke(new Action(() =>
+            {
+                if (cmd == null) win.BringBack(); else win.NavigateFromTray(cmd);
+            })));
+            if (open != null) win.Loaded += (s, e) => win.NavigateFromTray(open);
 
             // After an in-app update: say so once the window is up. Either way, remove the exes left aside by
             // earlier updates (a few seconds later: the previous process may still be closing).

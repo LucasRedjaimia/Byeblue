@@ -256,7 +256,7 @@ namespace WinCrashDoctor
             string modFr = "", modEn = "";
             if (k.Certainty == CulpritCertainty.Proven) ExplainCulprit(k.Culprit, bugHex, "System", out modFr, out modEn);
             // The generic "identified module" sentence adds nothing to the stop-code explanation (test the key, not the wording).
-            bool genericModuleText = modFr.Length == 0 || modFr.IndexOf(GenericModuleKey, StringComparison.Ordinal) >= 0;
+            bool genericModuleText = modFr.Length == 0 || IsGeneric(modFr);
 
             return new MinidumpReportItem
             {
@@ -501,7 +501,8 @@ namespace WinCrashDoctor
             return "System";
         }
 
-        private const string GenericModuleKey = "engine.minidump_analyzer.identified_module_process_code";
+        private const string GenericModuleKey = "engine.minidump_analyzer.program_crashed_in";
+        private static bool IsGeneric(string text) { return text.IndexOf(GenericModuleKey, StringComparison.Ordinal) >= 0; } // also …_its_own_code
 
         /// <summary>Plain explanation of a dump whose module was changed by WinDbg: the stop code first, then the module when it is known.</summary>
         internal static string Explain(MinidumpReportItem d)
@@ -514,9 +515,22 @@ namespace WinCrashDoctor
             }
             if (d.ProvenModule().Length > 0) ExplainCulprit(d.ProvenModule(), d.BugCheckOrException, d.ProcessName, out unused, out module);
             // The generic sentence adds nothing to a stop code (test the key, not the wording).
-            if (code.Length > 0 && module.IndexOf(GenericModuleKey, StringComparison.Ordinal) >= 0) module = "";
+            if (code.Length > 0 && IsGeneric(module)) module = "";
             string text = (code + " " + module).Trim();
             return text.Length > 0 ? text : d.CulpritEvidenceEn;
+        }
+
+        /// <summary>What an application's exception code says, in plain words (never which part is faulty).</summary>
+        private static string ExceptionMeaning(string code)
+        {
+            switch ((code ?? "").ToUpperInvariant())
+            {
+                case "0XC0000005": return Localizer.Ref("engine.minidump_analyzer.exception_access_violation");
+                case "0XC0000409": return Localizer.Ref("engine.minidump_analyzer.exception_fail_fast");
+                case "0XC0000374": return Localizer.Ref("engine.minidump_analyzer.exception_heap_corruption");
+                case "0XE0434352": return Localizer.Ref("engine.minidump_analyzer.exception_dotnet");
+                default: return Localizer.Ref("engine.minidump_analyzer.exception_other", code);
+            }
         }
 
         private static void ExplainCulprit(string culprit, string code, string proc, out string fr, out string en)
@@ -564,7 +578,10 @@ namespace WinCrashDoctor
             }
             else
             {
-                fr = Localizer.Ref(GenericModuleKey, culprit, proc, code);
+                fr = (string.Equals(culprit, proc, StringComparison.OrdinalIgnoreCase)
+                          ? Localizer.Ref("engine.minidump_analyzer.program_crashed_in_its_own_code", proc)
+                          : Localizer.Ref(GenericModuleKey, culprit, proc))
+                     + " " + ExceptionMeaning(code);
                 en = fr;
             }
         }

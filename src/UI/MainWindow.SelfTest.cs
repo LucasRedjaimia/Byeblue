@@ -128,13 +128,36 @@ namespace WinCrashDoctor
             }
             else sb.AppendLine("[SKIP] Courbe GPU : pas de MSI Afterburner avec une carte NVIDIA sur ce PC");
 
+            // ---- Sentinel notifications
+            var turns = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+            DateTime t0 = DateTime.UtcNow;
+            expect("Sentinelle : une notification par application et par heure",
+                TraySentinel.TakeAppTurn(turns, "jeu.exe", t0) && !TraySentinel.TakeAppTurn(turns, "JEU.exe", t0.AddMinutes(20))
+                && TraySentinel.TakeAppTurn(turns, "autre.exe", t0.AddMinutes(20)) && TraySentinel.TakeAppTurn(turns, "jeu.exe", t0.AddMinutes(61)));
+            Func<CrashCategory, int, CrashEntry> crash = (cat, minutesAgo) => new CrashEntry
+                { Event = new CrashEventItem { Category = cat, Timestamp = DateTime.Now.AddMinutes(-minutesAgo), CodeOrId = cat + "" + minutesAgo, SummaryFr = "", SummaryEn = "" } };
+            var some = new List<CrashEntry> { crash(CrashCategory.HardwareWhea, 1), crash(CrashCategory.AppCrash, 2), crash(CrashCategory.BSOD, 5), crash(CrashCategory.UnexpectedReboot, 90) };
+            var keys = some.Select(c => c.Key).ToList();
+            expect("Sentinelle : au démarrage, seul le dernier écran bleu ou arrêt imprévu est annoncé",
+                PcCrashToAnnounce(some, keys, 0) == some[2]
+                && PcCrashToAnnounce(some, keys, DateTime.UtcNow.Ticks) == null
+                && PcCrashToAnnounce(some, new List<string>(), 0) == null);
+            expect("Sentinelle : première phrase de l'explication",
+                FirstSentence("La carte a cessé de répondre. Causes possibles : le pilote.", 170) == "La carte a cessé de répondre."
+                && FirstSentence("nvlddmkm.sys a planté. Suite", 170) == "nvlddmkm.sys a planté." && FirstSentence(new string('a', 300), 170).Length == 170);
+
+            string link = WindowsToast.LinkFor("nav:crash:evu|638|Crash c0000005");
+            expect("Notification : le lien ramène au crash, et rien d'autre qu'une page de l'app n'est accepté",
+                WindowsToast.CommandOf(link) == "nav:crash:evu|638|Crash c0000005" && WindowsToast.CommandOf("byeblue:--undo") == null
+                && WindowsToast.CommandOf("https://exemple.fr") == null && WindowsToast.Xml("A & <B>", "\"", null).Contains("A &amp; &lt;B&gt;"));
+
             // ---- Contrast (WCAG 2.1 AA: 4.5:1 for text)
             AppThemeMode keep = ThemeManager.CurrentMode;
             foreach (AppThemeMode mode in new[] { AppThemeMode.Dark, AppThemeMode.Light })
             {
                 ThemeManager.ApplyTheme(this, mode);
                 var low = new List<string>();
-                string[] surfaces = { "BgWindow", "BgShell", "BgCard", "BgSubtle" };
+                string[] surfaces = { "BgShell", "BgLayer", "BgCard", "BgSubtle", "ToastBg" };
                 foreach (string fg in new[] { "TextPrimary", "TextSecondary", "TextMuted", "AccentText" })
                     foreach (string bg in surfaces) CheckPair(fg, bg, low);
                 foreach (string tone in new[] { "Success", "Warn", "Danger" })
@@ -255,8 +278,24 @@ namespace WinCrashDoctor
             var fg = Resources[fgKey] as SolidColorBrush;
             var bg = Resources[bgKey] as SolidColorBrush;
             if (fg == null || bg == null) { low.Add(fgKey + "/" + bgKey + " absent"); return; }
-            double r = Contrast(fg.Color, bg.Color);
-            if (r < 4.5) low.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}/{1} {2:0.00}", fgKey, bgKey, r));
+            // Translucent layers: window, veil, content layer, card, then the surface itself. The window is the solid colour, or
+            // the acrylic at its worst: over a black desktop in light mode, over a white one in dark mode.
+            foreach (Color behind in new[] { ((SolidColorBrush)Resources["BgShell"]).Color, ThemeManager.IsDark ? Color.FromRgb(0x33, 0x33, 0x33) : Color.FromRgb(0xD6, 0xD6, 0xD6) })
+            {
+                Color window = Over(((SolidColorBrush)Resources["BgVeil"]).Color, behind);
+                Color layer = Over(((SolidColorBrush)Resources["BgLayer"]).Color, window);
+                Color card = Over(((SolidColorBrush)Resources["BgCard"]).Color, layer);
+                Color back = bgKey == "BgShell" ? window : bgKey == "BgLayer" ? layer : bgKey == "BgCard" ? card : Over(bg.Color, card);
+                double r = Contrast(fg.Color, back);
+                if (r < 4.5) low.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}/{1} {2:0.00}", fgKey, bgKey, r));
+            }
+        }
+
+        private static Color Over(Color top, Color under)
+        {
+            double a = top.A / 255.0;
+            Func<byte, byte, byte> mix = (t, u) => (byte)Math.Round(t * a + u * (1 - a));
+            return Color.FromRgb(mix(top.R, under.R), mix(top.G, under.G), mix(top.B, under.B));
         }
 
         internal static double Contrast(Color a, Color b)
