@@ -67,8 +67,17 @@
     <div><div class="shot crash"><img class="light" src="../img/fr-crash-light.webp" width="750" height="664" alt="Fiche d’un crash dans Byeblue : code 0x116, pilote nvlddmkm.sys et explication en clair" loading="lazy"><img class="dark" src="../img/fr-crash-dark.webp" width="750" height="664" alt="Fiche d’un crash dans Byeblue : code 0x116, pilote nvlddmkm.sys et explication en clair" loading="lazy"></div><p class="note">Quand le dump ne désigne aucun pilote, Byeblue le dit ou te donne une simple piste. Il ne peut pas prouver qu’un composant est défectueux.</p></div>
   </div>
 </section>
-<section class="band" id="before">
-  <div class="intro"><p class="new">Nouveau dans la 8.1</p><h2>Les dix minutes d’avant, en courbes.</h2><p class="lead">Le dump montre l’instant du crash, pas ce qui l’a précédé. Active la Sentinelle : elle garde les dix dernières minutes de ton PC. Après un crash, tu les retrouves dans Byeblue, et ce qui sort de l’ordinaire est signalé.</p></div>
+<section class="band" id="hardware">
+  <div class="duo">
+    <div><p class="new">Nouveau dans la 8.2</p><h2>Le problème vient peut-&#8288;être d’une version.</h2><p class="lead">Certains crashs viennent d’une pièce précise, avec un BIOS, un pilote ou un firmware précis. Byeblue compare ton PC à 80 problèmes documentés : AMD, Intel, NVIDIA, cartes mères, portables et SSD. Il te dit où tu en es et ouvre la source.</p><p class="note">Les sources sont les fabricants, Microsoft ou la presse qui les cite. La seule entrée qui repose sur des témoignages le dit. Avoir la pièce ne prouve pas qu’elle cause tes crashs, et c’est toi qui installes les mises à jour.</p></div>
+    <div>
+      <div class="box known"><h3>Problèmes connus de ce PC</h3><dl><div><dt>Intel 13e / 14e génération : plantages qui empirent au fil des mois</dt><dd><b class="bad">Concerné</b> Microcode 0x123, corrigé dans 0x12F</dd></div><div><dt>GeForce 621.14 / 621.24 : le pilote écrit sans arrêt sur le SSD</dt><dd><b class="bad">Concerné</b> Pilote 621.24, corrigé dans 621.40</dd></div><div><dt>Intel 12e à 14e génération : blocage au repos ou lors des changements de fréquence</dt><dd><b class="maybe">À vérifier</b> Windows n’indique pas si le BIOS contient la correction</dd></div><div><dt>GeForce 572.60 / 572.70 : écran bleu 0xA en jeu HDR</dt><dd><b class="fine">Déjà corrigé</b> Pilote 621.24, corrigé dans 572.83</dd></div></dl></div>
+      <p class="note">Exemple avec un PC simulé.</p>
+    </div>
+  </div>
+</section>
+<section class="band plain" id="before">
+  <div class="intro"><h2>Les dix minutes d’avant, en courbes.</h2><p class="lead">Le dump montre l’instant du crash, pas ce qui l’a précédé. Active la Sentinelle : elle garde les dix dernières minutes de ton PC. Après un crash, tu les retrouves dans Byeblue, et ce qui sort de l’ordinaire est signalé.</p></div>
   <div class="box recorder">
     <h3>Juste avant le crash</h3>
     <p class="fact"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2.5 18.5 17h-17zM10 8v4M10 14.4v.1"/></svg>Mémoire de la carte graphique presque pleine (99 %)</p>
@@ -77,12 +86,12 @@
   </div>
   <p class="note">Exemple avec des données simulées. Ce sont des observations, pas une preuve de la cause. L’enregistrement reste sur ton PC et se désactive dans les Paramètres.</p>
 </section>
-<section class="band plain" id="investigation">
-  <div class="intro"><p class="new">Nouveau dans la 8.1</p><h2>Un correctif à la fois, pour savoir lequel marche.</h2><p class="lead">L’Enquête suit le crash qui revient. Elle propose des réglages Windows connus, adaptés à ton matériel. Tu en essaies un, tu utilises ton PC comme d’habitude, et elle compte les jours sans crash.</p></div>
+<section class="band" id="investigation">
+  <div class="intro"><h2>Un correctif à la fois, pour savoir lequel marche.</h2><p class="lead">L’Enquête suit le crash qui revient. Elle propose des réglages Windows connus, adaptés à ton matériel. Tu en essaies un, tu utilises ton PC comme d’habitude, et elle compte les jours sans crash.</p></div>
   <div class="shot investigation"><img class="light" src="../img/fr-investigation-light.webp" width="1800" height="630" alt="Page Enquête : 26 jours sans crash depuis le deuxième correctif, et la frise des crashs jour par jour" loading="lazy"><img class="dark" src="../img/fr-investigation-dark.webp" width="1800" height="630" alt="Page Enquête : 26 jours sans crash depuis le deuxième correctif, et la frise des crashs jour par jour" loading="lazy"></div>
   <div class="three"><div><h3>Elle ne crie pas victoire trop tôt</h3><p>« A probablement marché » n’apparaît que si une telle accalmie avait au plus une chance sur 20 d’arriver par hasard.</p></div><div><h3>Elle regarde ce qui a changé</h3><p>Pilotes, mises à jour et logiciels installés dans les 30 jours avant le premier crash.</p></div><div><h3>Tu peux revenir en arrière</h3><p>Rien ne change sans ton accord, et les réglages modifiés s’annulent depuis l’historique.</p></div></div>
 </section>
-<section class="band" id="ai">
+<section class="band plain" id="ai">
   <div class="duo">
     <div><h2>Ton IA peut lire tes crashs.</h2><p class="lead">Connecte Byeblue à Claude, Gemini CLI ou Antigravity, et pose tes questions. Si l’assistant propose un correctif, rien ne change tant que tu n’as pas cliqué sur Oui.</p><p class="note">Facultatif. Les détails des crashs partent alors chez le fournisseur de cet assistant. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md#mcp-server">Comment ça marche</a> (en anglais)</p></div>
     <div>
@@ -95,14 +104,14 @@
     </div>
   </div>
 </section>
-<section class="band plain" id="privacy">
+<section class="band" id="privacy">
   <h2>Gratuit. Pas de version payante.</h2>
   <div class="two">
     <div class="box"><h3>Aussi dans l’app</h3><ul><li>Un contrôle du BIOS, de la mémoire, des disques et des pilotes</li><li>L’analyse WinDbg de Microsoft, si WinDbg est installé</li><li>Des correctifs Windows connus, triés selon ton matériel</li><li>Avec la Sentinelle : une notification après un crash</li><li>14 langues, clavier et lecteur d’écran</li></ul></div>
     <div class="box"><h3>Ce qu’il ne fait pas</h3><ul><li>Pas de compte</li><li>Pas de pub, pas de télémétrie</li><li>Aucun changement sans ton accord</li><li>Aucun pilote installé par l’app</li><li>Pas de « boost », pas de test de stress</li></ul><p>Au lancement, il demande à GitHub s’il existe une nouvelle version ; tu peux désactiver cette vérification. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Toutes ses connexions possibles</a> (en anglais)</p></div>
   </div>
 </section>
-<section class="band" id="help">
+<section class="band plain" id="help">
   <div class="ask">
     <div><h2>Windows va peut-être t’avertir.</h2><p class="lead">Byeblue n’est pas encore signé, donc Windows ne reconnaît pas les nouvelles versions. Télécharge-le uniquement depuis sa page GitHub.</p></div>
     <div><details open><summary>« Windows a protégé votre ordinateur »</summary><p>Choisis Informations complémentaires, puis Exécuter quand même.</p></details>
@@ -112,7 +121,7 @@
     <details><summary>Qui développe Byeblue ?</summary><p>Une seule personne, avec l’aide de Claude, un assistant IA. Le code, son historique et les tests automatiques sont <a href="https://github.com/LucasRedjaimia/Byeblue">publics</a>.</p></details></div>
   </div>
 </section>
-<section class="band plain end">
+<section class="band end">
   <div class="box"><svg class="face" viewBox="0 0 150 120" aria-hidden="true"><path d="M0 16H96V40H112V72H96V96H112V120H0Z" fill="#1F5CF0"/><path d="M0 16H96V28H0Z" fill="#5C97FF" opacity=".55"/><g fill="#fff"><path d="M28 48h12v16H28zM64 48h12v16H64zM24 78h8v8h-8zM32 86h40v8H32zM72 78h8v8h-8z"/></g><g fill="#5A90FC"><path d="M112 8h16v16h-16zM120 56h16v16h-16z"/></g><g fill="#A9C5FF"><path d="M136 28h10v10h-10zM130 88h10v10h-10z"/></g></svg>
     <h2>Adieu, écran bleu.</h2>
     <p>Ouvre Byeblue et regarde ton dernier crash.</p>

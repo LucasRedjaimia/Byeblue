@@ -85,6 +85,12 @@ dl div{padding:16px 0;border-top:1px solid var(--line)}
 dt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;font-weight:600}
 dt code{font:400 16px/1.6 "Cascadia Mono",Consolas,monospace;color:var(--danger);overflow-wrap:anywhere}
 dd{margin:4px 0 0;color:var(--soft)}
+.known dl{margin-top:16px}
+.known dl div:last-child{padding-bottom:0}
+.known b{display:block;font-size:15px;font-weight:600}
+.bad{color:var(--danger)}
+.maybe{color:var(--warn)}
+.fine{color:light-dark(#0F6B0F,#6CCB5F)}
 
 .box,.chat{background:var(--card);border-radius:8px;padding:clamp(22px,2.6vw,34px);box-shadow:0 0 0 1px var(--line)}
 .fact{display:flex;gap:12px;align-items:flex-start;margin:10px 0 28px;color:var(--soft)}

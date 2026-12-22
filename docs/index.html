@@ -67,8 +67,17 @@
     <div><div class="shot crash"><img class="light" src="img/en-crash-light.webp" width="750" height="664" alt="Crash details in Byeblue: code 0x116, driver nvlddmkm.sys and an explanation in plain words" loading="lazy"><img class="dark" src="img/en-crash-dark.webp" width="750" height="664" alt="Crash details in Byeblue: code 0x116, driver nvlddmkm.sys and an explanation in plain words" loading="lazy"></div><p class="note">When the dump points to no driver, Byeblue says so or gives you no more than a lead. It cannot prove that a part is faulty.</p></div>
   </div>
 </section>
-<section class="band" id="before">
-  <div class="intro"><p class="new">New in 8.1</p><h2>The ten minutes before, as curves.</h2><p class="lead">The dump shows the moment of the crash, not what led to it. Turn on the Sentinel and it keeps the last ten minutes of your PC. After a crash you find them in Byeblue, and anything unusual is pointed out.</p></div>
+<section class="band" id="hardware">
+  <div class="duo">
+    <div><p class="new">New in 8.2</p><h2>It may be down to one version.</h2><p class="lead">Some crashes come from one precise part, with one precise BIOS, driver or firmware. Byeblue compares your PC with 80 documented problems: AMD, Intel, NVIDIA, motherboards, laptops and SSDs. It tells you where you stand and opens the source.</p><p class="note">The sources are the makers, Microsoft, or press quoting them. The only entry that rests on user reports says so. Having the part does not prove that it causes your crashes, and you install the updates yourself.</p></div>
+    <div>
+      <div class="box known"><h3>Known problems of this PC</h3><dl><div><dt>Intel 13th / 14th gen: crashes that get worse over the months</dt><dd><b class="bad">Affected</b> Microcode 0x123, fixed in 0x12F</dd></div><div><dt>GeForce 621.14 / 621.24: the driver keeps writing to the SSD</dt><dd><b class="bad">Affected</b> Driver 621.24, fixed in 621.40</dd></div><div><dt>Intel 12th to 14th gen: freeze at idle or during frequency changes</dt><dd><b class="maybe">To check</b> Windows does not tell whether the BIOS has the fix</dd></div><div><dt>GeForce 572.60 / 572.70: blue screen 0xA in HDR games</dt><dd><b class="fine">Already fixed</b> Driver 621.24, fixed in 572.83</dd></div></dl></div>
+      <p class="note">Example with a simulated PC.</p>
+    </div>
+  </div>
+</section>
+<section class="band plain" id="before">
+  <div class="intro"><h2>The ten minutes before, as curves.</h2><p class="lead">The dump shows the moment of the crash, not what led to it. Turn on the Sentinel and it keeps the last ten minutes of your PC. After a crash you find them in Byeblue, and anything unusual is pointed out.</p></div>
   <div class="box recorder">
     <h3>Just before the crash</h3>
     <p class="fact"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2.5 18.5 17h-17zM10 8v4M10 14.4v.1"/></svg>Graphics card memory almost full (99%)</p>
@@ -77,12 +86,12 @@
   </div>
   <p class="note">Example with simulated data. These are observations, not proof of the cause. The recording stays on your PC and can be turned off in Settings.</p>
 </section>
-<section class="band plain" id="investigation">
-  <div class="intro"><p class="new">New in 8.1</p><h2>One fix at a time, to know which one works.</h2><p class="lead">The Investigation follows the crash that keeps coming back. It suggests known Windows settings that suit your hardware. You try one, use your PC as usual, and it counts the days without a crash.</p></div>
+<section class="band" id="investigation">
+  <div class="intro"><h2>One fix at a time, to know which one works.</h2><p class="lead">The Investigation follows the crash that keeps coming back. It suggests known Windows settings that suit your hardware. You try one, use your PC as usual, and it counts the days without a crash.</p></div>
   <div class="shot investigation"><img class="light" src="img/en-investigation-light.webp" width="1800" height="630" alt="Investigation page: 26 days without a crash since the second fix, and a day-by-day strip of crashes" loading="lazy"><img class="dark" src="img/en-investigation-dark.webp" width="1800" height="630" alt="Investigation page: 26 days without a crash since the second fix, and a day-by-day strip of crashes" loading="lazy"></div>
   <div class="three"><div><h3>It does not claim victory too soon</h3><p>“Probably worked” appears only when such a quiet period had at most a 1 in 20 chance of happening by itself.</p></div><div><h3>It looks at what changed</h3><p>Drivers, updates and programs installed in the 30 days before the first crash.</p></div><div><h3>You can go back</h3><p>Nothing changes without your approval, and setting changes can be undone from the history.</p></div></div>
 </section>
-<section class="band" id="ai">
+<section class="band plain" id="ai">
   <div class="duo">
     <div><h2>Your AI can read your crashes.</h2><p class="lead">Connect Byeblue to Claude, Gemini CLI or Antigravity, and ask your questions. If the assistant suggests a fix, nothing changes until you click Yes.</p><p class="note">Optional. Crash details then go to that assistant’s provider. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md#mcp-server">How it works</a></p></div>
     <div>
@@ -95,14 +104,14 @@
     </div>
   </div>
 </section>
-<section class="band plain" id="privacy">
+<section class="band" id="privacy">
   <h2>Free. No paid version.</h2>
   <div class="two">
     <div class="box"><h3>Also in the app</h3><ul><li>A check of the BIOS, memory, drives and drivers</li><li>Microsoft’s WinDbg analysis, if WinDbg is installed</li><li>Known Windows fixes, sorted for your hardware</li><li>With the Sentinel on: a notification after a crash</li><li>14 languages, keyboard and screen reader support</li></ul></div>
     <div class="box"><h3>What it does not do</h3><ul><li>No account</li><li>No ads, no telemetry</li><li>No change without your approval</li><li>No driver installed by the app</li><li>No “boost”, no stress test</li></ul><p>At launch, it asks GitHub if there is a newer version; you can turn that off. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Every connection it can make</a></p></div>
   </div>
 </section>
-<section class="band" id="help">
+<section class="band plain" id="help">
   <div class="ask">
     <div><h2>Windows may warn you.</h2><p class="lead">Byeblue is not signed yet, so Windows does not recognise new versions. Download it only from its GitHub page.</p></div>
     <div><details open><summary>“Windows protected your PC”</summary><p>Choose More info, then Run anyway.</p></details>
@@ -112,7 +121,7 @@
     <details><summary>Who makes Byeblue?</summary><p>One person, with the help of Claude, an AI assistant. The code, its history and the automatic tests are <a href="https://github.com/LucasRedjaimia/Byeblue">public</a>.</p></details></div>
   </div>
 </section>
-<section class="band plain end">
+<section class="band end">
   <div class="box"><svg class="face" viewBox="0 0 150 120" aria-hidden="true"><path d="M0 16H96V40H112V72H96V96H112V120H0Z" fill="#1F5CF0"/><path d="M0 16H96V28H0Z" fill="#5C97FF" opacity=".55"/><g fill="#fff"><path d="M28 48h12v16H28zM64 48h12v16H64zM24 78h8v8h-8zM32 86h40v8H32zM72 78h8v8h-8z"/></g><g fill="#5A90FC"><path d="M112 8h16v16h-16zM120 56h16v16h-16z"/></g><g fill="#A9C5FF"><path d="M136 28h10v10h-10zM130 88h10v10h-10z"/></g></svg>
     <h2>Bye, blue screen.</h2>
     <p>Open Byeblue and look at your last crash.</p>
