@@ -26,7 +26,11 @@ Since version 8, Byeblue is only about crashes. The stability test and the Optim
 
 It reads the Windows event logs and crash dumps, explains the crash in plain words and names the driver involved when the dump shows it. Otherwise it says so, or gives a lead marked as such.
 
-### New in 8.1: just before the crash
+### New in 8.2: known problems of your hardware
+
+Some crashes come from one precise part with one precise version. Byeblue compares your BIOS, drivers and SSD firmware with 80 documented problems of AMD, Intel and NVIDIA hardware, motherboards, laptops and SSDs. It says whether your PC is affected, already fixed, or to check by hand, and opens the source. It installs nothing itself.
+
+### Just before the crash
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/en-before-dark.webp">
@@ -35,7 +39,7 @@ It reads the Windows event logs and crash dumps, explains the crash in plain wor
 
 A dump shows the moment of the crash, not what led to it. If you turn on the Sentinel, Byeblue keeps the last ten minutes of your PC and shows them after a crash. What stands out is pointed out, as an observation, not as the cause. The recording stays on your PC.
 
-### New in 8.1: the Investigation
+### The Investigation
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/en-investigation-dark.webp">
