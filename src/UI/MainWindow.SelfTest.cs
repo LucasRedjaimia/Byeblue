@@ -125,6 +125,40 @@ namespace WinCrashDoctor
             }
             expect("Graphe de stabilité : infobulle centrée sur le point survolé et qui le suit (" + string.Join(", ", placed) + ")", follows);
 
+            // ---- Stability chart: a day with a crash opens it, whatever its place in the list
+            int crashDay = _stabilityChart.Days.FindIndex(d => d.Main != null);
+            if (crashDay < 0) sb.AppendLine("[SKIP] Graphe de stabilité : aucun crash sur 30 jours, clic sur un jour non testé");
+            else
+            {
+                foreach (int day in new[] { crashDay, _stabilityChart.Days.FindLastIndex(d => d.Main != null) })
+                {
+                    SwitchTab(TabHome);
+                    await Settle();
+                    var d = _stabilityChart.Days[day];
+                    _stabilityChart.SetHover(day);
+                    bool hand = _stabilityChart.Cursor == Cursors.Hand && _stabilityChart.DayAt(_stabilityChart.HoverPoint.X) == day;
+                    _stabilityChart.Choose(day);
+                    await Settle();
+                    var opened = _crashEntries.FirstOrDefault(c => c.Key == _selectedCrashKey);
+                    var line = _crashListPanel.Children.OfType<ClickableCard>().FirstOrDefault(r => (r.Tag as string) == _selectedCrashKey);
+                    var list = _crashListPanel.Parent as ScrollViewer;
+                    double y = line != null && list != null ? line.TranslatePoint(new Point(0, 0), list).Y : double.NaN;
+                    expect("Graphe de stabilité : le jour du " + d.Date.ToString("dd/MM") + " ouvre son crash, visible dans la liste",
+                        hand && _activeTab == TabCrashes && opened != null && opened.Time.Date == d.Date && opened.Category == d.Main.Category
+                        && _crashDrawer.Visibility == Visibility.Visible && y >= -1 && y + line.ActualHeight <= list.ActualHeight + 1);
+                }
+                int quiet = _stabilityChart.Days.FindIndex(d => d.Main == null);
+                if (quiet >= 0)
+                {
+                    SwitchTab(TabHome);
+                    _stabilityChart.SetHover(quiet);
+                    _stabilityChart.Choose(quiet);
+                    expect("Graphe de stabilité : un jour sans crash n'ouvre rien", _activeTab == TabHome && _stabilityChart.Cursor != Cursors.Hand);
+                }
+                SwitchTab(TabHome);
+                await Settle();
+            }
+
             // ---- Hardware › GPU curve (only on a PC with MSI Afterburner and an NVIDIA card)
             if (await OpenGpuCurveForCapture())
             {

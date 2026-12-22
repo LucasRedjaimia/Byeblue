@@ -190,6 +190,7 @@ namespace WinCrashDoctor
             _stabilityChart.SetResourceReference(StabilityChart.SevereBrushProperty, "DangerFg");
             _stabilityChart.SetResourceReference(StabilityChart.WarnBrushProperty, "WarnFg");
             _stabilityChart.SetResourceReference(StabilityChart.ReliabilityBrushProperty, "TextMuted");
+            _stabilityChart.DayChosen += OpenDay;
             tl.Children.Add(_stabilityChart);
             tlCard.Child = tl;
             stack.Children.Add(tlCard);
@@ -233,6 +234,15 @@ namespace WinCrashDoctor
             Grid.SetColumn(recCard, 2);
             lower.Children.Add(recCard);
             stack.Children.Add(lower);
+        }
+
+        /// <summary>Stability chart: opens the main crash of that day in Crashes.</summary>
+        private void OpenDay(StabilityDay day)
+        {
+            CrashEventItem ev = day.Main;
+            // A blue screen known only from its dump has no event of its own in the list: same time, same kind.
+            var entry = _crashEntries.FirstOrDefault(c => c.Event == ev) ?? _crashEntries.FirstOrDefault(c => c.Time == ev.Timestamp && c.Category == ev.Category);
+            if (entry != null) OpenCrash(entry.Key);
         }
 
         private void RefreshHomeLabels()

@@ -93,6 +93,10 @@ namespace WinCrashDoctor.Detection
             old.CrashTime = now.AddDays(-60);
             expect("compteurs : dump antérieur à la période ignoré", CrashCatalog.BlueScreensWithoutEvent(new ScanResult { FilterStartTime = now.AddDays(-30), Minidumps = new System.Collections.Generic.List<MinidumpReportItem> { old } }).Count == 0);
 
+            Func<CrashCategory, int, CrashEventItem> at = (c, h) => new CrashEventItem { Category = c, Timestamp = now.Date.AddHours(h) };
+            var busy = new StabilityDay { Events = new System.Collections.Generic.List<CrashEventItem> { at(CrashCategory.AppCrash, 23), at(CrashCategory.BSOD, 9), at(CrashCategory.BSOD, 14), at(CrashCategory.GpuDriver, 20) } };
+            expect("graphe : un jour ouvre son crash le plus grave, le dernier à gravité égale, rien un jour calme", busy.Main == busy.Events[2] && new StabilityDay().Main == null);
+
             // Event / dump links: same program, same stop code
             Func<CrashEventItem, MinidumpReportItem, bool> linked = (ev, d) => CrashCatalog.Build(new ScanResult
             {

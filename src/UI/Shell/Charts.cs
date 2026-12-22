@@ -11,7 +11,8 @@ namespace WinCrashDoctor
 {
     /// <summary>
     /// 30-day stability timeline: area + line of the daily value, one dot per crash day
-    /// (red = severe, amber = other), weekly date labels, hover tooltip.
+    /// (red = severe, amber = other), weekly date labels, hover tooltip. A day with a crash opens it: click, or arrow
+    /// keys then Enter.
     /// </summary>
     public class StabilityChart : FrameworkElement
     {
@@ -52,6 +53,21 @@ namespace WinCrashDoctor
             ToolTip = _tip;
             ToolTipService.SetInitialShowDelay(this, 0);
             Background = Brushes.Transparent;
+            SetResourceReference(FocusVisualStyleProperty, "DfCardFocusVisual");
+        }
+
+        /// <summary>A day with at least one crash was clicked.</summary>
+        public event Action<StabilityDay> DayChosen;
+
+        internal List<StabilityDay> Days { get { return _days; } }
+
+        private bool HasCrash(int i) { return i >= 0 && i < _days.Count && _days[i].Main != null; }
+
+        internal void Choose(int i)
+        {
+            if (!HasCrash(i) || DayChosen == null) return;
+            _tip.IsOpen = false;
+            DayChosen(_days[i]);
         }
 
         /// <summary>The hovered day's point on the line, in the chart's coordinates.</summary>
@@ -89,6 +105,9 @@ namespace WinCrashDoctor
             _days = days ?? new List<StabilityDay>();
             _reliability = (reliability ?? new List<ReliabilityPoint>()).GroupBy(p => p.Date.Date).ToDictionary(g => g.Key, g => g.Last().Index);
             _hover = -1;   // new scan: the next mouse move refills the tooltip with the new data
+            Cursor = null;
+            Focusable = _days.Any(d => d.Main != null);
+            System.Windows.Automation.AutomationProperties.SetName(this, Localizer.S("home.stability_over_30_days"));
             InvalidateVisual();
         }
 
@@ -112,6 +131,8 @@ namespace WinCrashDoctor
 
             // One column per day, as high as that day's score: quiet when nothing happened, coloured when it crashed
             double baseY = h - LabelBand, step = (w - 12) / Math.Max(1, _days.Count - 1), bar = Math.Max(3, Math.Min(12, step * 0.36));
+            if (HasCrash(_hover))   // this day can be opened
+                dc.DrawRoundedRectangle(GridBrush, null, new Rect(X(_hover, w) - Math.Min(step, 28) / 2, 0, Math.Min(step, 28), baseY), 4, 4);
             for (int i = 0; i < _days.Count; i++)
             {
                 Brush b = LineBrush;
@@ -163,16 +184,53 @@ namespace WinCrashDoctor
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            if (_days.Count == 0 || ActualWidth <= 12) return;
-            double x = e.GetPosition(this).X;
-            int i = (int)Math.Round((x - 6) / ((ActualWidth - 12) / Math.Max(1, _days.Count - 1)));
-            SetHover(Math.Max(0, Math.Min(_days.Count - 1, i)));
+            SetHover(DayAt(e.GetPosition(this).X));
         }
+
+        /// <summary>-1 when there is nothing to show.</summary>
+        internal int DayAt(double x)
+        {
+            if (_days.Count == 0 || ActualWidth <= 12) return -1;
+            int i = (int)Math.Round((x - 6) / ((ActualWidth - 12) / Math.Max(1, _days.Count - 1)));
+            return Math.Max(0, Math.Min(_days.Count - 1, i));
+        }
+
+        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+        {
+            base.OnMouseLeftButtonUp(e);
+            Choose(DayAt(e.GetPosition(this).X));
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.Handled) return;
+            if (e.Key == Key.Enter || e.Key == Key.Space) Choose(_hover);
+            else if (e.Key == Key.Left || e.Key == Key.Right)
+            {
+                // From one crash to the next; the first arrow goes to the latest one.
+                int step = e.Key == Key.Left ? -1 : 1, i = _hover < 0 ? _days.Count - 1 : _hover + step;
+                if (_hover < 0) step = -1;
+                while (i >= 0 && i < _days.Count && !HasCrash(i)) i += step;
+                if (HasCrash(i)) { SetHover(i); _tip.IsOpen = true; }
+            }
+            else return;
+            e.Handled = true;
+        }
+
+        protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+        {
+            base.OnLostKeyboardFocus(e);
+            _tip.IsOpen = false;
+        }
+
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { return new System.Windows.Automation.Peers.FrameworkElementAutomationPeer(this); }
 
         protected override void OnMouseLeave(MouseEventArgs e)
         {
             base.OnMouseLeave(e);
             _hover = -1;
+            Cursor = null;
             InvalidateVisual();
         }
 
@@ -191,7 +249,11 @@ namespace WinCrashDoctor
             double widx;
             if (_reliability.TryGetValue(d.Date.Date, out widx))
                 body += "\n" + Localizer.S("charts.windows_index") + widx.ToString("0.0", Localizer.Culture) + " / 10";
+            bool opens = HasCrash(i) && DayChosen != null;
+            if (opens) body += "\n" + Localizer.S("sentinel.click_to_see_the_analysis");
+            Cursor = opens ? Cursors.Hand : null;
             _tip.Content = head + "\n" + body;
+            System.Windows.Automation.AutomationProperties.SetName(this, Localizer.S("home.stability_over_30_days") + ". " + head + ". " + body.Replace("\n", ". "));
             // An open popup only re-runs its placement when an offset changes: nudge it so it follows the new point.
             _tip.HorizontalOffset = _tip.HorizontalOffset == 0 ? 0.01 : 0;
         }
