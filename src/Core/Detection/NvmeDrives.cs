@@ -6,8 +6,8 @@ using System.Management;
 namespace WinCrashDoctor.Detection
 {
     /// <summary>
-    /// NVMe drives on this PC. The stornvme HMB allocation issue only exists on Windows 11 24H2+ (build 26100)
-    /// with an NVMe drive, so the HMB fix and advice are shown only when both are true.
+    /// NVMe drives on this PC. The HMB freeze of Windows 11 24H2+ (build 26100) is a firmware fault of a few WD and
+    /// SanDisk drives, not of every SSD without DRAM: the known-issues catalogue holds the models and firmware.
     /// </summary>
     public static class NvmeDrives
     {
@@ -26,8 +26,8 @@ namespace WinCrashDoctor.Detection
             }
         }
 
-        /// <summary>DRAM-less models known to rely on the Host Memory Buffer (data/detection.json, nvme.dramLessModels).</summary>
-        public static bool IsDramLess(string model)
+        /// <summary>One of the models WD named (data/detection.json, nvme.dramLessModels: the key keeps its first name).</summary>
+        public static bool IsHmbModel(string model)
         {
             return !string.IsNullOrEmpty(model)
                 && DetectionData.Current.DramLessModels.Any(t => model.IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0);
@@ -35,8 +35,8 @@ namespace WinCrashDoctor.Detection
 
         public static bool WindowsHasHmbIssue { get { return WindowsRelease.Current.Build >= HmbIssueBuild; } }
 
-        /// <summary>True when the HMB fix can concern this PC: Windows 11 24H2+ and at least one NVMe drive.</summary>
-        public static bool HmbIssueApplies { get { return WindowsHasHmbIssue && Models.Count > 0; } }
+        /// <summary>True when the HMB fix can concern this PC: 24H2+, a model WD named, and not a corrected firmware.</summary>
+        public static bool HmbIssueApplies { get { return WindowsHasHmbIssue && KnownIssues.StateOf("wd_hmb_24h2") <= IssueState.ToCheck; } }
 
         private static List<string> Read()
         {

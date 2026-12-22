@@ -40,6 +40,8 @@
     <EmbeddedResource Include="Locales\*.json" LogicalName="Locales.%(Filename).json" />
     <!-- Detection tables (data only), the default until a newer validated copy is downloaded. See README. -->
     <EmbeddedResource Include="..\data\detection.json" LogicalName="Data.detection.json" Link="Data\detection.json" />
+    <!-- Known problems of precise hardware and their published fixes (texts in Locales, known_issues.*). -->
+    <EmbeddedResource Include="..\data\known-issues.json" LogicalName="Data.known-issues.json" Link="Data\known-issues.json" />
   </ItemGroup>
 
   <ItemGroup>

@@ -94,6 +94,14 @@ namespace WinCrashDoctor
                     sb.AppendLine(string.Format("- [{0}] ({1}) {2} => {3}", f.Id, f.Status, f.Title, f.CurrentValue));
             }
 
+            string issues = Detection.KnownIssues.ReportText(res.KnownIssues);
+            if (issues.Length > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("=== DOCUMENTED PROBLEMS OF THIS HARDWARE (having the hardware does not prove it caused the crashes) ===");
+                sb.Append(issues);
+            }
+
             // Sent to an online AI provider: no account name in paths, no full web addresses.
             return Privacy.Redact(sb.ToString());
         }

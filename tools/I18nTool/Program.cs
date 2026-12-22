@@ -150,6 +150,17 @@ static class P
             foreach (var f in Directory.GetFiles(dataDir, "*.json"))
                 foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"""))
                     mentioned.Add(m.Groups[1].Value);
+        // Catalogue of known problems: each entry needs its title and explanation, and its own fix when it says so.
+        string issuesFile = Path.Combine(dataDir, "known-issues.json");
+        if (File.Exists(issuesFile))
+            foreach (JsonElement i in JsonDocument.Parse(File.ReadAllText(issuesFile)).RootElement.GetProperty("issues").EnumerateArray())
+            {
+                string key = "known_issues." + i.GetProperty("id").GetString();
+                used.Add(key + ".title");
+                used.Add(key + ".what");
+                bool own = i.TryGetProperty("ownFix", out JsonElement o) && o.GetBoolean();
+                used.Add(own ? key + ".fix" : "known_issues.fix_" + i.GetProperty("action").GetString());
+            }
         var en = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(localesDir, "en.json")))!;
         foreach (var k in used.Where(k => !en.ContainsKey(k))) Report("MISSING in en.json: " + k);
         foreach (var k in en.Keys.Where(k => !used.Contains(k) && !mentioned.Contains(k))) Console.WriteLine("unused key: " + k);

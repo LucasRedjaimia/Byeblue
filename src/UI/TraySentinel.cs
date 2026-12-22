@@ -173,8 +173,9 @@ namespace WinCrashDoctor
         {
             switch (kind)
             {
-                case LiveAlert.Gpu: return "nav:fixes:tdr";              // display driver timeout -> TDR fix
-                case LiveAlert.Nvme: return "nav:fixes:nvme_hmb";        // controller reset -> HMB fix
+                case LiveAlert.Gpu: return "nav:fixes:mpo";              // display driver timeout -> multiplane overlay
+                case LiveAlert.Nvme:                                     // controller reset -> HMB on the SSDs it concerns, else link power
+                    return Detection.NvmeDrives.HmbIssueApplies ? "nav:fixes:nvme_hmb" : "nav:fixes:pcie_aspm";
                 case LiveAlert.Commit: return "nav:fixes:pagefile_auto"; // commit exhaustion -> pagefile fix
                 case LiveAlert.Whea: return "nav:hardware";              // hardware error -> Hardware page
                 default: return null;

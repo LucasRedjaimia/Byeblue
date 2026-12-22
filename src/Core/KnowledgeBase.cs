@@ -109,7 +109,7 @@ namespace WinCrashDoctor
                 },
                 new KnowledgeEntry
                 {
-                    Tag = "LAN / WIFI • ANTI-CHEAT",
+                    Tag = "LAN / WIFI",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.realtek_2_5gbe_mediatek_rz616_freezes"),
                     Symptoms = Localizer.S("knowledge_base.micro_freezes_with_ethernet_bluetooth_dr"),

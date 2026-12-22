@@ -267,7 +267,7 @@ namespace WinCrashDoctor
             switch (e.Category)
             {
                 case CrashCategory.GpuDriver:
-                    ids.AddRange(new[] { "mpo", "tdr", "wu_driver_lock", "amd_ulps", "amd_issue_detection", "hags", "shader_cache" });
+                    ids.AddRange(new[] { "mpo", "tdr", "wu_driver_lock", "amd_ulps", "hags", "shader_cache" });
                     break;
                 case CrashCategory.BSOD:
                     if (gpuCode) ids.AddRange(new[] { "mpo", "tdr", "wu_driver_lock", "amd_ulps", "hags" });

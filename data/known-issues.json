@@ -1,0 +1,1607 @@
+{
+ "schema": 1,
+ "updated": "2026-12-22",
+ "issues": [
+  {
+   "id": "intel_vmin_shift",
+   "part": "cpu",
+   "scope": "Core i5-13600K / 14600K, i7-13700 / 14700, i9-13900 / 14900 (desktop)",
+   "action": "bios",
+   "fixedIn": "microcode 0x12F",
+   "evidence": "vendor",
+   "url": "https://community.intel.com/t/intel-core-13th-and-14th-gen-vmin-shift-instabilty-update-new-microcode-update-0x12f/132113",
+   "ownFix": true,
+   "sources": ["https://community.intel.com/t/intel-core-13th-and-14th-gen-vmin-shift-instabilty-update-new-microcode-update-0x12f/132113", "https://community.intel.com/t/intel-core-13th-and-14th-gen-desktop-instability-root-cause-update/127016", "https://www.asus.com/support/faq/1053456/"],
+   "cases": [
+    {
+     "cpuId": ["6-183-1"],
+     "cpuName": ["i9-1[34]900(KS|KF|K|F)?(\\s|$)", "i7-1(3700(KF|K|F)?|4700(KF|K|F)?|3790F|4790F)(\\s|$)", "i5-1[34]600KF?(\\s|$)"],
+     "microcodeBelow": "0x12F"
+    }]
+  },
+  {
+   "id": "intel_12_14_idle_freeze",
+   "part": "cpu",
+   "scope": "Intel Core 12th, 13th, 14th gen",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://cdrdv2-public.intel.com/740518/740518_033.pdf",
+   "ownFix": true,
+   "sources": ["https://cdrdv2-public.intel.com/740518/740518_033.pdf", "https://cdrdv2-public.intel.com/682436/682436_042.pdf", "https://www.dell.com/support/kbdoc/en-us/000212479/computers-with-intel-12th-generation-processor-report-a-blue-screen-error"],
+   "cases": [
+    {
+     "cpuId": ["6-151-2", "6-151-5", "6-154-3", "6-154-4", "6-183-1", "6-191-2", "6-191-5", "6-186-2", "6-186-3"]
+    }]
+  },
+  {
+   "id": "intel_12th_usb_c_monitor",
+   "part": "cpu",
+   "scope": "Intel Core 12th gen",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://cdrdv2-public.intel.com/682436/682436_042.pdf",
+   "ownFix": true,
+   "sources": ["https://cdrdv2-public.intel.com/682436/682436_042.pdf"],
+   "cases": [
+    {
+     "cpuId": ["6-151-2", "6-151-5", "6-154-3", "6-154-4"]
+    }]
+  },
+  {
+   "id": "intel_arrow_lake_hangs",
+   "part": "cpu",
+   "scope": "Intel Core Ultra 200S, 200HX, 200H (Arrow Lake)",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://cdrdv2-public.intel.com/834774/834774_026.pdf",
+   "ownFix": true,
+   "sources": ["https://cdrdv2-public.intel.com/834774/834774_026.pdf"],
+   "cases": [
+    {
+     "cpuId": ["6-198-2", "6-197-2"]
+    }]
+  },
+  {
+   "id": "intel_rocket_lake_idle",
+   "part": "cpu",
+   "scope": "Intel Core 11th gen desktop (Rocket Lake)",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://cdrdv2-public.intel.com/634808/634808_012.pdf",
+   "ownFix": true,
+   "sources": ["https://cdrdv2-public.intel.com/634808/634808_012.pdf"],
+   "cases": [
+    {
+     "cpuId": ["6-167-1"]
+    }]
+  },
+  {
+   "id": "intel_tiger_lake_hangs",
+   "part": "cpu",
+   "scope": "Intel Core 11th gen laptops (Tiger Lake)",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://cdrdv2-public.intel.com/631123/631123_034.pdf",
+   "ownFix": true,
+   "sources": ["https://cdrdv2-public.intel.com/631123/631123_034.pdf"],
+   "cases": [
+    {
+     "cpuId": ["6-140-1", "6-140-2", "6-141-1"]
+    }]
+  },
+  {
+   "id": "intel_ice_lake_hangs",
+   "part": "cpu",
+   "scope": "Intel Core 10th gen laptops (Ice Lake, names in G1 / G4 / G7)",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://cdrdv2-public.intel.com/341079/341079_023.pdf",
+   "ownFix": true,
+   "sources": ["https://cdrdv2-public.intel.com/341079/341079_023.pdf"],
+   "cases": [
+    {
+     "cpuId": ["6-126-5"]
+    }]
+  },
+  {
+   "id": "intel_6th_7th_hyperthreading",
+   "part": "cpu",
+   "scope": "Intel Core 6th gen (Skylake), 7th gen (Kaby Lake)",
+   "action": "bios",
+   "fixedIn": "microcode 0xBA (6th gen), 0x5E (7th gen)",
+   "evidence": "vendor",
+   "url": "https://lwn.net/Articles/726496/",
+   "ownFix": true,
+   "sources": ["https://lwn.net/Articles/726496/", "https://lists.debian.org/debian-user/2017/07/msg01267.html", "https://community.intel.com/t5/Processors/Simple-instructions-for-freezing-a-Skylake-Processor/td-p/359882/page/2"],
+   "cases": [
+    {
+     "cpuId": ["6-78-3", "6-94-3"],
+     "microcodeBelow": "0xBA",
+     "fixedIn": "microcode 0xBA"
+    },
+    {
+     "cpuId": ["6-142-9", "6-158-9"],
+     "microcodeBelow": "0x5E",
+     "fixedIn": "microcode 0x5E"
+    }]
+  },
+  {
+   "id": "intel_meteor_lake_hangs",
+   "part": "cpu",
+   "scope": "Intel Core Ultra 100 (Meteor Lake)",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://edc.intel.com/output/DownloadPdfDocument?id=8251",
+   "ownFix": true,
+   "sources": ["https://edc.intel.com/output/DownloadPdfDocument?id=8251"],
+   "cases": [
+    {
+     "cpuId": ["6-170-4"]
+    }]
+  },
+  {
+   "id": "amd_am4_ftpm_stutter",
+   "part": "cpu",
+   "scope": "Ryzen, socket AM4 (A320 to X570)",
+   "action": "bios",
+   "fixedIn": "AGESA ComboAM4v2 PI 1.2.0.7",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/faqs/PA-410.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/faqs/PA-410.html", "https://www.asus.com/support/api/product.asmx/GetPDBIOS?website=global&model=TUF%20GAMING%20B550-PLUS"],
+   "cases": [
+    {
+     "cpuId": ["23", "25"],
+     "board": ["(A320|B350|X370|B450|X470|A520|B550|X570)"],
+     "biosBefore": "2022-04-29",
+     "biosFixedFrom": "2023-03-01"
+    }]
+  },
+  {
+   "id": "amd_am4_usb_dropouts",
+   "part": "cpu",
+   "scope": "Ryzen 3000 / 5000 + X570, B550",
+   "action": "bios",
+   "fixedIn": "AGESA ComboAM4v2 PI 1.2.0.2",
+   "evidence": "vendor",
+   "url": "https://www.computerbase.de/2021-03/amd-agesa-comboam4v2pi-1-2-0-2-usb-probleme/",
+   "sources": ["https://www.computerbase.de/2021-03/amd-agesa-comboam4v2pi-1-2-0-2-usb-probleme/", "https://www.asus.com/support/api/product.asmx/GetPDBIOS?website=global&model=TUF%20GAMING%20B550-PLUS"],
+   "cases": [
+    {
+     "cpuId": ["23-113", "25-33"],
+     "board": ["(X570|B550)"],
+     "biosBefore": "2021-03-20",
+     "biosFixedFrom": "2021-06-01"
+    }]
+  },
+  {
+   "id": "amd_am5_soc_voltage",
+   "part": "cpu",
+   "scope": "Ryzen 7000, socket AM5",
+   "action": "bios",
+   "fixedIn": "AGESA ComboAM5 PI 1.0.0.7",
+   "evidence": "vendor",
+   "url": "https://www.asus.com/support/faq/1050307/",
+   "ownFix": true,
+   "sources": ["https://www.asus.com/support/faq/1050307/", "https://pcgamer.com/amds-figured-out-why-ryzen-cpus-were-burning-up-bios-fix-already-rolling-out"],
+   "cases": [
+    {
+     "cpuId": ["25-97"],
+     "board": ["(X870|B850|B840|X670|B650|A620)"],
+     "biosBefore": "2023-04-27",
+     "biosFixedFrom": "2023-06-01"
+    }]
+  },
+  {
+   "id": "asrock_ryzen_9000",
+   "part": "board",
+   "scope": "ASRock AM5 + Ryzen 9000",
+   "action": "bios",
+   "fixedIn": "BIOS 4.10",
+   "evidence": "vendor",
+   "url": "https://www.notebookcheck.net/ASRock-finally-addresses-AMD-Ryzen-9000X3D-failures-but-questions-remain.1026984.0.html",
+   "ownFix": true,
+   "sources": ["https://www.notebookcheck.net/ASRock-finally-addresses-AMD-Ryzen-9000X3D-failures-but-questions-remain.1026984.0.html", "https://wccftech.com/asrock-starts-rolling-out-stable-bios-v4-10-with-agesa-1-3-0-0a-for-am5-motherboards/", "https://heise.de/-10629514"],
+   "cases": [
+    {
+     "cpuId": ["26-68"],
+     "board": ["^ASRock"],
+     "biosBelow": "4.10"
+    }]
+  },
+  {
+   "id": "asus_ryzen_9000_boot",
+   "part": "board",
+   "scope": "ASUS AM5 + Ryzen 9000",
+   "action": "bios",
+   "fixedIn": "AGESA ComboAM5 PI 1.3.0.0a",
+   "evidence": "vendor",
+   "url": "https://www.asus.com/supportonly/rog%20crosshair%20x670e%20hero/helpdesk_bios/",
+   "sources": ["https://www.asus.com/supportonly/rog%20crosshair%20x670e%20hero/helpdesk_bios/", "https://www.asus.com/supportonly/tuf%20gaming%20b650-plus%20wifi/helpdesk_bios/", "https://www.asus.com/supportonly/rog%20strix%20x870e-e%20gaming%20wifi/helpdesk_bios/"],
+   "cases": [
+    {
+     "cpuId": ["26-68"],
+     "board": ["^ASUS.*(X870|B850|B840|X670|B650|A620)"],
+     "biosBefore": "2026-02-25",
+     "biosFixedFrom": "2026-04-15"
+    }]
+  },
+  {
+   "id": "ryzen_idle_freeze",
+   "part": "cpu",
+   "scope": "Ryzen 1000 / 2000, Threadripper 1000 / 2000",
+   "action": "setting",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/faqs/TS-TIPS.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/faqs/TS-TIPS.html", "https://forums.unraid.net/topic/61767-amd-ryzen-update/"],
+   "cases": [
+    {
+     "cpuId": ["23-1", "23-8"],
+     "cpuName": ["Ryzen"]
+    }]
+  },
+  {
+   "id": "ryzen_1000_fma3",
+   "part": "cpu",
+   "scope": "Ryzen 1000",
+   "action": "bios",
+   "fixedIn": "AGESA 1.0.0.4",
+   "evidence": "vendor",
+   "url": "https://bit-tech.net/news/tech/cpus/amd-agesa-update-april/1/",
+   "sources": ["https://bit-tech.net/news/tech/cpus/amd-agesa-update-april/1/", "https://www.computerbase.de/2017-03/amd-ryzen-agesa-update-1004/"],
+   "cases": [
+    {
+     "cpuId": ["23-1-1"],
+     "cpuName": ["Ryzen"],
+     "biosBefore": "2017-04-10",
+     "biosFixedFrom": "2017-06-01"
+    }]
+  },
+  {
+   "id": "amd_chipset_2022",
+   "part": "cpu",
+   "scope": "Ryzen (AMD chipset driver)",
+   "action": "driver",
+   "fixedIn": "AMD Chipset Software 4.11.15.342",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RYZEN-CHIPSET-4-11-15-342.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RYZEN-CHIPSET-4-11-15-342.html"],
+   "cases": [
+    {
+     "driverFile": "amdpsp.sys",
+     "fileBelow": "5.22.0.0"
+    }]
+  },
+  {
+   "id": "lenovo_thinkpad_bios",
+   "part": "board",
+   "scope": "ThinkPad T14, T15, T16, T480, X1 Carbon Gen 13, X13, Z13, Z16, E14, E16, P14s, P15s, P16s, P53, P73",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://support.lenovo.com/",
+   "sources": ["https://support.lenovo.com/", "https://download.lenovo.com/pccbbs/mobiles/n3guj30w.html", "https://download.lenovo.com/pccbbs/mobiles/r22uj80w.html", "https://download.lenovo.com/pccbbs/mobiles/n4buj19w.html"],
+   "cases": [
+    {
+     "system": ["^LENOVO (21D[2-5])"],
+     "biosBelow": "1.74",
+     "fixedIn": "BIOS 1.74",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/n3guj30w.html"
+    },
+    {
+     "system": ["^LENOVO (21C[MNQR])"],
+     "biosBelow": "1.50",
+     "fixedIn": "BIOS 1.50",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/r22uj80w.html"
+    },
+    {
+     "system": ["^LENOVO (21CF|21CG|21J5|21J6|21C[HJKL])"],
+     "biosBelow": "1.30",
+     "fixedIn": "BIOS 1.30",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/r23uj80w.html"
+    },
+    {
+     "system": ["^LENOVO (21K[34569A])"],
+     "biosBelow": "1.48",
+     "fixedIn": "BIOS 1.48",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/r2fuj70w.html"
+    },
+    {
+     "system": ["^LENOVO (20UD|20UE|20Y1|20Y2)"],
+     "biosBelow": "1.36",
+     "fixedIn": "BIOS 1.36",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/r1buj80w.html"
+    },
+    {
+     "system": ["^LENOVO (21N[STUV])"],
+     "biosBelow": "1.37",
+     "fixedIn": "BIOS 1.37",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/n4buj19w.html"
+    },
+    {
+     "system": ["^LENOVO (20W[014567]|20VX|20VY)"],
+     "biosBelow": "1.43",
+     "fixedIn": "BIOS 1.43",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/n34uj32w.html",
+     "bios": "^N34"
+    },
+    {
+     "system": ["^LENOVO (20L5|20L6)"],
+     "biosBelow": "1.19",
+     "fixedIn": "BIOS 1.19",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/n24ur39w.html",
+     "device": ["10DE"],
+     "display": true
+    },
+    {
+     "system": ["^LENOVO (21J[KLNQM])"],
+     "biosBelow": "1.06",
+     "fixedIn": "BIOS 1.06",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/r2auj58w.html"
+    },
+    {
+     "system": ["^LENOVO (20Q[NQRS])"],
+     "biosBelow": "1.30",
+     "fixedIn": "BIOS 1.30",
+     "url": "https://download.lenovo.com/pccbbs/mobiles/n2nuj30w_v2.html"
+    }]
+  },
+  {
+   "id": "hp_bios",
+   "part": "board",
+   "scope": "HP ZBook Ultra G1a, ZBook Fury 16 G10, ZBook Power / Studio G8, ProBook 445 / 455 G7, ProBook 630 to 650 G8, EliteBook 8 G1i, EliteBook 800 G11, OMEN 16",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://ftp.hp.com/pub/softpaq/sp172501-173000/sp172978.html",
+   "sources": ["https://ftp.hp.com/pub/softpaq/sp172501-173000/sp172978.html", "https://ftp.hp.com/pub/softpaq/sp153001-153500/sp153292.html", "https://ftp.hp.com/pub/softpaq/sp146001-146500/sp146162.html"],
+   "cases": [
+    {
+     "bios": "^(X89) Ver",
+     "biosBelow": "01.05.07",
+     "fixedIn": "BIOS 01.05.07",
+     "url": "https://ftp.hp.com/pub/softpaq/sp172501-173000/sp172978.html"
+    },
+    {
+     "bios": "^(S79) Ver",
+     "biosBelow": "01.17.01",
+     "fixedIn": "BIOS 01.17.01",
+     "url": "https://ftp.hp.com/pub/softpaq/sp153001-153500/sp153292.html"
+    },
+    {
+     "bios": "^(V96) Ver",
+     "biosBelow": "01.03.01",
+     "fixedIn": "BIOS 01.03.01",
+     "url": "https://ftp.hp.com/pub/softpaq/sp150001-150500/sp150204.html"
+    },
+    {
+     "bios": "^(T81|T92|T72|T74|T71|T86) Ver",
+     "biosBelow": "01.13.01",
+     "fixedIn": "BIOS 01.13.01",
+     "url": "https://ftp.hp.com/pub/softpaq/sp146001-146500/sp146162.html"
+    },
+    {
+     "bios": "^(X70) Ver",
+     "biosBelow": "01.04.02",
+     "fixedIn": "BIOS 01.04.02",
+     "url": "https://ftp.hp.com/pub/softpaq/sp171501-172000/sp171884.html"
+    },
+    {
+     "bios": "^(W70) Ver",
+     "biosBelow": "01.09.01",
+     "fixedIn": "BIOS 01.09.01",
+     "url": "https://ftp.hp.com/pub/softpaq/sp171501-172000/sp171814.html",
+     "maxBuild": 19045
+    },
+    {
+     "board": ["^(HP|Hewlett-Packard) (88FF|8900|8901|8902|8912)$"],
+     "biosBelow": "F.14",
+     "fixedIn": "BIOS F.14",
+     "url": "https://ftp.hp.com/pub/softpaq/sp138501-139000/sp138510.html"
+    }]
+  },
+  {
+   "id": "hp_elitebook_g7_loop",
+   "part": "board",
+   "scope": "HP EliteBook 835 / 845 / 855 G7",
+   "action": "bios",
+   "fixedIn": "BIOS 01.17.01",
+   "evidence": "vendor",
+   "url": "https://ftp.hp.com/pub/softpaq/sp153001-153500/sp153348.html",
+   "ownFix": true,
+   "sources": ["https://ftp.hp.com/pub/softpaq/sp153001-153500/sp153348.html"],
+   "cases": [
+    {
+     "bios": "^(S77) Ver",
+     "biosBelow": "01.17.01",
+     "fixedIn": "BIOS 01.17.01",
+     "url": "https://ftp.hp.com/pub/softpaq/sp153001-153500/sp153348.html"
+    }]
+  },
+  {
+   "id": "dell_latitude_boot_loop",
+   "part": "board",
+   "scope": "Dell Latitude 5350, 5450, 5550, 7350, 7450, 9450, Precision 3590, 3591",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios",
+   "sources": ["https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"],
+   "cases": [
+    {
+     "system": ["^Dell Inc\\. Latitude 5350(\\s|$)"],
+     "biosIn": ["1.10.2", "1.11.1", "1.12.0", "1.13.1"],
+     "fixedIn": "BIOS 1.14.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    },
+    {
+     "system": ["^Dell Inc\\. Latitude 5450(\\s|$)"],
+     "biosIn": ["1.13.0", "1.14.0", "1.14.1"],
+     "fixedIn": "BIOS 1.15.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    },
+    {
+     "system": ["^Dell Inc\\. Latitude 5550(\\s|$)"],
+     "biosIn": ["1.13.0", "1.14.0", "1.14.1"],
+     "fixedIn": "BIOS 1.15.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    },
+    {
+     "system": ["^Dell Inc\\. Latitude 7350 Detachable(\\s|$)"],
+     "biosIn": ["1.8.1", "1.9.1", "1.10.0", "1.11.0"],
+     "fixedIn": "BIOS 1.12.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    },
+    {
+     "system": ["^Dell Inc\\. Latitude 7450(\\s|$)"],
+     "biosIn": ["1.8.1", "1.9.0", "1.10.2", "1.11.1", "1.12.3", "1.13.0"],
+     "fixedIn": "BIOS 1.14.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    },
+    {
+     "system": ["^Dell Inc\\. Latitude 9450 2-in-1(\\s|$)"],
+     "biosIn": ["1.8.0", "1.9.1", "1.10.1", "1.11.1", "1.12.1"],
+     "fixedIn": "BIOS 1.13.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    },
+    {
+     "system": ["^Dell Inc\\. (Mobile )?Precision 3591(\\s|$)"],
+     "biosIn": ["1.13.0", "1.14.0", "1.14.1"],
+     "fixedIn": "BIOS 1.15.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    },
+    {
+     "system": ["^Dell Inc\\. (Mobile )?Precision 3590(\\s|$)"],
+     "biosIn": ["1.13.0", "1.14.0", "1.14.1"],
+     "fixedIn": "BIOS 1.15.1",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000299965/latitude-or-precision-stuck-in-boot-loop-after-updating-bios"
+    }]
+  },
+  {
+   "id": "dell_pro_plus_boot",
+   "part": "board",
+   "scope": "Dell Pro 13 / 14 / 16 Plus (PB13255, PB14255, PB16255)",
+   "action": "bios",
+   "fixedIn": "BIOS 1.8.1",
+   "evidence": "vendor",
+   "url": "https://www.dell.com/support/kbdoc/en-us/000390647/dell-pro-plus-cannot-boot-to-windows",
+   "sources": ["https://www.dell.com/support/kbdoc/en-us/000390647/dell-pro-plus-cannot-boot-to-windows"],
+   "cases": [
+    {
+     "system": ["^Dell Inc\\. .*PB1[346]255"],
+     "biosBelow": "1.8.1"
+    }]
+  },
+  {
+   "id": "dell_pro_8500g",
+   "part": "board",
+   "scope": "Dell Pro Micro / Slim / Tower (QCM1255, QCS1255, QCT1255) + Ryzen 5 8500G",
+   "action": "bios",
+   "fixedIn": "BIOS 1.6.2",
+   "evidence": "vendor",
+   "url": "https://www.dell.com/support/kbdoc/en-us/000362072/hypervisor-error-bluescreen-on-dell-pro-desktop",
+   "sources": ["https://www.dell.com/support/kbdoc/en-us/000362072/hypervisor-error-bluescreen-on-dell-pro-desktop"],
+   "cases": [
+    {
+     "system": ["^Dell Inc\\. .*QC[MST]1255"],
+     "cpuName": ["8500G"],
+     "biosBelow": "1.6.2"
+    }]
+  },
+  {
+   "id": "thinkpad_thunderbolt",
+   "part": "board",
+   "scope": "ThinkPad 2017-2019: P43s to P71, T470 to T590, X1 (Carbon 5-7, Yoga 2-4, Tablet 3), X280 to X390, Yoga 370",
+   "action": "firmware",
+   "evidence": "vendor",
+   "url": "https://support.lenovo.com/us/en/solutions/ht508988",
+   "ownFix": true,
+   "sources": ["https://support.lenovo.com/us/en/solutions/ht508988", "https://www.notebookcheck.net/Lenovo-statement-Thunderbolt-firmware-responsible-for-ThinkPad-USB-C-failures.451307.0.html"],
+   "cases": [
+    {
+     "system": ["^LENOVO (20RH|20RJ|20M[MN9A]|20H[HJBCKLDEFG9AQR]|20J[YMNSTWXDEFGJH]|20K[0JKHGFE]|20L[BC56789ADEFGHJ]|20N[2-7XYNQ]|20R[XY12]|20Q[9HDEFG01]|20S[AB])"]
+    }]
+  },
+  {
+   "id": "msi_unsupported_processor",
+   "part": "board",
+   "scope": "MSI Z690 / Z790 + Core 13th gen",
+   "action": "bios",
+   "fixedIn": "BIOS 09/2023",
+   "evidence": "vendor",
+   "url": "https://www.funkykit.com/news/msi-releases-updated-bios-which-fixes-unsupported_processor-error-message/",
+   "sources": ["https://www.funkykit.com/news/msi-releases-updated-bios-which-fixes-unsupported_processor-error-message/", "https://www.kitguru.net/page/230/!https:/www.kitguru.net/channel/generaltech/matthew-wilson/msi-rolls-out-bios-update-to-fix-windows-unsupported-processor-error/"],
+   "cases": [
+    {
+     "board": ["^Micro-Star.*(Z790|Z690)"],
+     "cpuId": ["6-183"],
+     "cpuName": ["i[579]-13"],
+     "biosBefore": "2023-08-25",
+     "biosFixedFrom": "2023-11-01"
+    }]
+  },
+  {
+   "id": "gigabyte_z690i_pcie4",
+   "part": "board",
+   "scope": "Gigabyte Z690I AORUS ULTRA",
+   "action": "setting",
+   "evidence": "vendor",
+   "url": "https://wccftech.com/gigabyte-recalls-replaces-aorus-z690i-ultra-mini-itx-motherboard-due-to-pcie-4-0-issues/",
+   "ownFix": true,
+   "sources": ["https://wccftech.com/gigabyte-recalls-replaces-aorus-z690i-ultra-mini-itx-motherboard-due-to-pcie-4-0-issues/", "https://www.guru3d.com/news-story/gigabyte-aorus-z690i-ultra-motherboards-being-recalled-problems-with-pcie-4-are-the-cause.html"],
+   "cases": [
+    {
+     "board": ["Z690I AORUS ULTRA( DDR4)?$"]
+    }]
+  },
+  {
+   "id": "radeon_ssd_writes",
+   "part": "gpu",
+   "scope": "Radeon RX 7000 / 9000, RX 5000 / 6000 (Windows 10), RX 400 / 500, Vega",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-1.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-1.html", "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html", "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1-POLARIS-VEGA.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F", "1002:7550", "1002:7590"],
+     "driverBelow": "32.0.32015.16001",
+     "fixedIn": "Adrenalin 26.11.1"
+    },
+    {
+     "display": true,
+     "device": ["1002:731F", "1002:7340", "1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "maxBuild": 19045,
+     "driverBelow": "32.0.21045.29003",
+     "fixedIn": "Adrenalin 26.11.2",
+     "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html"
+    },
+    {
+     "display": true,
+     "device": ["1002:731F", "1002:7340", "1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "maxBuild": 19045,
+     "driverFrom": "32.0.22000.0",
+     "driverBelow": "32.0.23000.0",
+     "fixedIn": "Adrenalin 26.11.2",
+     "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html"
+    },
+    {
+     "display": true,
+     "device": ["1002:67DF", "1002:6FDF", "1002:67EF", "1002:67FF", "1002:699F", "1002:687F", "1002:66AF"],
+     "driverBelow": "31.0.21927.6001",
+     "fixedIn": "Adrenalin 26.12.1",
+     "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1-POLARIS-VEGA.html"
+    }]
+  },
+  {
+   "id": "radeon_system_crash",
+   "part": "gpu",
+   "scope": "Radeon RX 7000 / 9000",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html", "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-3-1.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F"],
+     "driverBelow": "32.0.32029.2010",
+     "fixedIn": "Adrenalin 26.11.2"
+    },
+    {
+     "display": true,
+     "device": ["1002:7550", "1002:7590"],
+     "driverBelow": "32.0.23033.1002",
+     "fixedIn": "Adrenalin 26.3.1",
+     "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-3-1.html"
+    }]
+  },
+  {
+   "id": "radeon_hdmi21_standby",
+   "part": "gpu",
+   "scope": "Radeon RX 5000 to RX 9000",
+   "action": "driver",
+   "fixedIn": "Adrenalin 25.12.1",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-12-1.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-12-1.html", "https://forums.guru3d.com/threads/amd-radeon-software-adrenalin-25-12-1-driver-download.458708/"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:731F", "1002:7340", "1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "driverBelow": "32.0.21037.1004"
+    },
+    {
+     "display": true,
+     "device": ["1002:731F", "1002:7340", "1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "driverFrom": "32.0.22000.0",
+     "driverBelow": "32.0.23000.0"
+    },
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F", "1002:7550", "1002:7590"],
+     "driverBelow": "32.0.22000.0"
+    }]
+  },
+  {
+   "id": "radeon_rx7000_hags_video",
+   "part": "gpu",
+   "scope": "Radeon RX 7000, Windows 11",
+   "action": "driver",
+   "fixedIn": "Adrenalin 26.10.2",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-2.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-2.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F"],
+     "minBuild": 22000,
+     "driverBelow": "32.0.32015.12012"
+    }]
+  },
+  {
+   "id": "radeon_26_12_1_video_loop",
+   "part": "gpu",
+   "scope": "Radeon RX 7000, Windows 11",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/faqs/pa-380.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/faqs/pa-380.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F"],
+     "minBuild": 22000,
+     "driverIn": ["32.0.32031.5009"]
+    }]
+  },
+  {
+   "id": "radeon_memory_leak",
+   "part": "gpu",
+   "scope": "Radeon RX 5000 to RX 9000",
+   "action": "driver",
+   "fixedIn": "Adrenalin 26.12.1",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F", "1002:7550", "1002:7590"],
+     "driverBelow": "32.0.32031.5009"
+    },
+    {
+     "display": true,
+     "device": ["1002:731F", "1002:7340", "1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "driverBelow": "32.0.21045.35002"
+    },
+    {
+     "display": true,
+     "device": ["1002:731F", "1002:7340", "1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "driverFrom": "32.0.22000.0",
+     "driverBelow": "32.0.23000.0"
+    }]
+  },
+  {
+   "id": "radeon_rx9000_framegen",
+   "part": "gpu",
+   "scope": "Radeon RX 9000",
+   "action": "driver",
+   "fixedIn": "Adrenalin 26.10.2",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-2.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-2.html", "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-1.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:7550", "1002:7590"],
+     "driverIn": ["32.0.32015.7029"]
+    }]
+  },
+  {
+   "id": "radeon_26_6_2_windows10",
+   "part": "gpu",
+   "scope": "Radeon RX 7000 / 9000, Windows 10",
+   "action": "driver",
+   "fixedIn": "Adrenalin 26.6.3",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/faqs/PA-622.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/faqs/PA-622.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F", "1002:7550", "1002:7590"],
+     "maxBuild": 19045,
+     "driverIn": ["32.0.31021.1015"]
+    }]
+  },
+  {
+   "id": "radeon_rx7900_early",
+   "part": "gpu",
+   "scope": "Radeon RX 7900",
+   "action": "driver",
+   "fixedIn": "Adrenalin 23.3.1",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-23-3-1.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-23-3-1.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C"],
+     "driverBelow": "31.0.14037.1007"
+    }]
+  },
+  {
+   "id": "radeon_code_31",
+   "part": "gpu",
+   "scope": "Radeon RX 6000",
+   "action": "driver",
+   "fixedIn": "Adrenalin 23.11.1",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-23-11-1.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-23-11-1.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "driverBelow": "31.0.22023.1014"
+    }]
+  },
+  {
+   "id": "radeon_enhanced_sync",
+   "part": "gpu",
+   "scope": "Radeon RX 5000 / 6000",
+   "action": "driver",
+   "fixedIn": "Adrenalin 22.9.1",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-22-9-1.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-22-9-1.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:731F", "1002:7340", "1002:73A5", "1002:73AF", "1002:73BF", "1002:73DF", "1002:73EF", "1002:73FF", "1002:743F", "1002:7424"],
+     "driverBelow": "31.0.12019.11001"
+    }]
+  },
+  {
+   "id": "radeon_rx5700_black_screens",
+   "part": "gpu",
+   "scope": "Radeon RX 5700",
+   "action": "driver",
+   "fixedIn": "Adrenalin 20.5.1",
+   "evidence": "vendor",
+   "url": "https://forums.anandtech.com/threads/radeon%E2%84%A2-software-adrenalin-2020-edition-20-5-1-whql-june-10.2581108/",
+   "sources": ["https://forums.anandtech.com/threads/radeon%E2%84%A2-software-adrenalin-2020-edition-20-5-1-whql-june-10.2581108/", "https://forums.anandtech.com/threads/radeon%E2%84%A2-software-adrenalin-2020-edition-20-4-2-now-whql.2579844/"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:731F"],
+     "driverBelow": "27.20.1017.1011"
+    }]
+  },
+  {
+   "id": "radeon_7900xtx_cooler",
+   "part": "gpu",
+   "scope": "Radeon RX 7900 XTX (AMD reference design)",
+   "action": "replacement",
+   "evidence": "vendor",
+   "url": "https://www.tomshardware.com/news/amd-faulty-thermal-solution-7900-xtx-throttling",
+   "ownFix": true,
+   "sources": ["https://www.tomshardware.com/news/amd-faulty-thermal-solution-7900-xtx-throttling", "https://wccftech.com/amd-radeon-rx-7900-xtx-reference-graphics-card-faulty-vapor-chamber-confirmed-as-overheating-root-cause-offering-replacements/"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C"],
+     "deviceName": ["7900 XTX"]
+    }]
+  },
+  {
+   "id": "arc_b580_lock_screen",
+   "part": "gpu",
+   "scope": "Intel Arc B580 / B570, Windows 11 25H2",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000103298/graphics/intel-arc-dedicated-graphics-family.html",
+   "ownFix": true,
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000103298/graphics/intel-arc-dedicated-graphics-family.html", "https://community.intel.com/t/pc-freezing-after-startup-arc-b580/142926"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["8086:E20B", "8086:E20C"],
+     "minBuild": 26200,
+     "maxBuild": 26200,
+     "driverFrom": "32.0.101.8974"
+    }]
+  },
+  {
+   "id": "arc_a750_0x7e",
+   "part": "gpu",
+   "scope": "Intel Arc A750 / A580",
+   "action": "driver",
+   "fixedIn": "32.0.101.6874",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000100502/graphics.html",
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000100502/graphics.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["8086:56A1", "8086:56A2"],
+     "driverFrom": "32.0.101.6130",
+     "driverBelow": "32.0.101.6874"
+    }]
+  },
+  {
+   "id": "arc_b580_davinci",
+   "part": "gpu",
+   "scope": "Intel Arc B580 / B570",
+   "action": "driver",
+   "fixedIn": "32.0.101.6881",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000101543/graphics.html",
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000101543/graphics.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["8086:E20B", "8086:E20C"],
+     "driverBelow": "32.0.101.6881"
+    }]
+  },
+  {
+   "id": "arc_battlefield_6",
+   "part": "gpu",
+   "scope": "Intel Arc A-series",
+   "action": "driver",
+   "fixedIn": "32.0.101.6989",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000101794/graphics.html",
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000101794/graphics.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["8086:56A0", "8086:56A1", "8086:56A2", "8086:56A5", "8086:5693", "8086:5694", "8086:5696", "8086:5697"],
+     "driverBelow": "32.0.101.6989"
+    }]
+  },
+  {
+   "id": "arc_early_drivers",
+   "part": "gpu",
+   "scope": "Intel Arc A-series",
+   "action": "driver",
+   "fixedIn": "31.0.101.4576",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000093976/graphics.html",
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000093976/graphics.html", "https://www.intel.com/content/www/us/en/support/articles/000091847/graphics.html", "https://www.intel.com/content/www/us/en/support/articles/000095826/graphics.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["8086:56A0", "8086:56A1", "8086:56A2", "8086:56A5", "8086:5693", "8086:5694", "8086:5696", "8086:5697", "8086:56A6", "8086:5690", "8086:5691", "8086:5692"],
+     "driverBelow": "31.0.101.4576"
+    }]
+  },
+  {
+   "id": "arc_platform",
+   "part": "gpu",
+   "scope": "Intel Arc A-series / B-series",
+   "action": "setting",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000091128/graphics/intel-arc-dedicated-graphics-family.html",
+   "ownFix": true,
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000091128/graphics/intel-arc-dedicated-graphics-family.html", "https://www.intel.com/content/www/us/en/support/articles/000094060/graphics.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["8086:56A0", "8086:56A1", "8086:56A2", "8086:56A5", "8086:56A6", "8086:E20B", "8086:E20C"]
+    }]
+  },
+  {
+   "id": "intel_xe_async_compute",
+   "part": "gpu",
+   "scope": "Intel Iris Xe / UHD, Core 11th gen laptops",
+   "action": "driver",
+   "fixedIn": "31.0.101.3616",
+   "evidence": "vendor",
+   "url": "https://cdrdv2-public.intel.com/631123/631123_034.pdf",
+   "sources": ["https://cdrdv2-public.intel.com/631123/631123_034.pdf"],
+   "cases": [
+    {
+     "cpuId": ["6-140-1", "6-140-2", "6-141-1"],
+     "device": ["8086"],
+     "display": true,
+     "driverBelow": "31.0.101.3616"
+    }]
+  },
+  {
+   "id": "intel_npu_driver",
+   "part": "cpu",
+   "scope": "Intel Core Ultra (AI Boost)",
+   "action": "driver",
+   "fixedIn": "32.0.100.4841",
+   "evidence": "vendor",
+   "url": "https://downloadmirror.intel.com/925412/NPU_Win_Release_Notes_v32.0.100.4841.pdf",
+   "sources": ["https://downloadmirror.intel.com/925412/NPU_Win_Release_Notes_v32.0.100.4841.pdf", "https://community.intel.com/t5/Mobile-and-Desktop-Processors/npu-kmd-Causing-Windows-Kernel-Crashes/m-p/1751857"],
+   "cases": [
+    {
+     "device": ["8086"],
+     "deviceName": ["AI Boost"],
+     "driverBelow": "32.0.100.4841"
+    }]
+  },
+  {
+   "id": "nvidia_621_ssd_writes",
+   "part": "gpu",
+   "scope": "GeForce",
+   "action": "driver",
+   "fixedIn": "621.40",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/621.40/621.40-geforce-win11-x64-release-notes.pdf",
+   "sources": ["https://us.download.nvidia.com/Windows/621.40/621.40-geforce-win11-x64-release-notes.pdf", "https://www.notebookcheck.net/Nvidia-releases-hotfix-for-GeForce-driver-bug-that-hammered-SSDs-with-up-to-30-GB-of-writes-an-hour.1456096.0.html", "https://www.techpowerup.com/354996/latest-nvidia-drivers-might-cause-excessive-ssd-writing"],
+   "cases": [
+    {
+     "device": ["10DE"],
+     "display": true,
+     "driverIn": ["621.14", "621.24"]
+    }]
+  },
+  {
+   "id": "nvidia_621_01_video",
+   "part": "gpu",
+   "scope": "GeForce RTX 50",
+   "action": "driver",
+   "fixedIn": "621.12",
+   "evidence": "vendor",
+   "url": "https://www.club386.com/nvidia-geforce-hotfix-driver-621-12/",
+   "ownFix": true,
+   "sources": ["https://www.club386.com/nvidia-geforce-hotfix-driver-621-12/", "https://forums.flightsimulator.com/t/geforce-rtx-spark-hotfix-display-driver-version-621-12/779916"],
+   "cases": [
+    {
+     "device": ["10DE:2B85", "10DE:2B87", "10DE:2B8C", "10DE:2C02", "10DE:2C05", "10DE:2F04", "10DE:2C09", "10DE:2D04", "10DE:2D05", "10DE:2F06", "10DE:2D83", "10DE:2C18", "10DE:2C58", "10DE:2C19", "10DE:2C59", "10DE:2F18", "10DE:2F58", "10DE:2D18", "10DE:2D58", "10DE:2D19", "10DE:2D59", "10DE:2D98", "10DE:2DD8"],
+     "display": true,
+     "driverIn": ["621.01"]
+    }]
+  },
+  {
+   "id": "nvidia_595_59_fans",
+   "part": "gpu",
+   "scope": "GeForce",
+   "action": "driver",
+   "fixedIn": "595.71",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/595.71/595.71-win11-win10-release-notes.pdf",
+   "ownFix": true,
+   "sources": ["https://us.download.nvidia.com/Windows/595.71/595.71-win11-win10-release-notes.pdf", "https://www.pcgamesn.com/nvidia/driver-whql-game-ready-595-59"],
+   "cases": [
+    {
+     "device": ["10DE"],
+     "display": true,
+     "driverIn": ["595.59"]
+    }]
+  },
+  {
+   "id": "nvidia_rtx50_black_screens",
+   "part": "gpu",
+   "scope": "GeForce RTX 50",
+   "action": "driver",
+   "fixedIn": "576.02",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/576.02/576.02-win11-win10-release-notes.pdf",
+   "ownFix": true,
+   "sources": ["https://us.download.nvidia.com/Windows/576.02/576.02-win11-win10-release-notes.pdf", "https://us.download.nvidia.com/Windows/572.60/572.60-win11-win10-release-notes.pdf"],
+   "cases": [
+    {
+     "device": ["10DE:2B85", "10DE:2B87", "10DE:2B8C", "10DE:2C02", "10DE:2C05", "10DE:2F04", "10DE:2C09", "10DE:2D04", "10DE:2D05", "10DE:2F06", "10DE:2D83", "10DE:2C18", "10DE:2C58", "10DE:2C19", "10DE:2C59", "10DE:2F18", "10DE:2F58", "10DE:2D18", "10DE:2D58", "10DE:2D19", "10DE:2D59", "10DE:2D98", "10DE:2DD8"],
+     "display": true,
+     "driverBelow": "576.02"
+    }]
+  },
+  {
+   "id": "nvidia_rtx50_displayport",
+   "part": "gpu",
+   "scope": "GeForce RTX 50",
+   "action": "driver",
+   "fixedIn": "580.88",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/580.88/580.88-win11-win10-release-notes.pdf",
+   "sources": ["https://us.download.nvidia.com/Windows/580.88/580.88-win11-win10-release-notes.pdf", "https://us.download.nvidia.com/Windows/576.80/576.80-win11-win10-release-notes.pdf"],
+   "cases": [
+    {
+     "device": ["10DE:2B85", "10DE:2B87", "10DE:2B8C", "10DE:2C02", "10DE:2C05", "10DE:2F04", "10DE:2C09", "10DE:2D04", "10DE:2D05", "10DE:2F06", "10DE:2D83", "10DE:2C18", "10DE:2C58", "10DE:2C19", "10DE:2C59", "10DE:2F18", "10DE:2F58", "10DE:2D18", "10DE:2D58", "10DE:2D19", "10DE:2D59", "10DE:2D98", "10DE:2DD8"],
+     "display": true,
+     "driverBelow": "580.88"
+    }]
+  },
+  {
+   "id": "nvidia_hdr_0x0a",
+   "part": "gpu",
+   "scope": "GeForce",
+   "action": "driver",
+   "fixedIn": "572.83",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/572.83/572.83-win11-win10-release-notes.pdf",
+   "sources": ["https://us.download.nvidia.com/Windows/572.83/572.83-win11-win10-release-notes.pdf", "https://us.download.nvidia.com/Windows/572.60/572.60-win11-win10-release-notes.pdf"],
+   "cases": [
+    {
+     "device": ["10DE"],
+     "display": true,
+     "driverIn": ["572.60", "572.70"]
+    }]
+  },
+  {
+   "id": "nvidia_576_02_temperature",
+   "part": "gpu",
+   "scope": "GeForce",
+   "action": "driver",
+   "fixedIn": "576.28",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/576.28/576.28-win11-win10-release-notes.pdf",
+   "sources": ["https://us.download.nvidia.com/Windows/576.28/576.28-win11-win10-release-notes.pdf", "https://wccftech.com/nvidia-pushes-out-new-geforce-hotfix-driver-576-15/"],
+   "cases": [
+    {
+     "device": ["10DE"],
+     "display": true,
+     "driverIn": ["576.02"]
+    }]
+  },
+  {
+   "id": "nvidia_rtx5060_uefi",
+   "part": "gpu",
+   "scope": "GeForce RTX 5060 / 5060 Ti",
+   "action": "firmware",
+   "fixedIn": "NVIDIA GPU UEFI Firmware Update Tool 2.0",
+   "evidence": "vendor",
+   "url": "https://nvidia.custhelp.com/app/answers/detail/a_id/5665",
+   "ownFix": true,
+   "sources": ["https://nvidia.custhelp.com/app/answers/detail/a_id/5665", "https://www.club386.com/?p=107298"],
+   "cases": [
+    {
+     "device": ["10DE:2D04", "10DE:2D05"],
+     "display": true
+    }]
+  },
+  {
+   "id": "nvidia_rtx40_uefi",
+   "part": "gpu",
+   "scope": "GeForce RTX 4080 / 4090",
+   "action": "firmware",
+   "fixedIn": "NVIDIA GPU UEFI Firmware Update Tool 1.2",
+   "evidence": "vendor",
+   "url": "https://nvidia.custhelp.com/app/answers/detail/a_id/5411",
+   "ownFix": true,
+   "sources": ["https://nvidia.custhelp.com/app/answers/detail/a_id/5411", "https://www.notebookcheck.net/NVIDIA-releases-fix-for-blank-screen-issues-when-booting-GeForce-RTX-4080-and-GeForce-RTX-4090.669093.0.html"],
+   "cases": [
+    {
+     "device": ["10DE:2684", "10DE:2704"],
+     "display": true
+    }]
+  },
+  {
+   "id": "nvidia_rtx30_displayid",
+   "part": "gpu",
+   "scope": "GeForce RTX 3060 / 3080 Ti",
+   "action": "firmware",
+   "fixedIn": "NVIDIA GPU Firmware Update Tool (DisplayID)",
+   "evidence": "vendor",
+   "url": "https://nvidia.custhelp.com/app/answers/detail/a_id/5233",
+   "ownFix": true,
+   "sources": ["https://nvidia.custhelp.com/app/answers/detail/a_id/5233", "https://www.guru3d.com/news-story/nvidia-issues-firmware-update-for-geforce-rtx-3080-ti-and-rtx-3060-fixing-displayid-issues.html"],
+   "cases": [
+    {
+     "device": ["10DE:2208", "10DE:2503", "10DE:2504", "10DE:2487"],
+     "display": true
+    }]
+  },
+  {
+   "id": "nvidia_displayport_14",
+   "part": "gpu",
+   "scope": "GeForce GTX 745 to GTX 1080 Ti, TITAN X / Xp",
+   "action": "firmware",
+   "fixedIn": "NVIDIA Graphics Firmware Update Tool 1.1",
+   "evidence": "vendor",
+   "url": "https://www.nvidia.com/object/nv-uefi-update-x64.html",
+   "ownFix": true,
+   "sources": ["https://www.nvidia.com/object/nv-uefi-update-x64.html"],
+   "cases": [
+    {
+     "device": ["10DE:1380", "10DE:1381", "10DE:1382", "10DE:1407", "10DE:1401", "10DE:1402", "10DE:1406", "10DE:1427", "10DE:13C0", "10DE:13C2", "10DE:17C2", "10DE:17C8", "10DE:1B00", "10DE:1B02", "10DE:1B06", "10DE:1B80", "10DE:1B81", "10DE:1B82", "10DE:1B83", "10DE:1B84", "10DE:1C02", "10DE:1C03", "10DE:1C04", "10DE:1C06", "10DE:1C81", "10DE:1C82", "10DE:1C83", "10DE:1D01"],
+     "display": true
+    }]
+  },
+  {
+   "id": "nvidia_4090_connector",
+   "part": "gpu",
+   "scope": "GeForce RTX 4090",
+   "action": "setting",
+   "evidence": "vendor",
+   "url": "https://wccftech.com/nvidia-confirms-user-error-main-reason-of-16-pin-12vhpwr-cable-issues-only-50-of-125000-units-melted/",
+   "ownFix": true,
+   "sources": ["https://wccftech.com/nvidia-confirms-user-error-main-reason-of-16-pin-12vhpwr-cable-issues-only-50-of-125000-units-melted/", "https://nvidia.custhelp.com/app/answers/detail/a_id/5413"],
+   "cases": [
+    {
+     "device": ["10DE:2684"],
+     "display": true
+    }]
+  },
+  {
+   "id": "nvidia_gtx1070_micron",
+   "part": "gpu",
+   "scope": "GeForce GTX 1070 (Micron memory)",
+   "action": "firmware",
+   "evidence": "vendor",
+   "url": "https://www.computerbase.de/2016-10/geforce-gtx-1070-evga-bios-update-micron-speicher/",
+   "ownFix": true,
+   "sources": ["https://www.computerbase.de/2016-10/geforce-gtx-1070-evga-bios-update-micron-speicher/", "https://www.pcgamer.com/msi-releases-geforce-gtx-1070-bios-update-to-fix-micron-memory-issue"],
+   "cases": [
+    {
+     "device": ["10DE:1B81"],
+     "display": true
+    }]
+  },
+  {
+   "id": "nvidia_old_drivers",
+   "part": "gpu",
+   "scope": "GeForce",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/466.77/466.77-win10-win8-win7-release-notes.pdf",
+   "ownFix": true,
+   "sources": ["https://us.download.nvidia.com/Windows/466.77/466.77-win10-win8-win7-release-notes.pdf", "https://us.download.nvidia.com/Windows/457.51/457.51-win10-win8-win7-release-notes.pdf", "https://us.download.nvidia.com/Windows/531.29/531.29-win11-win10-release-notes.pdf", "https://us.download.nvidia.com/Windows/526.47/526.47-win11-win10-release-notes.pdf", "https://us.download.nvidia.com/Windows/545.84/545.84-win11-win10-release-notes.pdf", "https://wccftech.com/geforce-hotfix-driver-397-55-out-now/"],
+   "cases": [
+    {
+     "device": ["10DE"],
+     "display": true,
+     "driverIn": ["466.63"],
+     "fixedIn": "466.77"
+    },
+    {
+     "device": ["10DE:2204", "10DE:2206", "10DE:2484", "10DE:2486"],
+     "display": true,
+     "driverBelow": "457.51",
+     "fixedIn": "457.51",
+     "url": "https://us.download.nvidia.com/Windows/457.51/457.51-win10-win8-win7-release-notes.pdf"
+    },
+    {
+     "device": ["10DE"],
+     "display": true,
+     "driverIn": ["531.18"],
+     "fixedIn": "531.29",
+     "url": "https://us.download.nvidia.com/Windows/531.29/531.29-win11-win10-release-notes.pdf"
+    },
+    {
+     "device": ["10DE"],
+     "display": true,
+     "driverIn": ["537.58"],
+     "fixedIn": "545.84",
+     "url": "https://us.download.nvidia.com/Windows/545.84/545.84-win11-win10-release-notes.pdf"
+    },
+    {
+     "device": ["10DE"],
+     "display": true,
+     "system": ["XPS 15 9560"],
+     "driverIn": ["522.25"],
+     "fixedIn": "526.47",
+     "url": "https://us.download.nvidia.com/Windows/526.47/526.47-win11-win10-release-notes.pdf"
+    },
+    {
+     "device": ["10DE:1C02", "10DE:1C03", "10DE:1C04", "10DE:1C06", "10DE:1B83", "10DE:1B84"],
+     "display": true,
+     "driverIn": ["397.31"],
+     "fixedIn": "397.55",
+     "url": "https://wccftech.com/geforce-hotfix-driver-397-55-out-now/"
+    }]
+  },
+  {
+   "id": "nvidia_g14_ultimate",
+   "part": "gpu",
+   "scope": "ASUS ROG Zephyrus G14 (GeForce)",
+   "action": "driver",
+   "fixedIn": "591.86",
+   "evidence": "vendor",
+   "url": "https://us.download.nvidia.com/Windows/591.86/591.86-win11-win10-release-notes.pdf",
+   "sources": ["https://us.download.nvidia.com/Windows/591.86/591.86-win11-win10-release-notes.pdf"],
+   "cases": [
+    {
+     "device": ["10DE"],
+     "display": true,
+     "system": ["Zephyrus G14"],
+     "driverBelow": "591.86"
+    }]
+  },
+  {
+   "id": "wd_hmb_24h2",
+   "part": "storage",
+   "scope": "WD_BLACK SN770 / SN770M, WD Blue SN580 / SN5000, SanDisk Extreme M.2 (2 TB)",
+   "action": "firmware",
+   "evidence": "vendor",
+   "url": "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+   "ownFix": true,
+   "sources": ["https://support-en.sandisk.com/app/answers/detailweb/a_id/51469", "https://www.heise.de/en/news/Against-blue-screens-Important-firmware-updates-for-Western-Digital-SSDs-9984513.html", "https://www.theregister.com/2024/10/17/western_digital_releases_a_firmware/"],
+   "cases": [
+    {
+     "disk": ["SN770M? 2TB", "WDS200T3X0[EG]", "SanDisk Extreme M\\.2.*2TB", "SDSSDX3N-2T00"],
+     "minBuild": 26100,
+     "firmwareFixed": ["731130WD"],
+     "fixedIn": "firmware 731130WD"
+    },
+    {
+     "disk": ["SN580 2TB", "WDS200T3B0E"],
+     "minBuild": 26100,
+     "firmwareFixed": ["281050WD"],
+     "fixedIn": "firmware 281050WD"
+    },
+    {
+     "disk": ["SN5000 2TB", "WDS200T4B0E"],
+     "minBuild": 26100,
+     "firmwareFixed": ["291020WD"],
+     "fixedIn": "firmware 291020WD"
+    }]
+  },
+  {
+   "id": "samsung_990_pro",
+   "part": "storage",
+   "scope": "Samsung 990 PRO",
+   "action": "firmware",
+   "fixedIn": "7B2QJXD7",
+   "evidence": "vendor",
+   "url": "https://semiconductor.samsung.com/consumer-storage/support/tools/",
+   "sources": ["https://semiconductor.samsung.com/consumer-storage/support/tools/"],
+   "cases": [
+    {
+     "disk": ["990 PRO"],
+     "firmwareIn": ["0B2QJXD7", "1B2QJXD7", "3B2QJXD7", "4B2QJXD7", "5B2QJXD7", "6B2QJXD7"],
+     "firmwareFixed": ["7B2QJXD7", "8B2QJXD7"]
+    }]
+  },
+  {
+   "id": "samsung_980_pro",
+   "part": "storage",
+   "scope": "Samsung 980 PRO",
+   "action": "firmware",
+   "fixedIn": "5B2QGXA7",
+   "evidence": "community",
+   "url": "https://www.pugetsystems.com/support/guides/critical-samsung-ssd-firmware-update/",
+   "ownFix": true,
+   "sources": ["https://www.pugetsystems.com/support/guides/critical-samsung-ssd-firmware-update/", "https://www.tomshardware.com/news/samsung-980-pro-ssd-failures-firmware-update", "https://semiconductor.samsung.com/consumer-storage/support/tools/"],
+   "cases": [
+    {
+     "disk": ["980 PRO"],
+     "firmwareIn": ["3B2QGXA7"]
+    }]
+  },
+  {
+   "id": "dell_ssd_firmware",
+   "part": "storage",
+   "scope": "Dell / Alienware: Samsung PM9F1, BM9C1, SSSTC CA6, Micron 2200S",
+   "action": "firmware",
+   "evidence": "vendor",
+   "url": "https://www.dell.com/support/kbdoc/en-us/000289905/samsung-pm9f1-ssd-is-not-detected",
+   "ownFix": true,
+   "sources": ["https://www.dell.com/support/kbdoc/en-us/000289905/samsung-pm9f1-ssd-is-not-detected", "https://www.dell.com/support/kbdoc/en-us/000498821", "https://www.dell.com/support/kbdoc/en-us/000197313", "https://www.dell.com/support/kbdoc/en-us/000126687/micron-2200s-pcie-nvme-ssds-exhibit-intermittent-bsod-and-drive-detection-errors"],
+   "cases": [
+    {
+     "system": ["^(Dell|Alienware)"],
+     "disk": ["PM9F1"],
+     "firmwareIn": ["77320309", "77320359"],
+     "firmwareFixed": ["77320409", "77320459"],
+     "fixedIn": "firmware 7732.0409 / 7732.0459"
+    },
+    {
+     "system": ["^(Dell|Alienware)"],
+     "disk": ["BM9C1"],
+     "firmwareFixed": ["67430909"],
+     "fixedIn": "firmware 6743.0909",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000498821"
+    },
+    {
+     "system": ["^(Dell|Alienware)"],
+     "disk": ["CA6-8D"],
+     "firmwareFixed": ["24201114"],
+     "fixedIn": "firmware 2420.1114",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000197313"
+    },
+    {
+     "system": ["^(Dell|Alienware)"],
+     "disk": ["2200S"],
+     "firmwareFixed": ["22001070"],
+     "fixedIn": "firmware 2200.1070",
+     "url": "https://www.dell.com/support/kbdoc/en-us/000126687/micron-2200s-pcie-nvme-ssds-exhibit-intermittent-bsod-and-drive-detection-errors"
+    }]
+  },
+  {
+   "id": "intel_760p",
+   "part": "storage",
+   "scope": "Intel SSD 760p",
+   "action": "firmware",
+   "fixedIn": "004C",
+   "evidence": "vendor",
+   "url": "https://www.solidigm.com/support-page/drivers-downloads/ka-00099.html",
+   "sources": ["https://www.solidigm.com/support-page/drivers-downloads/ka-00099.html"],
+   "cases": [
+    {
+     "disk": ["SSDPEKKW\\d+G8"],
+     "firmwareIn": ["001C", "002C"],
+     "firmwareFixed": ["004C", "006C"]
+    }]
+  },
+  {
+   "id": "crucial_mx500",
+   "part": "storage",
+   "scope": "Crucial MX500",
+   "action": "firmware",
+   "fixedIn": "M3CR046",
+   "evidence": "vendor",
+   "url": "https://www.crucial.com/support/ssd-support/mx500-support",
+   "sources": ["https://www.crucial.com/support/ssd-support/mx500-support", "https://www.computerbase.de/forum/threads/crucial-mx500-ssd-neue-firmware-soll-seltenes-problem-beheben.2119849/"],
+   "cases": [
+    {
+     "disk": ["MX500"],
+     "firmwareIn": ["M3CR042", "M3CR043", "M3CR044", "M3CR045"]
+    }]
+  },
+  {
+   "id": "amd_raid",
+   "part": "storage",
+   "scope": "AMD RAID (AM5, TRX50, WRX90)",
+   "action": "driver",
+   "fixedIn": "9.3.3.00117",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RYZEN-RAID-6-10-09-200.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RYZEN-RAID-6-10-09-200.html"],
+   "cases": [
+    {
+     "driverFile": "rcraid.sys",
+     "board": ["(X870|X670|B650|A620|TRX50|WRX90)"],
+     "fileBelow": "9.3.3.117"
+    }]
+  },
+  {
+   "id": "intel_i226v",
+   "part": "network",
+   "scope": "Intel I226-V",
+   "action": "driver",
+   "fixedIn": "NVM 2.22 + driver 2.1.3.15 (Windows 11) / 1.1.4.42 (Windows 10)",
+   "evidence": "vendor",
+   "url": "https://community.intel.com/t/intel-communication-intel-ethernet-controller-i226-series-random-connection-drops-at-random-times/111801",
+   "ownFix": true,
+   "sources": ["https://community.intel.com/t/intel-communication-intel-ethernet-controller-i226-series-random-connection-drops-at-random-times/111801", "https://www.guru3d.com/news-story/intel-patches-i226i225killer-e3100-2-5gbe-network-dropout-issues-by-disabling-eee.html"],
+   "cases": [
+    {
+     "device": ["8086:125C"],
+     "minBuild": 22000,
+     "driverBelow": "2.1.3.15"
+    },
+    {
+     "device": ["8086:125C"],
+     "maxBuild": 19045,
+     "driverBelow": "1.1.4.42"
+    }]
+  },
+  {
+   "id": "intel_i225v",
+   "part": "network",
+   "scope": "Intel I225-V",
+   "action": "firmware",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000057261/ethernet-products/gigabit-ethernet-controllers-up-to-2-5gbe.html",
+   "ownFix": true,
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000057261/ethernet-products/gigabit-ethernet-controllers-up-to-2-5gbe.html", "https://www.intel.com/content/www/us/en/support/articles/000058758/ethernet-products/gigabit-ethernet-controllers-up-to-2-5gbe.html", "https://www.pugetsystems.com/support/guides/intel-i225-v-and-z490-chipset-network-connection-issues-1981/"],
+   "cases": [
+    {
+     "device": ["8086:15F3"],
+     "driverIn": ["1.0.2.6"],
+     "url": "https://www.intel.com/content/www/us/en/support/articles/000058758/ethernet-products/gigabit-ethernet-controllers-up-to-2-5gbe.html"
+    },
+    {
+     "device": ["8086:15F3"]
+    }]
+  },
+  {
+   "id": "intel_wifi",
+   "part": "network",
+   "scope": "Intel Wi-Fi AX200, AX201, AX210, Wireless-AC 9260, 946x, 9560",
+   "action": "driver",
+   "fixedIn": "22.50.1.1",
+   "evidence": "vendor",
+   "url": "https://www.intel.com/content/www/us/en/support/articles/000092073/wireless.html",
+   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000092073/wireless.html", "https://www.pcgamer.com/uk/intel-issues-driver-fix-for-a-wireless-bug-crashing-windows-10-pcs"],
+   "cases": [
+    {
+     "device": ["8086"],
+     "deviceName": ["Wi-Fi 6E? AX2(00|01|10)", "Wireless-AC 9(260|461|462|560)"],
+     "driverBelow": "22.50.1.1"
+    }]
+  },
+  {
+   "id": "realtek_wifi",
+   "part": "network",
+   "scope": "Realtek RTL8851BE, RTL8852BE, RTL8852CE",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://ftp.hp.com/pub/softpaq/sp157001-157500/sp157102.html",
+   "ownFix": true,
+   "sources": ["https://ftp.hp.com/pub/softpaq/sp157001-157500/sp157102.html", "https://ftp.hp.com/pub/softpaq/sp155501-156000/sp155768.html"],
+   "cases": [
+    {
+     "device": ["10EC:B852", "10EC:B85B"],
+     "driverBelow": "6001.15.155.1",
+     "fixedIn": "6001.15.155.1",
+     "url": "https://ftp.hp.com/pub/softpaq/sp155501-156000/sp155768.html"
+    },
+    {
+     "device": ["10EC:C852"],
+     "driverBelow": "6001.16.165.0",
+     "fixedIn": "6001.16.165.0"
+    },
+    {
+     "device": ["10EC:B851", "10EC:B520"],
+     "driverBelow": "6101.19.127.1",
+     "fixedIn": "6101.19.127.1"
+    }]
+  },
+  {
+   "id": "mediatek_wifi",
+   "part": "network",
+   "scope": "MediaTek MT7921, MT7922 (AMD RZ616), MT7902, MT7925",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://ftp.hp.com/pub/softpaq/sp154501-155000/sp154799.html",
+   "ownFix": true,
+   "sources": ["https://ftp.hp.com/pub/softpaq/sp154501-155000/sp154799.html", "https://ftp.hp.com/pub/softpaq/sp151501-152000/sp151747.html"],
+   "cases": [
+    {
+     "device": ["14C3:7961"],
+     "driverBelow": "3.0.1.1325",
+     "fixedIn": "3.0.1.1325"
+    },
+    {
+     "device": ["14C3:0616", "14C3:7902"],
+     "driverBelow": "3.4.0.1046",
+     "fixedIn": "3.4.0.1046"
+    },
+    {
+     "device": ["14C3:7925"],
+     "driverBelow": "5.3.0.1498",
+     "fixedIn": "5.3.0.1498",
+     "url": "https://ftp.hp.com/pub/softpaq/sp151501-152000/sp151747.html"
+    }]
+  },
+  {
+   "id": "intel_smart_sound",
+   "part": "windows",
+   "scope": "Intel Smart Sound, Windows 11",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://support.microsoft.com/en-us/topic/kb5078895-compatibility-issues-with-intel-smart-sound-technology-drivers-on-windows-11-f2da4985-f4b0-47b0-b907-85356d8eda1a",
+   "ownFix": true,
+   "sources": ["https://support.microsoft.com/en-us/topic/kb5078895-compatibility-issues-with-intel-smart-sound-technology-drivers-on-windows-11-f2da4985-f4b0-47b0-b907-85356d8eda1a", "https://learn.microsoft.com/en-us/windows/release-health/known-issues/known-issue-2746"],
+   "cases": [
+    {
+     "driverFile": "IntcAudioBus.sys",
+     "minBuild": 22000,
+     "fileIn": ["10.29.0.5152", "10.30.0.5152"],
+     "fixedIn": "10.29.00.5714 / 10.30.00.5714"
+    },
+    {
+     "driverFile": "IntcOED.sys",
+     "minBuild": 22000,
+     "fileIn": ["10.24.0.2863", "10.24.0.3316", "10.24.0.3488", "10.24.0.3633", "10.24.0.3694", "10.24.0.3851", "10.24.0.3950"],
+     "fixedIn": "10.2x.0.7927"
+    }]
+  },
+  {
+   "id": "conexant_audio",
+   "part": "windows",
+   "scope": "Conexant / Synaptics audio",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://web.archive.org/web/20211006042647/https://docs.microsoft.com/en-us/windows/release-health/resolved-issues-windows-10-2004",
+   "ownFix": true,
+   "sources": ["https://web.archive.org/web/20211006042647/https://docs.microsoft.com/en-us/windows/release-health/resolved-issues-windows-10-2004"],
+   "cases": [
+    {
+     "driverFile": "chdrt64.sys",
+     "minBuild": 19041,
+     "fileIn": ["8.65.47.53", "8.65.56.51"],
+     "fileFrom": "8.66.0.0",
+     "fileBelow": "8.66.89.1"
+    }]
+  },
+  {
+   "id": "pxhlpa64",
+   "part": "windows",
+   "scope": "PxHlpa64.sys (Photoshop Elements 9, old Roxio, Corel, Sonic), Windows 11",
+   "action": "software",
+   "fixedIn": "KB5135566 (KB5135564 for 26H1)",
+   "evidence": "vendor",
+   "url": "https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-26h2",
+   "ownFix": true,
+   "sources": ["https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-26h2", "https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-24h2"],
+   "cases": [
+    {
+     "driverFile": "PxHlpa64.sys",
+     "minBuild": 26100,
+     "maxBuild": 26300,
+     "revisionBelow": 10248,
+     "fileBelow": "3.1.17"
+    },
+    {
+     "driverFile": "PxHlpa64.sys",
+     "minBuild": 28000,
+     "maxBuild": 28000,
+     "revisionBelow": 3779,
+     "fileBelow": "3.1.17"
+    }]
+  },
+  {
+   "id": "voicemeeter",
+   "part": "windows",
+   "scope": "Voicemeeter, Windows 11 24H2+",
+   "action": "software",
+   "fixedIn": "3.3.1.9",
+   "evidence": "vendor",
+   "url": "https://vb-audio.com/Voicemeeter/",
+   "ownFix": true,
+   "sources": ["https://vb-audio.com/Voicemeeter/", "https://web.archive.org/web/20250531070646/https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2"],
+   "cases": [
+    {
+     "driverFile": "vbvoicemeetervaio64_win10.sys",
+     "minBuild": 26100,
+     "fileBelow": "3.3.1.9"
+    }]
+  },
+  {
+   "id": "senseshield_sprotect",
+   "part": "windows",
+   "scope": "sprotect.sys (SenseShield / Virbox), Windows 11 24H2+",
+   "action": "software",
+   "evidence": "vendor",
+   "url": "https://web.archive.org/web/20251219080236/https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2",
+   "ownFix": true,
+   "sources": ["https://web.archive.org/web/20251219080236/https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2"],
+   "cases": [
+    {
+     "driverFile": "sprotect.sys",
+     "minBuild": 26100
+    }]
+  },
+  {
+   "id": "dell_supportassist",
+   "part": "windows",
+   "scope": "Dell / Alienware SupportAssist Remediation 5.5.16.0",
+   "action": "software",
+   "fixedIn": "5.5.16.1",
+   "evidence": "vendor",
+   "url": "https://www.dell.com/support/kbdoc/en-us/000464214",
+   "ownFix": true,
+   "sources": ["https://www.dell.com/support/kbdoc/en-us/000464214", "https://cybersecuritynews.com/dell-support-assist-update-bsod/"],
+   "cases": [
+    {
+     "program": "SupportAssist Remediation",
+     "programIn": ["5.5.16.0"]
+    }]
+  }]
+}

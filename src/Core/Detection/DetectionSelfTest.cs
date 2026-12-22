@@ -152,16 +152,27 @@ namespace WinCrashDoctor.Detection
             expect("32.0.16.2114 → 621.14", DetectionChecks.NvidiaVersion("32.0.16.2114") == "621.14");
             expect("31.0.15.7283 → 572.83", DetectionChecks.NvidiaVersion("31.0.15.7283") == "572.83");
 
+            // Browser graphics engine: position of the option in the flags list
+            expect("Skia Graphite : 5 = désactivé, 2 = forcé, 0 ou absent = défaut", DiagnosticsEngine.ChromiumSkiaGraphiteState("[\"skia-graphite@5\"]") == "disabled"
+                && DiagnosticsEngine.ChromiumSkiaGraphiteState("[\"skia-graphite@2\"]") == "forced_on" && DiagnosticsEngine.ChromiumSkiaGraphiteState("[\"skia-graphite@0\"]") == "default"
+                && DiagnosticsEngine.ChromiumSkiaGraphiteState("{}") == "default");
+            var seen = DiagnosticsEngine.FixesWithEvidence(new[] { new CrashEventItem { Category = CrashCategory.BrowserGpu, Source = "Microsoft Edge" } });
+            expect("crash d'Edge : correctif d'Edge recommandé, pas celui de Chrome", seen.Contains("edge_graphite") && !seen.Contains("chrome_graphite"));
+            expect("aucun crash : aucun correctif recommandé par défaut", DiagnosticsEngine.FixesWithEvidence(new CrashEventItem[0]).Count == 0);
+
             // Bad-version rules on a fake RTX 5080
             var fake = new HardwareSummary { HasNvidiaGpu = true, GpuName = "NVIDIA GeForce RTX 5080" };
             fake.GpuDriver = "32.0.15.9559";
             expect("595.59 signalée", DetectionChecks.GpuDriverVersion(fake).Level == HealthLevel.Warning);
             fake.GpuDriver = "32.0.16.2101";
             expect("621.01 signalée", DetectionChecks.GpuDriverVersion(fake).Level == HealthLevel.Warning);
+            expect("621.01 : seulement sur RTX 50", DetectionChecks.GpuDriverVersion(new HardwareSummary { HasNvidiaGpu = true, GpuName = "NVIDIA GeForce RTX 4070", GpuDriver = "32.0.16.2101" }).Level == HealthLevel.Good);
+            fake.GpuDriver = "32.0.16.2124";
+            expect("621.24 signalée", DetectionChecks.GpuDriverVersion(fake).Level == HealthLevel.Warning);
             fake.GpuDriver = "31.0.15.7270";
             expect("572.70 sur RTX 50 signalée", DetectionChecks.GpuDriverVersion(fake).Level == HealthLevel.Warning);
-            fake.GpuDriver = "32.0.16.2114";
-            expect("621.14 non signalée", DetectionChecks.GpuDriverVersion(fake).Level == HealthLevel.Good);
+            fake.GpuDriver = "32.0.16.2147";
+            expect("621.47 non signalée", DetectionChecks.GpuDriverVersion(fake).Level == HealthLevel.Good);
 
             // Safety: an op string can only target a catalog driver
             string fr, en;
@@ -209,6 +220,7 @@ namespace WinCrashDoctor.Detection
             DiagnosisChecks(expect);
             InvestigationSelfTest.Checks(expect);
             RecorderSelfTest.Checks(expect);
+            KnownIssuesSelfTest.Checks(expect, sb);
 
             // This PC
             sb.AppendLine();
@@ -238,7 +250,7 @@ namespace WinCrashDoctor.Detection
             // HMB fix: shown only on Windows 11 24H2+ with an NVMe drive (or when already applied, to keep it undoable)
             var fixes = DiagnosticsEngine.InspectAllFixes();
             var hmb = fixes.FirstOrDefault(f => f.Id == "nvme_hmb");
-            sb.AppendLine("SSD NVMe : " + (NvmeDrives.Models.Count == 0 ? "aucun" : string.Join(", ", NvmeDrives.Models.Select(m => m + (NvmeDrives.IsDramLess(m) ? " (sans DRAM)" : "")))));
+            sb.AppendLine("SSD NVMe : " + (NvmeDrives.Models.Count == 0 ? "aucun" : string.Join(", ", NvmeDrives.Models.Select(m => m + (NvmeDrives.IsHmbModel(m) ? " (HMB, firmware à vérifier)" : "")))));
             expect("correctif HMB " + (hmb != null ? "présent" : "masqué") + " (build " + w.Build + ", NVMe : " + NvmeDrives.Models.Count + ")",
                    (hmb != null) == (NvmeDrives.HmbIssueApplies || (hmb != null && hmb.Status == FixStatus.Applied)));
             expect("règle HMB : Windows 10 / 11 23H2 exclus", NvmeDrives.HmbIssueBuild == 26100 && (w.Build >= 26100) == NvmeDrives.WindowsHasHmbIssue);

@@ -48,7 +48,8 @@ namespace WinCrashDoctor
         Gpu,
         BrowserApps,
         StoragePcie,
-        SystemMaint
+        SystemMaint,
+        CpuBoard
     }
 
     public enum FixStatus
@@ -361,6 +362,8 @@ namespace WinCrashDoctor
         public List<Recording> Recordings { get; set; }
         public List<RecSample> Usage { get; set; }
         public List<RegistryFixItem> Fixes { get; set; }
+        /// <summary>Documented problems of precise hardware, compared with this PC.</summary>
+        public List<Detection.IssueResult> KnownIssues { get; set; }
         public List<HardwareCheckItem> HardwareChecks { get; set; }
         public List<ConflictCheckItem> ConflictChecks { get; set; }
         public List<MinidumpReportItem> Minidumps { get; set; }

@@ -70,6 +70,7 @@ namespace WinCrashDoctor
                     { "ExcludeWUDriversInQualityUpdate", ReadDwordOrMissing(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate") },
                     { "SearchOrderConfig", ReadDwordOrMissing(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching", "SearchOrderConfig") },
                     { "HmbAllocationPolicy", ReadDwordOrMissing(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "HmbAllocationPolicy") },
+                    { "StorPortHmbAllocationPolicy", ReadDwordOrMissing(RegistryHive.LocalMachine, DiagnosticsEngine.StorPortKey, "HmbAllocationPolicy") },
                     { "IoTimeoutValue", ReadDwordOrMissing(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "IoTimeoutValue") },
                     { "GameDVR_Enabled", ReadDwordOrMissing(RegistryHive.CurrentUser, @"System\GameConfigStore", "GameDVR_Enabled") },
                     { "HiberbootEnabled", ReadDwordOrMissing(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled") },
@@ -117,6 +118,7 @@ namespace WinCrashDoctor
                 ApplyOrDelete(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching", "SearchOrderConfig", data.Values);
                 ApplyOrDelete(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "HmbAllocationPolicy", data.Values);
                 ApplyOrDelete(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "IoTimeoutValue", data.Values);
+                ApplyOrDeleteIfKeyExists(RegistryHive.LocalMachine, DiagnosticsEngine.StorPortKey, "HmbAllocationPolicy", "StorPortHmbAllocationPolicy", data.Values);
                 ApplyOrDelete(RegistryHive.CurrentUser, @"System\GameConfigStore", "GameDVR_Enabled", data.Values);
                 ApplyOrDelete(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", data.Values);
                 ApplyOrDeleteIfKeyExists(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\amdwddmg", "EnableIssueDetection", "AmdWddmgIssueDet", data.Values);

@@ -30,7 +30,8 @@ namespace WinCrashDoctor.Detection
         public const int MaxBytes = 256 * 1024;
         public const string RawUrl = UpdateChecker.RawPrefix + "main/data/detection.json";
 
-        public sealed class NvidiaProblem { public string Version; public string ReasonKey; }
+        /// <summary>GpuNames: only these cards have the problem; null: all of them.</summary>
+        public sealed class NvidiaProblem { public string Version; public string[] GpuNames; public string ReasonKey; }
         public sealed class NvidiaMinimum { public string[] GpuNames; public string MinVersion; public string ReasonKey; }
         public sealed class WindowsEnd { public int Build; public DateTime Consumer; public DateTime Enterprise; public DateTime? ConsumerEsu; }
         public sealed class Driver { public string File; public string OwnerKey; public string WhyKey; public bool RecommendWhenLoaded; }
@@ -267,6 +268,7 @@ namespace WinCrashDoctor.Detection
                 d.NvidiaProblems = List(nv, "problemVersions", 200).Select(o => new NvidiaProblem
                 {
                     Version = Match(Str(o, "version"), NvVersion, "nvidia version"),
+                    GpuNames = o.ContainsKey("gpuNames") ? Strings(o, "gpuNames", 50).Select(s => Match(s, Token, "gpu name")).ToArray() : null,
                     ReasonKey = Key(Str(o, "reason"), "detection_checks.")
                 }).ToArray();
                 d.NvidiaMinimums = List(nv, "minimumVersions", 50).Select(o => new NvidiaMinimum

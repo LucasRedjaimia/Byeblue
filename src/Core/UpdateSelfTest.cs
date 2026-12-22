@@ -200,7 +200,7 @@ namespace WinCrashDoctor
             string embeddedJson = DetectionData.ReadEmbedded();
             DetectionData emb = DetectionData.Embedded;
             expect("tables intégrées lues (version " + emb.Version + ", " + emb.RiskyDrivers.Count + " pilotes, " + emb.NvidiaProblems.Count + " versions NVIDIA)",
-                   embeddedJson != null && emb.Version >= 1 && emb.RiskyDrivers.Count == 5 && emb.NvidiaProblems.Count == 2 && emb.HmbIssueBuild == 26100);
+                   embeddedJson != null && emb.Version >= 1 && emb.RiskyDrivers.Count == 5 && emb.NvidiaProblems.Count == 4 && emb.HmbIssueBuild == 26100);
             expect("lien raw du repo accepté", UpdateChecker.IsOwnUrl(DetectionData.RawUrl));
             expect("lien raw d'un autre repo refusé", !UpdateChecker.IsOwnUrl("https://raw.githubusercontent.com/" + UpdateChecker.Owner + "/Other/main/data/detection.json"));
 
