@@ -69,6 +69,15 @@ Several translations (Polish, Dutch, Turkish, Russian, Ukrainian, Chinese, Japan
 
 To update it: edit the file, increase `version` by one and set `updated` (`yyyy-MM-dd`), add any new explanation as a key in all `src/Locales/<code>.json` files (a key that does not exist in `en.json` makes the file invalid), run `--update-selftest`, then merge to `main`. Installed apps pick it up at their next launch; a new key or a new disableable driver needs a new release of the app.
 
+## Known hardware problems
+
+`data/known-issues.json` is the catalogue shown on the Fixes page: one entry per documented problem of a precise part, with the versions that have it and the version that fixes it. It is embedded in the exe and never downloaded. The fields are described in `src/Core/Detection/KnownIssues.cs`.
+
+- **Evidence first.** An entry needs a page of the maker or of Microsoft (`"evidence": "vendor"`, a press article quoting them is accepted when their page is gone), or many independent reports and a fix that was checked (`"community"`). A forum tip without a cause or a version does not get in.
+- Match on what the PC reports exactly: processor signature, microcode, PCI identifier, BIOS family, SSD firmware. When the version cannot be compared, leave the version test out: the card then says "to check", never "affected".
+- Compare Radeon driver versions only inside one driver branch: RX 5000/6000 and RX 7000/9000 use different numbers.
+- Texts are the keys `known_issues.<id>.title` and `.what` (and `.fix` with `"ownFix": true`) in all the language files. `I18nTool --check` reports missing ones, and `--detect-selftest` runs the entries on simulated PCs: add one for each new entry.
+
 ## Publish a new version
 
 Versions are tagged `v6.2.0` and released as "Byeblue 6.2.0". The newest release must stay the one marked **Latest** on GitHub: installed apps check `/releases/latest` for updates, and the release workflow passes `--latest`.

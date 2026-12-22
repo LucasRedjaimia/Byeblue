@@ -238,8 +238,8 @@ namespace WinCrashDoctor
                         double sizeGb = Math.Round(Convert.ToDouble(mo["Size"] ?? 0) / (1000.0 * 1000.0 * 1000.0));
 
                         bool isNvme = (bus == 17);
-                        // HMB advice only on an NVMe drive under Windows 11 24H2+, where the issue exists.
-                        bool isDramLessHmb = isNvme && Detection.NvmeDrives.WindowsHasHmbIssue && Detection.NvmeDrives.IsDramLess(model);
+                        // HMB advice only for the drives and firmware the maker named, under Windows 11 24H2+.
+                        bool isDramLessHmb = isNvme && Detection.NvmeDrives.HmbIssueApplies && Detection.NvmeDrives.IsHmbModel(model);
 
                         DiskSmartInfo smart = (adminSmart != null) ? adminSmart.FirstOrDefault(x => x.DeviceId == devId) : null;
                         if (smart == null)
@@ -264,7 +264,7 @@ namespace WinCrashDoctor
                         bool isHmbApplied = false;
                         try
                         {
-                            isHmbApplied = (DiagnosticsEngine.ReadRegDword(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "HmbAllocationPolicy") == 2);
+                            isHmbApplied = (DiagnosticsEngine.ReadRegDword(RegistryHive.LocalMachine, DiagnosticsEngine.StorPortKey, "HmbAllocationPolicy") == 2);
                         }
                         catch (Exception ex) { Log.Warn(ex); }
 
@@ -717,7 +717,7 @@ namespace WinCrashDoctor
                         {
                             if (sk == null) continue;
                             string desc = Convert.ToString(sk.GetValue("DriverDesc") ?? "").Trim();
-                            if (!Regex.IsMatch(desc, @"(Realtek.*2\.5GbE|Realtek.*Gaming|MediaTek.*Wi-Fi|RZ616|MT792|Realtek.*8852)", RegexOptions.IgnoreCase))
+                            if (!Regex.IsMatch(desc, DiagnosticsEngine.NicPowerPattern, RegexOptions.IgnoreCase))
                                 continue;
 
                             names.Add(desc);

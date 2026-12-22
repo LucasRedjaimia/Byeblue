@@ -221,6 +221,9 @@ namespace WinCrashDoctor
 
             events = events.OrderByDescending(e => e.Timestamp).ToList();
 
+            Detection.MachineFacts.Refresh();
+            List<Detection.IssueResult> knownIssues = Detection.KnownIssues.Evaluate(Detection.MachineFacts.Current);
+            _evidence = FixesWithEvidence(events);
             List<RegistryFixItem> fixes = InspectAllFixes(true);
 
             bool minidumpNeedsAdmin;
@@ -240,6 +243,7 @@ namespace WinCrashDoctor
                 Recordings = CrashRecorder.All(),
                 Usage = CrashRecorder.Usage(),
                 Fixes = fixes,
+                KnownIssues = knownIssues,
                 HardwareChecks = hwChecks,
                 ConflictChecks = conflictChecks,
                 Minidumps = minidumps,
@@ -1120,6 +1124,32 @@ namespace WinCrashDoctor
             if (res.EventLogUnreadable) res.DiagnosisBody += " " + Localizer.S("diagnostics_engine.scan_incomplete_body");
         }
 
+        /// <summary>
+        /// Fixes that are useless on a healthy PC: optional by default, recommended only when a crash of the scanned
+        /// period points to what they change. Kept between scans, since the page re-reads the fixes on its own.
+        /// </summary>
+        private static readonly HashSet<string> NeedEvidence = new HashSet<string>
+        {
+            "mpo", "pcie_aspm", "chrome_graphite", "edge_graphite", "nic_powersave", "fast_startup", "nvme_hmb"
+        };
+        private static HashSet<string> _evidence = new HashSet<string>();
+
+        internal static HashSet<string> FixesWithEvidence(IEnumerable<CrashEventItem> events)
+        {
+            var ids = new HashSet<string>();
+            foreach (CrashEventItem e in events)
+            {
+                bool edge = e.Category == CrashCategory.BrowserGpu && (e.Source ?? "").IndexOf("Edge", StringComparison.OrdinalIgnoreCase) >= 0;
+                foreach (string id in CrashCatalog.RelatedFixIds(new CrashEntry { Event = e }))
+                {
+                    if (!NeedEvidence.Contains(id)) continue;
+                    if (e.Category == CrashCategory.BrowserGpu && id != (edge ? "edge_graphite" : "chrome_graphite")) continue; // that browser only
+                    ids.Add(id);
+                }
+            }
+            return ids;
+        }
+
         public static List<RegistryFixItem> InspectAllFixes(bool refreshDiskSizes = false)
         {
             HardwareSummary hw = GetHardwareSummary();
@@ -1132,7 +1162,7 @@ namespace WinCrashDoctor
             {
                 Id = "mpo",
                 Group = FixGroup.Gpu,
-                VendorTag = "NVIDIA / AMD",
+                VendorTag = "NVIDIA / AMD / INTEL",
                 Title = Localizer.S("diagnostics_engine.disable_windows_multiplane_overlay_mpo"),
                 RegPathDisplay = @"HKLM\SOFTWARE\Microsoft\Windows\Dwm  •  OverlayTestMode = 5",
                 CurrentValue = mpoFixed
@@ -1141,7 +1171,7 @@ namespace WinCrashDoctor
                 Explanation = Localizer.S("diagnostics_engine.eliminates_the_primary_cause_of_black"),
                 ApplyBtn = Localizer.S("diagnostics_engine.disable_mpo"),
                 RestoreBtn = Localizer.S("diagnostics_engine.restore"),
-                Status = mpoFixed ? FixStatus.Applied : FixStatus.Recommended,
+                Status = mpoFixed ? FixStatus.Applied : FixStatus.Optional,
                 RequiresAdmin = true,
                 CanRestore = mpoVal.HasValue,
                 RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\Dwm]\r\n\"OverlayTestMode\"=dword:00000005\r\n"
@@ -1154,7 +1184,7 @@ namespace WinCrashDoctor
             {
                 Id = "tdr",
                 Group = FixGroup.Gpu,
-                VendorTag = "NVIDIA / AMD",
+                VendorTag = "NVIDIA / AMD / INTEL",
                 Title = Localizer.S("diagnostics_engine.extend_gpu_timeout_tolerance_tdrdelay_10"),
                 RegPathDisplay = @"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers  •  TdrDelay = 10, TdrDdiDelay = 10",
                 CurrentValue = tdrFixed
@@ -1163,7 +1193,7 @@ namespace WinCrashDoctor
                 Explanation = Localizer.S("diagnostics_engine.prevents_fatal_black_screen_crashes_0x11"),
                 ApplyBtn = Localizer.S("diagnostics_engine.set_to_10s"),
                 RestoreBtn = Localizer.S("diagnostics_engine.reset_2s"),
-                Status = tdrFixed ? FixStatus.Applied : FixStatus.Recommended,
+                Status = tdrFixed ? FixStatus.Applied : FixStatus.Optional, // Microsoft reserves it for driver tests: never recommended
                 RequiresAdmin = true,
                 CanRestore = tdrVal.HasValue || tdrDdiVal.HasValue,
                 RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers]\r\n\"TdrDelay\"=dword:0000000a\r\n\"TdrDdiDelay\"=dword:0000000a\r\n"
@@ -1188,16 +1218,16 @@ namespace WinCrashDoctor
                 Explanation = Localizer.S("diagnostics_engine.on_amd_radeon_gpus_e_g"),
                 ApplyBtn = Localizer.S("diagnostics_engine.disable_ulps"),
                 RestoreBtn = Localizer.S("risky_drivers.re_enable"),
-                Status = ulpsFoundCount == 0 ? FixStatus.Info : (ulpsDisabled ? FixStatus.Applied : (hw.HasAmdGpu ? FixStatus.Recommended : FixStatus.Optional)),
+                Status = ulpsFoundCount == 0 ? FixStatus.Info : (ulpsDisabled ? FixStatus.Applied : FixStatus.Optional),
                 RequiresAdmin = true,
                 CanRestore = ulpsDisabled,
                 RegExportContent = ""
             });
 
-            // AMD Crash Defender / Kernel Issue Detection (RDNA 2 / RDNA 3 grey-screen & stutter mitigation)
-            bool hasAmdDriverKey;
-            bool amdIssueDetOff = InspectAmdIssueDetection(out hasAmdDriverKey);
-            if (hw.HasAmdGpu || hasAmdDriverKey)
+            // "EnableIssueDetection": no AMD driver file knows this value and nothing documents it, so it is no longer
+            // offered. The card stays where an older Byeblue wrote it, only to undo it.
+            bool amdIssueDetOff = IsAmdIssueDetectionOff();
+            if (amdIssueDetOff)
             {
                 list.Add(new RegistryFixItem
                 {
@@ -1207,16 +1237,14 @@ namespace WinCrashDoctor
                     HardwareTarget = "AMD_GPU",
                     Title = Localizer.S("diagnostics_engine.disable_amd_issue_detection_crash_defend"),
                     RegPathDisplay = @"HKLM\SYSTEM\CurrentControlSet\Services\amdwddmg & amdkmdag  •  EnableIssueDetection = 0",
-                    CurrentValue = amdIssueDetOff
-                        ? Localizer.S("diagnostics_engine.issue_detection_disabled_enableissuedete")
-                        : Localizer.S("diagnostics_engine.enabled_by_default"),
+                    CurrentValue = Localizer.S("diagnostics_engine.issue_detection_disabled_enableissuedete"),
                     Explanation = Localizer.S("diagnostics_engine.on_radeon_rx_6000_7000_rx"),
                     ApplyBtn = Localizer.S("risky_drivers.disable"),
                     RestoreBtn = Localizer.S("diagnostics_engine.default"),
-                    Status = amdIssueDetOff ? FixStatus.Applied : (hw.HasAmdGpu && !hw.HasNvidiaGpu ? FixStatus.Recommended : FixStatus.Optional),
+                    Status = FixStatus.Applied,
                     RequiresAdmin = true,
-                    CanRestore = amdIssueDetOff,
-                    RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\amdwddmg]\r\n\"EnableIssueDetection\"=dword:00000000\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\amdkmdag]\r\n\"EnableIssueDetection\"=dword:00000000\r\n"
+                    CanRestore = true,
+                    RegExportContent = ""
                 });
             }
 
@@ -1227,16 +1255,16 @@ namespace WinCrashDoctor
             {
                 Id = "wu_driver_lock",
                 Group = FixGroup.Gpu,
-                VendorTag = "AMD / NVIDIA",
+                VendorTag = "AMD / NVIDIA / INTEL",
                 Title = Localizer.S("diagnostics_engine.prevent_windows_update_from_overwriting"),
-                RegPathDisplay = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate  •  ExcludeWUDriversInQualityUpdate = 1",
+                RegPathDisplay = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate  •  ExcludeWUDriversInQualityUpdate = 1  •  SearchOrderConfig = 0",
                 CurrentValue = wuLocked
                     ? Localizer.S("diagnostics_engine.drivers_locked_against_windows_update")
                     : Localizer.S("diagnostics_engine.default_silent_driver_overwrite_allowed"),
                 Explanation = Localizer.S("diagnostics_engine.stops_windows_update_from_silently_repla"),
                 ApplyBtn = Localizer.S("diagnostics_engine.lock_drivers"),
                 RestoreBtn = Localizer.S("diagnostics_engine.allow"),
-                Status = wuLocked ? FixStatus.Applied : (hw.HasAmdGpu ? FixStatus.Recommended : FixStatus.Optional),
+                Status = wuLocked ? FixStatus.Applied : FixStatus.Optional,
                 RequiresAdmin = true,
                 CanRestore = wuLocked || (searchOrd.HasValue && searchOrd.Value == 0),
                 RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate]\r\n\"ExcludeWUDriversInQualityUpdate\"=dword:00000001\r\n"
@@ -1265,17 +1293,19 @@ namespace WinCrashDoctor
             bool primaryAmd = hw.HasAmdGpu && !hw.HasNvidiaGpu;
             int? hagsVal = ReadRegDword(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode");
             bool hagsOn = (!hagsVal.HasValue || hagsVal.Value == 2);
+            // The one case AMD confirmed: RX 7000 on Windows 11 timing out during videos, until Adrenalin 26.10.2.
+            bool hagsBug = Detection.KnownIssues.StateOf("radeon_rx7000_hags_video") == Detection.IssueState.Affected;
             list.Add(new RegistryFixItem
             {
                 Id = "hags",
                 Group = FixGroup.Gpu,
-                VendorTag = primaryAmd ? "AMD RADEON / WDDM" : "WDDM / DLSS",
+                VendorTag = primaryAmd ? "AMD RADEON / WDDM" : hw.HasNvidiaGpu ? "WDDM / DLSS" : "WDDM",
                 Title = Localizer.S("diagnostics_engine.hardware_accelerated_gpu_scheduling_hags"),
                 RegPathDisplay = @"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers  •  HwSchMode",
                 CurrentValue = hagsOn
-                    ? (primaryAmd
-                        ? Localizer.S("diagnostics_engine.enabled_can_cause_grey_screens_timeouts")
-                        : Localizer.S("diagnostics_engine.enabled_required_for_dlss_frame_gen"))
+                    ? (hagsBug ? Localizer.S("diagnostics_engine.enabled_can_cause_grey_screens_timeouts")
+                        : hw.HasNvidiaGpu ? Localizer.S("diagnostics_engine.enabled_required_for_dlss_frame_gen")
+                        : Localizer.S("diagnostics_engine.enabled_by_default"))
                     : Localizer.S("diagnostics_engine.disabled_hwschmode_1"),
                 Explanation = primaryAmd
                     ? Localizer.S("diagnostics_engine.on_amd_radeon_rx_6000_7000")
@@ -1284,7 +1314,7 @@ namespace WinCrashDoctor
                     ? Localizer.S("risky_drivers.disable")
                     : Localizer.S("diagnostics_engine.enable"),
                 RestoreBtn = "",
-                Status = primaryAmd ? (!hagsOn ? FixStatus.Applied : FixStatus.Recommended) : (hagsOn ? FixStatus.Applied : FixStatus.Optional),
+                Status = primaryAmd ? (!hagsOn ? FixStatus.Applied : hagsBug ? FixStatus.Recommended : FixStatus.Optional) : (hagsOn ? FixStatus.Applied : FixStatus.Optional),
                 RequiresAdmin = true,
                 CanRestore = false,
                 RegExportContent = ""
@@ -1308,7 +1338,7 @@ namespace WinCrashDoctor
                 Explanation = Localizer.S("diagnostics_engine.prevents_graphitedawnd3d11_from_stalling"),
                 ApplyBtn = Localizer.S("risky_drivers.disable"),
                 RestoreBtn = Localizer.S("diagnostics_engine.restore"),
-                Status = chromeGraphiteOff ? FixStatus.Applied : (chromeState == "not_installed" ? FixStatus.Info : FixStatus.Recommended),
+                Status = chromeGraphiteOff ? FixStatus.Applied : (chromeState == "not_installed" ? FixStatus.Info : FixStatus.Optional),
                 RequiresAdmin = false,
                 CanRestore = chromeGraphiteOff,
                 RegExportContent = ""
@@ -1322,16 +1352,19 @@ namespace WinCrashDoctor
                 Group = FixGroup.BrowserApps,
                 VendorTag = "EDGE",
                 Title = Localizer.S("diagnostics_engine.disable_skia_graphite_in_microsoft_edge"),
-                RegPathDisplay = @"%LOCALAPPDATA%\Microsoft\Edge\User Data\Local State  •  skia-graphite@2",
+                RegPathDisplay = @"%LOCALAPPDATA%\Microsoft\Edge\User Data\Local State  •  skia-graphite@5",
                 CurrentValue = edgeGraphiteOff
                     ? Localizer.S("diagnostics_engine.skia_graphite_disabled")
-                    : Localizer.S("diagnostics_engine.default_skia_graphite_enabled"),
+                    : edgeState == "forced_on"
+                        ? Localizer.S("diagnostics_engine.skia_graphite_forced_on")
+                        : Localizer.S("diagnostics_engine.default_skia_graphite_enabled"),
                 Explanation = Localizer.S("diagnostics_engine.protects_microsoft_edge_from_the_same"),
                 ApplyBtn = Localizer.S("risky_drivers.disable"),
                 RestoreBtn = Localizer.S("diagnostics_engine.restore"),
-                Status = edgeGraphiteOff ? FixStatus.Applied : FixStatus.Optional,
+                // Up to 8.1.0 this fix wrote option 2, which turns Graphite on: those profiles have to be corrected.
+                Status = edgeGraphiteOff ? FixStatus.Applied : edgeState == "forced_on" ? FixStatus.Recommended : FixStatus.Optional,
                 RequiresAdmin = false,
-                CanRestore = edgeGraphiteOff,
+                CanRestore = edgeGraphiteOff || edgeState == "forced_on",
                 RegExportContent = ""
             });
 
@@ -1359,25 +1392,27 @@ namespace WinCrashDoctor
             });
 
             // ==================== GROUP 3: NVME, PCIE & USB ====================
-            int? hmbVal = ReadRegDword(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "HmbAllocationPolicy");
+            int? hmbVal = ReadRegDword(RegistryHive.LocalMachine, StorPortKey, "HmbAllocationPolicy");
             bool hmbFixed = (hmbVal.HasValue && (hmbVal.Value == 2 || hmbVal.Value == 0));
+            bool hmbOldKey = ReadRegDword(RegistryHive.LocalMachine, StornvmeDeviceKey, "HmbAllocationPolicy").HasValue; // Byeblue up to 8.1.0
             list.Add(new RegistryFixItem
             {
                 Id = "nvme_hmb",
                 Group = FixGroup.StoragePcie,
                 VendorTag = "SSD NVMe",
                 Title = Localizer.S("diagnostics_engine.stabilize_nvme_ssd_host_memory_buffer"),
-                RegPathDisplay = @"HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device  •  HmbAllocationPolicy = 2",
+                RegPathDisplay = @"HKLM\SYSTEM\CurrentControlSet\Control\StorPort  •  HmbAllocationPolicy = 2",
                 CurrentValue = hmbFixed
                     ? Localizer.F("diagnostics_engine.hmb_safely_capped_at_64_mb", hmbVal.Value)
+                    : hmbOldKey ? Localizer.S("diagnostics_engine.hmb_old_key_without_effect")
                     : Localizer.S("diagnostics_engine.default_uncapped_hmb_allocation"),
                 Explanation = Localizer.S("diagnostics_engine.fixes_total_system_freezes_stornvme_even"),
                 ApplyBtn = Localizer.S("diagnostics_engine.apply_fix"),
                 RestoreBtn = Localizer.S("diagnostics_engine.restore"),
                 Status = hmbFixed ? FixStatus.Applied : FixStatus.Optional,
                 RequiresAdmin = true,
-                CanRestore = hmbFixed,
-                RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters\\Device]\r\n\"HmbAllocationPolicy\"=dword:00000002\r\n\"IoTimeoutValue\"=dword:0000003c\r\n"
+                CanRestore = hmbFixed || hmbOldKey,
+                RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\StorPort]\r\n\"HmbAllocationPolicy\"=dword:00000002\r\n"
             });
 
             int aspmAc = GetPowerCfgAcIndex("501a4d13-42af-4429-9fd1-a8218c268e20", "ee12f906-d277-404b-b6da-e5fa1a576df5");
@@ -1389,13 +1424,13 @@ namespace WinCrashDoctor
                 VendorTag = "PCIe / ITX",
                 Title = Localizer.S("diagnostics_engine.disable_pci_express_link_power_managemen"),
                 RegPathDisplay = @"PowerCfg  •  SUB_PCIEXPRESS \ ASPM = 0",
-                CurrentValue = aspmOff
+                CurrentValue = aspmAc < 0 ? "?" : aspmOff
                     ? Localizer.S("diagnostics_engine.aspm_disabled_on_ac_power")
                     : Localizer.F("diagnostics_engine.pcie_power_saving_active_level", aspmAc),
                 Explanation = Localizer.S("diagnostics_engine.keeps_full_signaling_stability_on_gpu"),
                 ApplyBtn = Localizer.S("diagnostics_engine.disable_aspm"),
                 RestoreBtn = Localizer.S("diagnostics_engine.moderate"),
-                Status = aspmOff ? FixStatus.Applied : FixStatus.Recommended,
+                Status = aspmOff ? FixStatus.Applied : FixStatus.Optional,
                 RequiresAdmin = false,
                 CanRestore = aspmOff,
                 RegExportContent = ""
@@ -1410,7 +1445,7 @@ namespace WinCrashDoctor
                 VendorTag = "USB",
                 Title = Localizer.S("diagnostics_engine.disable_usb_selective_suspend_on_ac"),
                 RegPathDisplay = @"PowerCfg  •  SUB_USB \ USBSELECTIVESUSPEND = 0",
-                CurrentValue = usbSuspendOff
+                CurrentValue = usbAc < 0 ? "?" : usbSuspendOff
                     ? Localizer.S("diagnostics_engine.usb_suspend_disabled")
                     : Localizer.S("diagnostics_engine.default_suspend_enabled"),
                 Explanation = Localizer.S("diagnostics_engine.prevents_micro_dropouts_on_wireless_mous"),
@@ -1458,7 +1493,7 @@ namespace WinCrashDoctor
                 Explanation = Localizer.S("diagnostics_engine.frees_gpu_encoder_resources_and_prevents"),
                 ApplyBtn = Localizer.S("risky_drivers.disable"),
                 RestoreBtn = Localizer.S("risky_drivers.re_enable"),
-                Status = dvrOff ? FixStatus.Applied : FixStatus.Recommended,
+                Status = dvrOff ? FixStatus.Applied : FixStatus.Optional,
                 RequiresAdmin = false,
                 CanRestore = dvrOff,
                 RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\System\\GameConfigStore]\r\n\"GameDVR_Enabled\"=dword:00000000\r\n"
@@ -1479,7 +1514,7 @@ namespace WinCrashDoctor
                 Explanation = Localizer.S("diagnostics_engine.forces_windows_to_initialize_kernel_and"),
                 ApplyBtn = Localizer.S("risky_drivers.disable"),
                 RestoreBtn = Localizer.S("risky_drivers.re_enable"),
-                Status = fastStartupOff ? FixStatus.Applied : (primaryAmd ? FixStatus.Recommended : FixStatus.Optional),
+                Status = fastStartupOff ? FixStatus.Applied : FixStatus.Optional,
                 RequiresAdmin = true,
                 CanRestore = fastStartupOff,
                 RegExportContent = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power]\r\n\"HiberbootEnabled\"=dword:00000000\r\n"
@@ -1491,7 +1526,7 @@ namespace WinCrashDoctor
                 Group = FixGroup.SystemMaint,
                 VendorTag = "SFC / DISM",
                 Title = Localizer.S("diagnostics_engine.verify_system_integrity_sfc_scannow"),
-                RegPathDisplay = "sfc /scannow",
+                RegPathDisplay = "DISM /RestoreHealth  •  sfc /scannow",
                 CurrentValue = Localizer.S("diagnostics_engine.repair_tool_ready"),
                 Explanation = Localizer.S("diagnostics_engine.opens_an_administrator_console_running_s"),
                 ApplyBtn = Localizer.S("diagnostics_engine.run_sfc"),
@@ -1513,7 +1548,7 @@ namespace WinCrashDoctor
                 Title = Localizer.S("diagnostics_engine.fix_windows_11_24h2_game_alt"),
                 RegPathDisplay = @"HKLM\SOFTWARE\Microsoft\Windows\Dwm -> OverlayMinFPS",
                 CurrentValue = minFpsFixed
-                    ? "OverlayMinFPS = 0 (Actif)"
+                    ? "OverlayMinFPS = 0"
                     : Localizer.S("diagnostics_engine.windows_default_not_set"),
                 Explanation = Localizer.S("diagnostics_engine.eliminates_the_3_8_second_partial"),
                 ApplyBtn = Localizer.S("diagnostics_engine.fix_alt_tab"),
@@ -1552,11 +1587,19 @@ namespace WinCrashDoctor
             // Detection v2: risky kernel drivers, and build-gated fixes (by build number, not the "24H2" label).
             list.AddRange(Detection.RiskyDrivers.FixItems());
             if (Detection.WindowsRelease.Current.Build < 26100) list.RemoveAll(f => f.Id == "dwm_alt_tab");
-            // HMB fix only where it can matter (Windows 11 24H2+ with an NVMe drive); kept when applied so it stays undoable.
-            if (!hmbFixed && !Detection.NvmeDrives.HmbIssueApplies) list.RemoveAll(f => f.Id == "nvme_hmb");
+            // HMB fix only for the drives the maker named, with their old firmware; kept when applied so it stays undoable.
+            if (!hmbFixed && !hmbOldKey && !Detection.NvmeDrives.HmbIssueApplies) list.RemoveAll(f => f.Id == "nvme_hmb");
 
+            foreach (RegistryFixItem f in list.Where(f => f.Status == FixStatus.Optional && _evidence.Contains(f.Id))) f.Status = FixStatus.Recommended;
             return list;
         }
+
+        /// <summary>Where storport.sys reads the HMB policy. stornvme.sys never reads it from its own key, used by mistake up to 8.1.0.</summary>
+        internal const string StorPortKey = @"SYSTEM\CurrentControlSet\Control\StorPort";
+        internal const string StornvmeDeviceKey = @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device";
+
+        /// <summary>Network chips with a power-saving problem: Intel 2.5 Gb/s (published by Intel), Realtek and MediaTek (user reports).</summary>
+        internal const string NicPowerPattern = @"(I225|I226|Killer E3100|Realtek.*2\.5GbE|Realtek.*Gaming|MediaTek.*Wi-Fi|RZ616|MT792|Realtek.*8852)";
 
         /// <summary>Operations that write to HKLM / services / power plan and therefore need elevation.</summary>
         public static bool OpNeedsAdmin(string opName)
@@ -1567,7 +1610,7 @@ namespace WinCrashDoctor
                                   opName == "nic_powersave_apply" || opName == "nic_powersave_restore" ||
                                   opName == "tdr_apply" || opName == "tdr_restore" ||
                                   opName == "amd_ulps_apply" || opName == "amd_ulps_restore" ||
-                                  opName == "amd_issue_detection_apply" || opName == "amd_issue_detection_restore" ||
+                                  opName == "amd_issue_detection_restore" ||
                                   opName == "wu_driver_lock_apply" || opName == "wu_driver_lock_restore" ||
                                   opName == "nvme_hmb_apply" || opName == "nvme_hmb_restore" ||
                                   opName == "pagefile_auto_apply" ||
@@ -1686,14 +1729,8 @@ namespace WinCrashDoctor
                         messageEn = messageFr;
                         return true;
 
-                    case "amd_issue_detection_apply":
-                        SetAmdIssueDetection(false);
-                        messageFr = Localizer.Ref("engine.diagnostics_engine.amd_issue_detection_disabled_enableissue");
-                        messageEn = messageFr;
-                        return true;
-
                     case "amd_issue_detection_restore":
-                        SetAmdIssueDetection(true);
+                        RestoreAmdIssueDetection();
                         messageFr = Localizer.Ref("engine.diagnostics_engine.amd_issue_detection_restored_to_default");
                         messageEn = messageFr;
                         return true;
@@ -1734,10 +1771,10 @@ namespace WinCrashDoctor
                         return SetChromiumSkiaGraphite(@"Google\Chrome\User Data\Local State", "skia-graphite@5", false, "Chrome", out messageFr, out messageEn);
 
                     case "edge_graphite_apply":
-                        return SetChromiumSkiaGraphite(@"Microsoft\Edge\User Data\Local State", "skia-graphite@2", true, "Edge", out messageFr, out messageEn);
+                        return SetChromiumSkiaGraphite(@"Microsoft\Edge\User Data\Local State", "skia-graphite@5", true, "Edge", out messageFr, out messageEn);
 
                     case "edge_graphite_restore":
-                        return SetChromiumSkiaGraphite(@"Microsoft\Edge\User Data\Local State", "skia-graphite@2", false, "Edge", out messageFr, out messageEn);
+                        return SetChromiumSkiaGraphite(@"Microsoft\Edge\User Data\Local State", "skia-graphite@5", false, "Edge", out messageFr, out messageEn);
 
                     case "discord_hwaccel_apply":
                         return SetDiscordHwAccel(false, out messageFr, out messageEn);
@@ -1746,15 +1783,17 @@ namespace WinCrashDoctor
                         return SetDiscordHwAccel(true, out messageFr, out messageEn);
 
                     case "nvme_hmb_apply":
-                        WriteRegDword(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "HmbAllocationPolicy", 2);
-                        WriteRegDword(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "IoTimeoutValue", 60);
+                        WriteRegDword(RegistryHive.LocalMachine, StorPortKey, "HmbAllocationPolicy", 2);
+                        DeleteRegValue(RegistryHive.LocalMachine, StornvmeDeviceKey, "HmbAllocationPolicy");
+                        DeleteRegValue(RegistryHive.LocalMachine, StornvmeDeviceKey, "IoTimeoutValue");
                         messageFr = Localizer.Ref("engine.diagnostics_engine.nvme_ssd_hmb_protection_64mb_cap");
                         messageEn = messageFr;
                         return true;
 
                     case "nvme_hmb_restore":
-                        DeleteRegValue(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "HmbAllocationPolicy");
-                        DeleteRegValue(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device", "IoTimeoutValue");
+                        DeleteRegValue(RegistryHive.LocalMachine, StorPortKey, "HmbAllocationPolicy");
+                        DeleteRegValue(RegistryHive.LocalMachine, StornvmeDeviceKey, "HmbAllocationPolicy");
+                        DeleteRegValue(RegistryHive.LocalMachine, StornvmeDeviceKey, "IoTimeoutValue");
                         messageFr = Localizer.Ref("engine.diagnostics_engine.nvme_hmb_settings_restored_to_default");
                         messageEn = messageFr;
                         return true;
@@ -1828,7 +1867,7 @@ namespace WinCrashDoctor
                     case "sfc_repair_apply":
                         // Crash dumps (%LOCALAPPDATA%\CrashDumps) are left alone: they are the evidence Byeblue
                         // diagnoses from, and deleting them here used to wipe crashes not analysed yet.
-                        if (!Elevation.Launch("cmd.exe", "/k echo === SFC /scannow === & sfc /scannow"))
+                        if (!Elevation.Launch("cmd.exe", "/k echo === DISM /RestoreHealth === & DISM /Online /Cleanup-Image /RestoreHealth & echo === SFC /scannow === & sfc /scannow"))
                         {
                             messageFr = Localizer.Ref("engine.diagnostics_engine.the_sfc_console_was_refused_at");
                             messageEn = messageFr;
@@ -1937,9 +1976,8 @@ namespace WinCrashDoctor
             }
         }
 
-        private static bool InspectAmdIssueDetection(out bool hasAmdDriverKey)
+        private static bool IsAmdIssueDetectionOff()
         {
-            hasAmdDriverKey = false;
             bool disabledFound = false;
             string[] keys = new[]
             {
@@ -1955,7 +1993,6 @@ namespace WinCrashDoctor
                         using (RegistryKey sk = bk.OpenSubKey(k, false))
                         {
                             if (sk == null) continue;
-                            hasAmdDriverKey = true;
                             object v = sk.GetValue("EnableIssueDetection");
                             if (v != null && Convert.ToInt32(v) == 0)
                                 disabledFound = true;
@@ -1967,7 +2004,7 @@ namespace WinCrashDoctor
             return disabledFound;
         }
 
-        private static void SetAmdIssueDetection(bool restoreDefault)
+        private static void RestoreAmdIssueDetection()
         {
             string[] keys = new[]
             {
@@ -1982,15 +2019,7 @@ namespace WinCrashDoctor
                     {
                         if (sk == null) continue;
                         ChangeRecorder.Registry(sk, "EnableIssueDetection");
-                        if (restoreDefault)
-                        {
-                            if (sk.GetValue("EnableIssueDetection") != null)
-                                sk.DeleteValue("EnableIssueDetection", false);
-                        }
-                        else
-                        {
-                            sk.SetValue("EnableIssueDetection", 0, RegistryValueKind.DWord);
-                        }
+                        sk.DeleteValue("EnableIssueDetection", false);
                     }
                 }
             }
@@ -2128,12 +2157,20 @@ namespace WinCrashDoctor
             try
             {
                 string raw = File.ReadAllText(path, Encoding.UTF8);
-                if (raw.IndexOf("\"skia-graphite@5\"", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    raw.IndexOf("\"skia-graphite@2\"", StringComparison.OrdinalIgnoreCase) >= 0)
-                    return "disabled";
-                return "default";
+                return ChromiumSkiaGraphiteState(raw);
             }
             catch (Exception ex) { Log.Warn(ex); return "default"; }
+        }
+
+        /// <summary>
+        /// Position of the option in chrome://flags and edge://flags (same list, read in version 159): 0 default,
+        /// 1 to 4 enabled and its debug variants, 5 disabled.
+        /// </summary>
+        internal static string ChromiumSkiaGraphiteState(string localState)
+        {
+            Match m = Regex.Match(localState, "\"skia-graphite@(\\d+)\"", RegexOptions.IgnoreCase);
+            if (!m.Success || m.Groups[1].Value == "0") return "default";
+            return m.Groups[1].Value == "5" ? "disabled" : "forced_on";
         }
 
         public static bool IsProcessRunning(string procName)
@@ -2241,7 +2278,8 @@ namespace WinCrashDoctor
         /// <summary>Sets an AC power-plan value, recording the previous one for undo.</summary>
         private static void SetPowerAc(string subGuid, string settingGuid, int value)
         {
-            ChangeRecorder.Power(subGuid, settingGuid, GetPowerCfgAcIndex(subGuid, settingGuid));
+            int old = GetPowerCfgAcIndex(subGuid, settingGuid);
+            if (old >= 0) ChangeRecorder.Power(subGuid, settingGuid, old); // unreadable: nothing to come back to
             RunHiddenCommand("powercfg", "/setacvalueindex SCHEME_CURRENT " + subGuid + " " + settingGuid + " " + value);
         }
 
@@ -2258,7 +2296,7 @@ namespace WinCrashDoctor
                 }
             }
             catch (Exception ex) { Log.Warn(ex); }
-            return 0;
+            return -1; // unknown: 0 would read as "already turned off"
         }
 
         private static string RunHiddenCommand(string exe, string args)
@@ -2286,7 +2324,7 @@ namespace WinCrashDoctor
                     {
                         if (sk == null) continue;
                         string desc = Convert.ToString(sk.GetValue("DriverDesc") ?? "").Trim();
-                        if (!Regex.IsMatch(desc, @"(Realtek.*2\.5GbE|Realtek.*Gaming|MediaTek.*Wi-Fi|RZ616|MT792|Realtek.*8852)", RegexOptions.IgnoreCase))
+                        if (!Regex.IsMatch(desc, NicPowerPattern, RegexOptions.IgnoreCase))
                             continue;
 
                         string valStr = enablePowerSave ? "1" : "0";

@@ -257,7 +257,8 @@ namespace WinCrashDoctor
                 check(TryNavigate("nav:hardware", false) && _activeTab == TabHardware && _healthSubTab == 0, "nav:hardware -> Matériel › Matériel & BIOS");
 
                 // Fix cards (the three tray targets + one hidden by both filters when this PC has one)
-                foreach (string id in new[] { "tdr", "nvme_hmb", "pagefile_auto" })
+                string nvmeFix = Detection.NvmeDrives.HmbIssueApplies ? "nvme_hmb" : "pcie_aspm";
+                foreach (string id in new[] { "mpo", nvmeFix, "pagefile_auto" })
                     check(CheckFixLanding("nav:fixes:" + id, id, null), "nav:fixes:" + id + " -> carte visible et surlignée");
 
                 RegistryFixItem hidden = _lastResult != null && _lastResult.Fixes != null && _lastResult.Hardware != null
@@ -316,8 +317,8 @@ namespace WinCrashDoctor
                     bool ok;
                     switch (kind)
                     {
-                        case TraySentinel.LiveAlert.Gpu: ok = IsFixFocused("tdr"); break;
-                        case TraySentinel.LiveAlert.Nvme: ok = IsFixFocused("nvme_hmb"); break;
+                        case TraySentinel.LiveAlert.Gpu: ok = IsFixFocused("mpo"); break;
+                        case TraySentinel.LiveAlert.Nvme: ok = IsFixFocused(nvmeFix); break;
                         case TraySentinel.LiveAlert.Commit: ok = IsFixFocused("pagefile_auto"); break;
                         default: ok = _activeTab == TabHardware && _healthSubTab == 0; break;
                     }

@@ -547,6 +547,8 @@ namespace WinCrashDoctor
                     return Localizer.S("localizer.nvme_pcie_usb");
                 case FixGroup.SystemMaint:
                     return Localizer.S("localizer.system_repair");
+                case FixGroup.CpuBoard:
+                    return Localizer.S("localizer.cpu_board");
                 default:
                     return Localizer.S("localizer.all");
             }

@@ -520,6 +520,14 @@ namespace WinCrashDoctor
                             sb.AppendLine("  Registry/Target: " + f.RegPathDisplay);
                             sb.AppendLine("  Explanation: " + f.Explanation);
                         }
+                        Detection.MachineFacts.Refresh();
+                        string issues = Detection.KnownIssues.ReportText(Detection.KnownIssues.Evaluate(Detection.MachineFacts.Current));
+                        if (issues.Length > 0)
+                        {
+                            sb.AppendLine();
+                            sb.AppendLine("=== DOCUMENTED PROBLEMS OF THIS HARDWARE (BIOS / firmware / driver: the user installs these, no fix_id) ===");
+                            sb.Append(issues);
+                        }
                         return MakeToolTextResult(sb.ToString(), false);
                     }
 

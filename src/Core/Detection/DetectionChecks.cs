@@ -85,15 +85,15 @@ namespace WinCrashDoctor.Detection
         private static string NvidiaProblem(string version, string gpuName)
         {
             DetectionData data = DetectionData.Current;
-            DetectionData.NvidiaProblem bad = data.NvidiaProblems.FirstOrDefault(p => p.Version == version);
+            string gpu = NoSpaces(gpuName);
+            Func<string[], bool> isOneOf = names => gpu.Length > 0 && names.Any(n => gpu.IndexOf(NoSpaces(n), StringComparison.OrdinalIgnoreCase) >= 0);
+            DetectionData.NvidiaProblem bad = data.NvidiaProblems.FirstOrDefault(p => p.Version == version && (p.GpuNames == null || isOneOf(p.GpuNames)));
             if (bad != null) return Localizer.S(bad.ReasonKey);
 
             double v = Ver(version);
-            string gpu = NoSpaces(gpuName);
             foreach (DetectionData.NvidiaMinimum m in data.NvidiaMinimums)
             {
-                bool family = gpu.Length > 0 && m.GpuNames.Any(n => gpu.IndexOf(NoSpaces(n), StringComparison.OrdinalIgnoreCase) >= 0);
-                if (family && v > 0 && v < Ver(m.MinVersion)) return Localizer.S(m.ReasonKey);
+                if (isOneOf(m.GpuNames) && v > 0 && v < Ver(m.MinVersion)) return Localizer.S(m.ReasonKey);
             }
             return null;
         }
@@ -106,13 +106,17 @@ namespace WinCrashDoctor.Detection
             if (hw == null || string.IsNullOrEmpty(hw.GpuDriver)) return null;
             if (!hw.HasNvidiaGpu)
             {
+                // AMD and Intel: the documented driver problems of the catalogue
+                IssueResult known = KnownIssues.Evaluate(MachineFacts.Current)
+                    .FirstOrDefault(r => r.State == IssueState.Affected && r.Issue.part == "gpu" && r.Issue.action == "driver");
                 return new ConflictCheckItem
                 {
                     Tag = Localizer.S("detection_checks.graphics_driver"),
                     Title = Localizer.S("detection_checks.graphics_driver_version"),
                     StatusText = hw.GpuName + " · " + hw.GpuDriver,
-                    Explanation = Localizer.S("detection_checks.no_list_of_problem_releases_is"),
-                    Level = HealthLevel.Info
+                    Explanation = known != null ? Localizer.F("detection_checks.this_version_has_a_known_problem", known.Issue.Title)
+                                                : Localizer.S("detection_checks.no_list_of_problem_releases_is"),
+                    Level = known != null ? HealthLevel.Warning : HealthLevel.Info
                 };
             }
 

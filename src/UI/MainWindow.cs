@@ -73,7 +73,8 @@ namespace WinCrashDoctor
         private TextBlock _lblFixesTitle;
         private TextBlock _lblFixesSub;
         private Button _btnApplyAllRec;
-        private Button[] _fixGroupBtns = new Button[5];
+        private static readonly FixGroup[] FixGroups = { FixGroup.All, FixGroup.Gpu, FixGroup.CpuBoard, FixGroup.StoragePcie, FixGroup.SystemMaint, FixGroup.BrowserApps };
+        private Button[] _fixGroupBtns = new Button[FixGroups.Length];
         private StackPanel _fixesListPanel;
 
         // Page 3: Guide & Report
@@ -623,7 +624,7 @@ namespace WinCrashDoctor
 
             // Segmented Filter Pills
             WrapPanel grpBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 14) };
-            FixGroup[] groups = new[] { FixGroup.All, FixGroup.Gpu, FixGroup.BrowserApps, FixGroup.StoragePcie, FixGroup.SystemMaint };
+            FixGroup[] groups = FixGroups;
             for (int i = 0; i < groups.Length; i++)
             {
                 FixGroup gVal = groups[i];
@@ -878,7 +879,7 @@ namespace WinCrashDoctor
 
         private void UpdateFixGroupStyles()
         {
-            FixGroup[] groups = new[] { FixGroup.All, FixGroup.Gpu, FixGroup.BrowserApps, FixGroup.StoragePcie, FixGroup.SystemMaint };
+            FixGroup[] groups = FixGroups;
             for (int i = 0; i < groups.Length; i++)
                 StyleTogglePill(_fixGroupBtns[i], _fixGroupFilter == groups[i]);
         }
@@ -1037,7 +1038,7 @@ namespace WinCrashDoctor
             _btnApplyAllRec.Content = Localizer.S("main_window.apply_recommended");
             RefreshSnapshotButtonState();
 
-            FixGroup[] groups = new[] { FixGroup.All, FixGroup.Gpu, FixGroup.BrowserApps, FixGroup.StoragePcie, FixGroup.SystemMaint };
+            FixGroup[] groups = FixGroups;
             for (int i = 0; i < groups.Length; i++)
                 _fixGroupBtns[i].Content = Localizer.FixGroupName(groups[i]);
 
@@ -1153,7 +1154,8 @@ namespace WinCrashDoctor
                 _lblHwProfileBadge.Text = res.Hardware.GetProfileBadge();
 
             // Sidebar badge for recommended fixes
-            int recCount = res.Fixes.Count(f => f.Status == FixStatus.Recommended);
+            int recCount = res.Fixes.Count(f => f.Status == FixStatus.Recommended)
+                + (res.KnownIssues == null ? 0 : res.KnownIssues.Count(r => r.State == Detection.IssueState.Affected));
             _navFixesBadge.Visibility = recCount > 0 ? Visibility.Visible : Visibility.Collapsed; RefreshNavBadgesForCollapse();
             _lblNavFixesCount.Text = recCount.ToString();
 
@@ -1188,21 +1190,24 @@ namespace WinCrashDoctor
             {
                 filtered = filtered.Where(f => f.IsApplicableTo(_lastResult.Hardware)).ToList();
             }
+            List<Detection.IssueResult> issues = VisibleIssues(_onlyHardwareRelevantFixes);
+            totalInGroup += VisibleIssues(false).Count;
+            int shown = filtered.Count + issues.Count;
 
             // Update banner text & toggle button
             if (_lblHwFixesStatus != null && _btnToggleHardwareFixesFilter != null)
             {
                 string hwTag = (_lastResult != null && _lastResult.Hardware != null) ? _lastResult.Hardware.GetProfileBadge() : "PC";
-                int hiddenCount = totalInGroup - filtered.Count;
+                int hiddenCount = totalInGroup - shown;
                 if (_onlyHardwareRelevantFixes)
                 {
-                    _lblHwFixesStatus.Text = WithoutIcon(Localizer.F("main_window.active_filter_fix_es_tailored_for", hwTag, filtered.Count, hiddenCount));
+                    _lblHwFixesStatus.Text = WithoutIcon(Localizer.F("main_window.active_filter_fix_es_tailored_for", hwTag, shown, hiddenCount));
 
                     _btnToggleHardwareFixesFilter.Content = Localizer.F("main_window.show_all", totalInGroup);
                 }
                 else
                 {
-                    _lblHwFixesStatus.Text = WithoutIcon(Localizer.F("main_window.showing_all_fix_es_across_all", filtered.Count));
+                    _lblHwFixesStatus.Text = WithoutIcon(Localizer.F("main_window.showing_all_fix_es_across_all", shown));
 
                     _btnToggleHardwareFixesFilter.Content = Localizer.F("main_window.filter_by_my_hardware", hwTag);
                 }
@@ -1219,12 +1224,25 @@ namespace WinCrashDoctor
                 _btnApplyAllRec.Content = Localizer.S("main_window.no_fix_required");
             }
 
+            // First what this PC really has, then the one-click settings, then the rest of the catalogue.
+            AddIssueSection("known_issues.section_affected", "known_issues.section_affected_sub", issues.Where(r => r.State == Detection.IssueState.Affected).ToList());
+            if (issues.Count > 0 && filtered.Count > 0)
+                _fixesListPanel.Children.Add(ResFg(new TextBlock
+                {
+                    Text = Localizer.S("known_issues.section_settings") + " (" + filtered.Count + ")",
+                    FontSize = 16,
+                    FontWeight = FontWeights.SemiBold,
+                    Margin = new Thickness(0, _fixesListPanel.Children.Count > 0 ? 18 : 0, 0, 8)
+                }, "TextPrimary"));
             foreach (var fix in filtered)
             {
                 Border card = BuildFixCard(fix, ExecuteSingleFix);
                 card.Tag = fix.Id; // OpenFix finds its card by id
                 _fixesListPanel.Children.Add(card);
             }
+            AddIssueSection("known_issues.section_check", "known_issues.section_check_sub", issues.Where(r => r.State == Detection.IssueState.ToCheck).ToList());
+            AddIssueSection("known_issues.section_fixed", "known_issues.section_fixed_sub", issues.Where(r => r.State == Detection.IssueState.Fixed).ToList());
+            AddIssueSection("known_issues.section_other", "known_issues.section_other_sub", issues.Where(r => r.State == Detection.IssueState.NotConcerned).ToList());
             ApplyPendingFixFocus();
         }
 
