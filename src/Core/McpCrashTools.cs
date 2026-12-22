@@ -61,7 +61,7 @@ namespace WinCrashDoctor
                 sb.AppendLine("--- Dump " + d.FileName + " (" + d.DumpType + ") ---");
                 sb.AppendLine("Stop code: " + d.BugCheckOrException);
                 if (d.BugCheckParameters != null) sb.AppendLine("Parameters: " + string.Join(", ", d.BugCheckParameters));
-                sb.AppendLine("Faulting module: " + d.PrimaryCulpritModule);
+                sb.AppendLine(CrashCatalog.ModuleLineEn(d));
                 if (!string.IsNullOrEmpty(d.CulpritEvidenceEn)) sb.AppendLine("Evidence: " + Localizer.RenderEn(d.CulpritEvidenceEn));
                 if (d.StackModules != null && d.StackModules.Count > 0) sb.AppendLine("Drivers on the raw stack: " + string.Join(" -> ", d.StackModules));
                 var drv = DriverInventory.FindByImage(res.Drivers, d.PrimaryCulpritModule);

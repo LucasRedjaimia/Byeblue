@@ -42,6 +42,9 @@ namespace WinCrashDoctor
         }
 
         // ==================== HTML ====================
+        /// <summary>"—" when the event logs could not be read: no crash found is not a perfect score.</summary>
+        private static string ScoreText(ReportData d) { return d.Scan.EventLogUnreadable ? "—" : d.Score.ToString(); }
+
         public static string Html(ReportData d)
         {
             var res = d.Scan;
@@ -50,6 +53,8 @@ namespace WinCrashDoctor
             StabilityLevel lv = Stability.LevelOf(d.Score);
             string lvColor = lv == StabilityLevel.Stable ? "#0E8A57" : lv == StabilityLevel.Fragile ? "#A86400" : "#D33A33";
             string lvText = lv == StabilityLevel.Stable ? Localizer.S("engine.report_builder.stable") : lv == StabilityLevel.Fragile ? Localizer.S("engine.report_builder.fragile") : Localizer.S("engine.report_builder.unstable");
+
+            if (res.EventLogUnreadable) { lvColor = "#5C667B"; lvText = ""; }
 
             var sb = new StringBuilder();
             sb.Append("<!doctype html><html lang=\"").Append(Localizer.Current.ToString().ToLowerInvariant()).Append("\"><head><meta charset=\"utf-8\">");
@@ -85,7 +90,7 @@ namespace WinCrashDoctor
               .Append(H(DateTime.Now.ToString("f", CultureInfo.CurrentUICulture))).Append("</p></div></header>");
 
             // Summary
-            sb.Append("<section class=\"hero\"><div class=\"score\" style=\"color:").Append(lvColor).Append("\">").Append(d.Score).Append("<small>/ 100 ").Append(H(Localizer.S("engine.report_builder.stability"))).Append("</small></div><div>")
+            sb.Append("<section class=\"hero\"><div class=\"score\" style=\"color:").Append(lvColor).Append("\">").Append(ScoreText(d)).Append("<small>/ 100 ").Append(H(Localizer.S("engine.report_builder.stability"))).Append("</small></div><div>")
               .Append("<span class=\"pill\" style=\"color:").Append(lvColor).Append("\">").Append(H(lvText)).Append("</span> ");
             if (d.WindowsIndex.HasValue) sb.Append("<span class=\"pill\">").Append(H(Localizer.S("engine.report_builder.windows_index"))).Append(d.WindowsIndex.Value.ToString("0.0", Localizer.Culture)).Append("/10</span>");
             sb.Append("<h2 style=\"margin:10px 0 4px\">").Append(H(res.DiagnosisTitle)).Append("</h2><div class=\"muted\">").Append(H(res.DiagnosisBody)).Append("</div>")
@@ -125,7 +130,7 @@ namespace WinCrashDoctor
                     var m = c.Dump;
                     sb.Append("<div class=\"card\"><strong>").Append(H(m.BugCheckOrException)).Append("</strong> <span class=\"muted\">· ").Append(H(c.Time.ToString("g", CultureInfo.CurrentUICulture))).Append("</span>");
                     sb.Append("<p>").Append(H(CrashCatalog.PlainExplanation(c))).Append("</p><dl>");
-                    Dl(sb, Localizer.S("engine.report_builder.faulting_module"), m.PrimaryCulpritModule);
+                    Dl(sb, CrashCatalog.ModuleLabel(m), CrashCatalog.ModuleValue(m));
                     Dl(sb, Localizer.S("engine.report_builder.evidence"), T(m.CulpritEvidenceFr, m.CulpritEvidenceEn));
                     if (m.StackModules != null && m.StackModules.Count > 0) Dl(sb, Localizer.S("engine.report_builder.drivers_on_the_stack"), string.Join(" → ", m.StackModules));
                     if (m.BugCheckParameters != null) Dl(sb, Localizer.S("engine.report_builder.parameters"), string.Join(", ", m.BugCheckParameters));
@@ -158,7 +163,7 @@ namespace WinCrashDoctor
 
             // Drivers of interest
             var drivers = (res.Drivers ?? new List<DriverInfo>())
-                .Where(x => x.IsOld || crashes.Any(c => c.Dump != null && string.Equals(c.Dump.PrimaryCulpritModule, x.ImageName, StringComparison.OrdinalIgnoreCase)))
+                .Where(x => x.IsOld || crashes.Any(c => c.Dump != null && string.Equals(c.Dump.ProvenModule(), x.ImageName, StringComparison.OrdinalIgnoreCase)))
                 .ToList();
             if (drivers.Count > 0)
             {
@@ -202,7 +207,7 @@ namespace WinCrashDoctor
             {
                 { "generator", "Byeblue " + Version },
                 { "generatedAt", DateTime.Now.ToString("o") },
-                { "score", d.Score },
+                { "score", d.Scan.EventLogUnreadable ? (object)null : d.Score }, { "eventLogsReadable", !d.Scan.EventLogUnreadable },
                 { "crashScore", d.CrashScore },
                 { "windowsReliabilityIndex", d.WindowsIndex },
                 { "diagnosis", new Dictionary<string, object> { { "title", res.DiagnosisTitle }, { "body", res.DiagnosisBody }, { "healthy", res.IsHealthy } } },
@@ -236,7 +241,7 @@ namespace WinCrashDoctor
                 var m = c.Dump;
                 var dump = new Dictionary<string, object>
                 {
-                    { "file", m.FileName }, { "type", m.DumpType }, { "code", m.BugCheckOrException }, { "culprit", m.PrimaryCulpritModule },
+                    { "file", m.FileName }, { "type", m.DumpType }, { "code", m.BugCheckOrException }, { "culprit", m.PrimaryCulpritModule }, { "certainty", m.Certainty.ToString().ToLowerInvariant() },
                     { "evidence", Localizer.RenderEn(m.CulpritEvidenceEn) }, { "parameters", m.BugCheckParameters }, { "stackModules", m.StackModules }, { "structured", m.StructuredParse }
                 };
                 var deep = DeepAnalyzer.TryLoadCached(!string.IsNullOrEmpty(m.LocalCopyPath) ? m.LocalCopyPath : m.FullPath);
@@ -293,7 +298,7 @@ namespace WinCrashDoctor
             sb.AppendLine("## " + Localizer.S("engine.report_builder.my_pc_diagnosis") + " — Byeblue " + Version);
             sb.AppendLine();
             sb.AppendLine("**" + res.DiagnosisTitle + "**  ");
-            sb.AppendLine(Localizer.S("engine.report_builder.stability_score") + Localizer.S("engine.report_builder.text") + d.Score + "/100**" + (d.WindowsIndex.HasValue ? " · " + Localizer.S("engine.report_builder.windows_index_2") + " " + d.WindowsIndex.Value.ToString("0.0", Localizer.Culture) + "/10" : ""));
+            sb.AppendLine(Localizer.S("engine.report_builder.stability_score") + Localizer.S("engine.report_builder.text") + ScoreText(d) + "/100**" + (d.WindowsIndex.HasValue ? " · " + Localizer.S("engine.report_builder.windows_index_2") + " " + d.WindowsIndex.Value.ToString("0.0", Localizer.Culture) + "/10" : ""));
             sb.AppendLine();
             sb.AppendLine("| | |");
             sb.AppendLine("|---|---|");
@@ -311,8 +316,8 @@ namespace WinCrashDoctor
             int apps = crashes.Count(c => c.Category == CrashCategory.AppCrash);
             if (apps > 0) sb.AppendLine().AppendLine("_+ " + apps + " " + Localizer.S("engine.report_builder.application_crash_es") + "_");
 
-            var suspects = crashes.Where(c => c.Dump != null && !string.IsNullOrEmpty(c.Dump.PrimaryCulpritModule))
-                .GroupBy(c => c.Dump.PrimaryCulpritModule, StringComparer.OrdinalIgnoreCase)
+            var suspects = crashes.Where(c => c.Dump != null && c.Dump.ProvenModule().Length > 0)
+                .GroupBy(c => c.Dump.ProvenModule(), StringComparer.OrdinalIgnoreCase)
                 .OrderByDescending(g => g.Count()).Take(5).ToList();
             if (suspects.Count > 0)
             {

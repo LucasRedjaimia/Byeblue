@@ -329,6 +329,15 @@ namespace WinCrashDoctor
             _lblHomeLevel.SetResourceReference(TextBlock.ForegroundProperty, fg);
             _lblHomeLevel.Text = label;
 
+            // Without the event logs there is nothing to score.
+            _homeLevelPill.Visibility = res.EventLogUnreadable ? Visibility.Collapsed : Visibility.Visible;
+            if (res.EventLogUnreadable)
+            {
+                _lblScoreValue.Text = "—";
+                _scoreRing.Value = 0;
+                _homeDeltaPill.Visibility = Visibility.Collapsed;
+            }
+
             _heroTitle.Text = res.DiagnosisTitle;
             _heroBody.Text = res.DiagnosisBody;
             _heroBody.ToolTip = res.DiagnosisBody;
@@ -394,6 +403,11 @@ namespace WinCrashDoctor
         {
             _homeRecentList.Children.Clear();
             var recent = _crashEntries.Take(4).ToList();
+            if (recent.Count == 0 && _lastResult != null && _lastResult.EventLogUnreadable)
+            {
+                _homeRecentList.Children.Add(MakeEmptyLine(Glyph.Info, "WarnFg", Localizer.S("diagnostics_engine.scan_incomplete_title")));
+                return;
+            }
             if (recent.Count == 0)
             {
                 _homeRecentList.Children.Add(MakeEmptyLine(Glyph.Completed, "SuccessFg",

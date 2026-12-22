@@ -215,8 +215,8 @@ namespace WinCrashDoctor
             List<CrashEventItem> events = new List<CrashEventItem>();
             List<DateTime> bugCheckTimes = new List<DateTime>();
 
-            ScanSystemEvents(startTimeFilter, events, bugCheckTimes);
-            ScanApplicationEvents(startTimeFilter, events, hw);
+            bool systemRead = ScanSystemEvents(startTimeFilter, events, bugCheckTimes);
+            bool applicationRead = ScanApplicationEvents(startTimeFilter, events, hw);
             ScanBrowserCrashpad(startTimeFilter, events);
 
             events = events.OrderByDescending(e => e.Timestamp).ToList();
@@ -238,7 +238,8 @@ namespace WinCrashDoctor
                 HardwareChecks = hwChecks,
                 ConflictChecks = conflictChecks,
                 Minidumps = minidumps,
-                MinidumpFolderNeedsAdmin = minidumpNeedsAdmin
+                MinidumpFolderNeedsAdmin = minidumpNeedsAdmin,
+                EventLogUnreadable = !systemRead || !applicationRead
             };
             res.CountEvents();
             res.GpuHangCount = CountGpuHangs(startTimeFilter);
@@ -292,7 +293,8 @@ namespace WinCrashDoctor
             catch (Exception ex) { Log.Warn(ex, "admin scan payload"); return null; }
         }
 
-        private static void ScanSystemEvents(DateTime? startTime, List<CrashEventItem> list, List<DateTime> bugCheckTimes)
+        /// <summary>False when the log could not be read to the end.</summary>
+        private static bool ScanSystemEvents(DateTime? startTime, List<CrashEventItem> list, List<DateTime> bugCheckTimes)
         {
             string timeClause = "";
             if (startTime.HasValue)
@@ -304,6 +306,7 @@ namespace WinCrashDoctor
             // Includes BSOD (1001), Power (41), GPU TDR (13, 14, 153, 4101), WHEA (17, 18, 19, 46, 47), NVMe/Disk (7, 11, 51, 55, 129), OOM (2004), NDIS (10400), TPM (1796)
             string xpath = "*[System[(EventID=1001 or EventID=41 or EventID=153 or EventID=14 or EventID=13 or EventID=4101 or EventID=17 or EventID=18 or EventID=19 or EventID=46 or EventID=47 or EventID=129 or EventID=11 or EventID=7 or EventID=51 or EventID=55 or EventID=2004 or EventID=10400 or EventID=1796)" + timeClause + "]]";
 
+            bool readable = true;
             List<EventRecordData> rawRecords = new List<EventRecordData>();
             // Newest first, with a cap per family: a PC logging thousands of corrected WHEA errors used to make the scan
             // format every one of them (FormatDescription is the slow part). Beyond the cap events are only counted.
@@ -390,7 +393,7 @@ namespace WinCrashDoctor
                     }
                 }
             }
-            catch (Exception ex) { Log.Warn(ex); }
+            catch (Exception ex) { Log.Warn(ex, "System log"); readable = false; }
             if (capped > 0) Log.Info("System log: " + capped + " older event(s) beyond the per-family caps were counted but not listed");
 
             foreach (var r in rawRecords)
@@ -523,21 +526,7 @@ namespace WinCrashDoctor
                          r.Provider.Equals("disk", StringComparison.OrdinalIgnoreCase) ||
                          r.Provider.IndexOf("Ntfs", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    bool is129 = (r.Id == 129);
-                    list.Add(new CrashEventItem
-                    {
-                        Timestamp = r.Time,
-                        Category = CrashCategory.StorageNvme,
-                        Source = r.Provider,
-                        CodeOrId = r.Provider + " " + r.Id,
-                        SummaryFr = is129
-                            ? "Freeze / Reset Contrôleur SSD NVMe (stornvme Event 129 — Bug HMB Windows 11 / ASPM)"
-                            : ("Erreur Stockage SSD/Disque (" + r.Provider + " Event " + r.Id + ")"),
-                        SummaryEn = is129
-                            ? "NVMe SSD Controller Timeout Reset (stornvme Event 129 — Win11 HMB / ASPM Bug)"
-                            : ("SSD/Disk Storage Error (" + r.Provider + " Event " + r.Id + ")"),
-                        DetailsFr = Localizer.Ref("engine.diagnostics_engine.your_nvme_ssd_stalled_temporarily_freezi", r.Msg),
-                        DetailsEn = Localizer.Ref("engine.diagnostics_engine.your_nvme_ssd_stalled_temporarily_freezi", r.Msg)                    });
+                    list.Add(StorageEvent(r.Time, r.Provider, r.Id, r.Msg));
                 }
                 else if (r.Provider.IndexOf("Resource-Exhaustion-Detector", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
@@ -607,9 +596,56 @@ namespace WinCrashDoctor
                     });
                 }
             }
+            return readable;
         }
 
-        private static void ScanApplicationEvents(DateTime? startTime, List<CrashEventItem> list, HardwareSummary hw)
+        /// <summary>
+        /// Storage event as Windows means it. Only stornvme 129 is an NVMe drive that stopped answering: a bad sector
+        /// (disk 7) or a damaged file system (Ntfs 55) needs a backup and a drive check, not an NVMe setting.
+        /// </summary>
+        internal static CrashEventItem StorageEvent(DateTime time, string provider, int id, string msg)
+        {
+            string title, details;
+            if (id == 129 && provider.Equals("stornvme", StringComparison.OrdinalIgnoreCase))
+            {
+                title = Localizer.Ref("engine.storage.nvme_reset_title", provider, id);
+                details = Localizer.Ref("engine.diagnostics_engine.your_nvme_ssd_stalled_temporarily_freezi", msg);
+            }
+            else if (id == 129)
+            {
+                title = Localizer.Ref("engine.storage.drive_reset_title", provider, id);
+                details = Localizer.Ref("engine.storage.drive_reset_details", msg);
+            }
+            else if (id == 7 && provider.Equals("disk", StringComparison.OrdinalIgnoreCase))
+            {
+                title = Localizer.Ref("engine.storage.bad_sector_title", provider, id);
+                details = Localizer.Ref("engine.storage.bad_sector_details", msg);
+            }
+            else if (id == 55)
+            {
+                title = Localizer.Ref("engine.storage.file_system_title", provider, id);
+                details = Localizer.Ref("engine.storage.file_system_details", msg);
+            }
+            else
+            {
+                title = Localizer.Ref("engine.storage.drive_error_title", provider, id);
+                details = Localizer.Ref("engine.storage.drive_error_details", msg);
+            }
+            return new CrashEventItem
+            {
+                Timestamp = time,
+                Category = CrashCategory.StorageNvme,
+                Source = provider,
+                CodeOrId = provider + " " + id,
+                SummaryFr = title,
+                SummaryEn = title,
+                DetailsFr = details,
+                DetailsEn = details
+            };
+        }
+
+        /// <summary>False when the log could not be read to the end.</summary>
+        private static bool ScanApplicationEvents(DateTime? startTime, List<CrashEventItem> list, HardwareSummary hw)
         {
             string timeClause = "";
             if (startTime.HasValue)
@@ -671,7 +707,8 @@ namespace WinCrashDoctor
                     }
                 }
             }
-            catch (Exception ex) { Log.Warn(ex); }
+            catch (Exception ex) { Log.Warn(ex, "Application log"); return false; }
+            return true;
         }
 
         /// <summary>
@@ -914,16 +951,33 @@ namespace WinCrashDoctor
                 ? Localizer.F("diagnostics_engine.since", pDate)
                 : Localizer.S("diagnostics_engine.across_all_history");
 
-            bool hasGpu = res.GpuTdrCount > 0 || res.Events.Any(e => e.Category == CrashCategory.BSOD && (e.CodeOrId.IndexOf("00000116", StringComparison.OrdinalIgnoreCase) >= 0 || e.CodeOrId.IndexOf("00000119", StringComparison.OrdinalIgnoreCase) >= 0));
+            bool hasGpu = res.GpuTdrCount > 0 || res.GpuBsodCount > 0 || res.GpuHangCount > 0;
             bool hasAmdTimeout = res.Events.Any(e => e.Category == CrashCategory.GpuDriver && e.Source.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0);
             bool hasGraphite = res.Events.Any(e => e.Category == CrashCategory.BrowserGpu && e.CodeOrId.IndexOf("Graphite", StringComparison.OrdinalIgnoreCase) >= 0);
-            bool hasNvme = res.StorageNvmeCount > 0;
+            bool hasStorage = res.StorageNvmeCount > 0;
+            // The NVMe advice only fits when every storage event is an NVMe reset: anything else may mean files at risk.
+            bool hasNvmeReset = hasStorage && res.Events.Where(e => e.Category == CrashCategory.StorageNvme).All(CrashCatalog.IsNvmeReset);
             bool hasWhea = res.WheaCount > 0; // a network adapter reset or a TPM error is not a CPU / PCIe fault
+            // 17 / 19 / 47 are errors the hardware corrected by itself; any other one comes before a graphics driver symptom.
+            bool hasFatalWhea = res.Events.Any(e => e.Category == CrashCategory.HardwareWhea && e.Source == WheaSource
+                                                    && e.CodeOrId != "WHEA 17" && e.CodeOrId != "WHEA 19" && e.CodeOrId != "WHEA 47");
+            // This PC's own dumps only: a .dmp opened by hand may come from another computer.
+            bool hasKernelDump = res.Minidumps != null && res.Minidumps.Any(d => CrashCatalog.IsKernel(d)
+                && (d.FullPath ?? "").StartsWith(MinidumpAnalyzer.KernelDumpFolder + "\\", StringComparison.OrdinalIgnoreCase)
+                && (!startTime.HasValue || d.CrashTime >= startTime.Value));
+            CrashCategory? main = null; // the family the title is about: the others are named after it
 
-            if (res.BsodAndRebootCount == 0 && res.GpuTdrCount == 0 && res.StorageNvmeCount == 0
+            if (res.BsodAndRebootCount == 0 && !hasGpu && !hasStorage && !hasKernelDump
                 && res.WheaCount == 0 && res.NicAndTpmCount == 0 && res.MemoryExhaustionCount == 0)
             {
-                res.IsHealthy = true;
+                res.IsHealthy = !res.EventLogUnreadable;
+                if (res.EventLogUnreadable)
+                {
+                    // Nothing read, nothing found: that is not a stable PC.
+                    res.DiagnosisTitle = Localizer.S("diagnostics_engine.scan_incomplete_title");
+                    res.DiagnosisBody = Localizer.S("diagnostics_engine.scan_incomplete_body");
+                    return;
+                }
                 if (res.BrowserAndAppCount == 0)
                 {
                     res.DiagnosisTitle = Localizer.F("diagnostics_engine.system_is_stable", period);
@@ -934,10 +988,20 @@ namespace WinCrashDoctor
                     res.DiagnosisTitle = Localizer.F("diagnostics_engine.kernel_hardware_stable", period);
                     res.DiagnosisBody = Localizer.S("diagnostics_engine.zero_hardware_faults_or_bsods_detected");
                 }
+                return;
+            }
+
+            if (hasFatalWhea)
+            {
+                res.IsHealthy = false;
+                main = CrashCategory.HardwareWhea;
+                res.DiagnosisTitle = Localizer.S("diagnostics_engine.issue_detected_whea_hardware_faults_cpu");
+                res.DiagnosisBody = Localizer.S("diagnostics_engine.inspect_the_whea_events_below_whea");
             }
             else if (hasAmdTimeout)
             {
                 res.IsHealthy = false;
+                main = CrashCategory.GpuDriver;
                 res.DiagnosisTitle = res.Hardware.IsAmdRx7000
                     ? Localizer.S("diagnostics_engine.rdna_3_issue_detected_radeon_rx")
                     : Localizer.S("diagnostics_engine.issue_detected_amd_radeon_driver_timeout");
@@ -947,19 +1011,30 @@ namespace WinCrashDoctor
             else if (hasGpu)
             {
                 res.IsHealthy = false;
+                main = CrashCategory.GpuDriver;
                 res.DiagnosisTitle = Localizer.S("diagnostics_engine.issue_detected_graphics_driver_timeout_t");
                 res.DiagnosisBody = Localizer.F("diagnostics_engine.gpu_crashes_body",
-                    hasGraphite ? Localizer.S("diagnostics_engine.graphite_crashes_also_found") : "");
+                    hasGraphite ? Localizer.S("diagnostics_engine.graphite_crashes_also_found") : "",
+                    res.GpuTdrCount, res.GpuBsodCount, res.GpuHangCount);
             }
-            else if (hasNvme)
+            else if (hasStorage && !hasNvmeReset) // files may be at risk
             {
                 res.IsHealthy = false;
+                main = CrashCategory.StorageNvme;
+                res.DiagnosisTitle = Localizer.S("diagnostics_engine.storage_errors_title");
+                res.DiagnosisBody = Localizer.S("diagnostics_engine.storage_errors_body");
+            }
+            else if (hasNvmeReset)
+            {
+                res.IsHealthy = false;
+                main = CrashCategory.StorageNvme;
                 res.DiagnosisTitle = Localizer.S("diagnostics_engine.issue_detected_nvme_ssd_controller_reset");
                 res.DiagnosisBody = Localizer.S("diagnostics_engine.your_nvme_ssd_logged_controller_timeouts");
             }
             else if (hasWhea)
             {
                 res.IsHealthy = false;
+                main = CrashCategory.HardwareWhea;
                 res.DiagnosisTitle = Localizer.S("diagnostics_engine.issue_detected_whea_hardware_faults_cpu");
                 res.DiagnosisBody = Localizer.S("diagnostics_engine.inspect_the_whea_events_below_whea");
             }
@@ -969,6 +1044,19 @@ namespace WinCrashDoctor
                 res.DiagnosisTitle = Localizer.F("diagnostics_engine.critical_events_detected", period);
                 res.DiagnosisBody = Localizer.S("diagnostics_engine.click_any_event_in_the_list");
             }
+
+            // The title names one family: say what else was recorded instead of letting it look like the only problem.
+            if (main.HasValue)
+            {
+                var others = new List<string>();
+                if (hasWhea && main != CrashCategory.HardwareWhea) others.Add(Localizer.CategoryName(CrashCategory.HardwareWhea));
+                if (hasGpu && main != CrashCategory.GpuDriver) others.Add(Localizer.CategoryName(CrashCategory.GpuDriver));
+                if (hasStorage && main != CrashCategory.StorageNvme) others.Add(Localizer.CategoryName(CrashCategory.StorageNvme));
+                int otherStops = res.BsodAndRebootCount - (main == CrashCategory.GpuDriver ? res.GpuBsodCount : 0);
+                if (otherStops > 0) others.Add(Localizer.CategoryName(CrashCategory.BSOD) + " / " + Localizer.CategoryName(CrashCategory.UnexpectedReboot));
+                if (others.Count > 0) res.DiagnosisBody += " " + Localizer.F("diagnostics_engine.also_recorded", string.Join(", ", others));
+            }
+            if (res.EventLogUnreadable) res.DiagnosisBody += " " + Localizer.S("diagnostics_engine.scan_incomplete_body");
         }
 
         public static List<RegistryFixItem> InspectAllFixes(bool refreshDiskSizes = false)

@@ -70,8 +70,8 @@ namespace WinCrashDoctor
                 sb.AppendLine("=== DECODED CRASH DUMPS (.DMP) ===");
                 foreach (var d in res.Minidumps.Take(8))
                 {
-                    sb.AppendLine(string.Format("- [{0:yyyy-MM-dd HH:mm}] {1} | {2} | Culprit: {3} | Process: {4} | Modules: {5}",
-                        d.CrashTime, d.FileName, d.BugCheckOrException, d.PrimaryCulpritModule, d.ProcessName, d.RelatedModules));
+                    sb.AppendLine(string.Format("- [{0:yyyy-MM-dd HH:mm}] {1} | {2} | {3} | Process: {4} | Modules present: {5}",
+                        d.CrashTime, d.FileName, d.BugCheckOrException, CrashCatalog.ModuleLineEn(d), d.ProcessName, d.RelatedModules));
                 }
                 sb.AppendLine();
             }

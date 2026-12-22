@@ -41,7 +41,7 @@ namespace WinCrashDoctor
             }
         }
 
-        /// <summary>Short technical line: code · culprit module.</summary>
+        /// <summary>Short technical line: code · module designated by the dump (never a mere lead).</summary>
         public string TechLine
         {
             get
@@ -49,7 +49,7 @@ namespace WinCrashDoctor
                 var parts = new List<string>();
                 if (Event != null && !string.IsNullOrEmpty(Event.CodeOrId)) parts.Add(Event.CodeOrId);
                 else if (Dump != null && !string.IsNullOrEmpty(Dump.BugCheckOrException)) parts.Add(Dump.BugCheckOrException);
-                if (Dump != null && !string.IsNullOrEmpty(Dump.PrimaryCulpritModule)) parts.Add(Dump.PrimaryCulpritModule);
+                if (Dump != null && Dump.ProvenModule().Length > 0) parts.Add(Dump.ProvenModule());
                 else if (Event != null && !string.IsNullOrEmpty(Event.Source)) parts.Add(Event.Source);
                 return string.Join(" · ", parts);
             }
@@ -71,7 +71,8 @@ namespace WinCrashDoctor
     {
         /// <summary>
         /// Merges events and dump files. A dump is linked to an event when the event text names the
-        /// file (Event 1001 does), otherwise when it was written shortly before the event was logged.
+        /// file (Event 1001 does), otherwise when it was written shortly before the event was logged AND it is about
+        /// the same thing: same stop code for a blue screen, same program for an application crash.
         /// Dumps without an event become entries of their own.
         /// </summary>
         public static List<CrashEntry> Build(ScanResult res)
@@ -91,11 +92,12 @@ namespace WinCrashDoctor
                     && !string.IsNullOrEmpty(d.FileName)
                     && text.IndexOf(d.FileName, StringComparison.OrdinalIgnoreCase) >= 0);
 
-                if (match == null && (ev.Category == CrashCategory.BSOD || ev.Category == CrashCategory.AppCrash || ev.Category == CrashCategory.BrowserGpu))
+                // (Browser events are made from the dump file itself and always name it.)
+                if (match == null && (ev.Category == CrashCategory.BSOD || ev.Category == CrashCategory.AppCrash))
                 {
                     bool kernel = ev.Category == CrashCategory.BSOD;
                     match = dumps
-                        .Where(d => !used.Contains(d) && IsKernel(d) == kernel)
+                        .Where(d => !used.Contains(d) && IsKernel(d) == kernel && (kernel ? SameStop(ev, d) : SameProgram(ev, d)))
                         .Where(d => (ev.Timestamp - d.CrashTime).TotalMinutes >= -5 && (ev.Timestamp - d.CrashTime).TotalMinutes <= 45)
                         .OrderBy(d => Math.Abs((ev.Timestamp - d.CrashTime).TotalMinutes))
                         .FirstOrDefault();
@@ -113,6 +115,43 @@ namespace WinCrashDoctor
                 entries.Add(new CrashEntry { Dump = d });
 
             return entries.OrderByDescending(e => e.Time).ToList();
+        }
+
+        private static bool SameStop(CrashEventItem ev, MinidumpReportItem d)
+        {
+            uint a = StopCode(ev) & ~0x10000000u, b = d.BugCheckCode & ~0x10000000u;
+            return a == 0 || b == 0 || a == b;
+        }
+
+        /// <summary>The event's source is the program's file name; a WER dump is named "program.exe.PID.dmp".</summary>
+        private static bool SameProgram(CrashEventItem ev, MinidumpReportItem d)
+        {
+            string app = Path.GetFileName((ev.Source ?? "").Trim());
+            if (app.Length == 0) return false;
+            return string.Equals(app, d.ProcessName, StringComparison.OrdinalIgnoreCase)
+                   || (d.FileName ?? "").StartsWith(app + ".", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Label of the module line: "Faulting module" only when the dump designates it.</summary>
+        public static string ModuleLabel(MinidumpReportItem d)
+        {
+            return Localizer.S(d.Certainty == CulpritCertainty.Lead ? "crash_catalog.possible_lead" : "crashes.faulting_module");
+        }
+
+        public static string ModuleValue(MinidumpReportItem d)
+        {
+            return string.IsNullOrEmpty(d.PrimaryCulpritModule) ? Localizer.S("crash_catalog.not_identified") : d.PrimaryCulpritModule;
+        }
+
+        /// <summary>English one-liner for forums and AI clients: the certainty travels with the name.</summary>
+        public static string ModuleLineEn(MinidumpReportItem d)
+        {
+            switch (string.IsNullOrEmpty(d.PrimaryCulpritModule) ? CulpritCertainty.Unknown : d.Certainty)
+            {
+                case CulpritCertainty.Proven: return "Faulting module (the faulting address is inside it): " + d.PrimaryCulpritModule;
+                case CulpritCertainty.Lead: return "Possible lead, NOT proven: " + d.PrimaryCulpritModule;
+                default: return "Faulting module: not identified by the dump";
+            }
         }
 
         public static bool IsKernel(MinidumpReportItem d)
@@ -145,6 +184,12 @@ namespace WinCrashDoctor
         /// <summary>MEMORY_MANAGEMENT, SYSTEM_SERVICE_EXCEPTION, PAGE_FAULT_IN_NONPAGED_AREA.</summary>
         private static readonly HashSet<uint> MemoryStopCodes = new HashSet<uint> { 0x1A, 0x3B, 0x50 };
 
+        /// <summary>stornvme event 129: Windows reset an NVMe drive that had stopped answering.</summary>
+        public static bool IsNvmeReset(CrashEventItem ev)
+        {
+            return ev != null && string.Equals(ev.CodeOrId, "stornvme 129", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static List<string> RelatedFixIds(CrashEntry e)
         {
             var ids = new List<string>();
@@ -153,7 +198,7 @@ namespace WinCrashDoctor
             // Compare the numeric stop code, not substrings of its text: "0x000000ef" never contained "0xef",
             // and "50" / "1a" also matched unrelated codes such as 0x150 or 0x11A.
             uint stop = StopCode(e);
-            string module = (e.Dump != null ? e.Dump.PrimaryCulpritModule ?? "" : "").ToLowerInvariant();
+            string module = (e.Dump != null ? e.Dump.ProvenModule() : "").ToLowerInvariant();
             bool gpuCode = GpuStopCodes.Contains(stop)
                            || module.Contains("nvlddmkm") || module.Contains("amdkmdag") || module.Contains("atikmdag") || module.Contains("igdkmd") || module.Contains("dxgkrnl");
             bool storageCode = StorageStopCodes.Contains(stop) || module.Contains("stornvme") || module.Contains("storport");
@@ -174,7 +219,8 @@ namespace WinCrashDoctor
                     ids.AddRange(new[] { "fast_startup", "pcie_aspm" });
                     break;
                 case CrashCategory.StorageNvme:
-                    ids.AddRange(new[] { "nvme_hmb", "pcie_aspm" });
+                    // These two only concern an NVMe drive that stops answering, not a bad sector or a damaged file system.
+                    if (IsNvmeReset(e.Event)) ids.AddRange(new[] { "nvme_hmb", "pcie_aspm" });
                     break;
                 case CrashCategory.HardwareWhea:
                     ids.AddRange(new[] { "pcie_aspm", "usb_suspend" });
@@ -225,7 +271,7 @@ namespace WinCrashDoctor
             {
                 sb.AppendLine("- Dump: `" + e.Dump.FileName + "` (" + e.Dump.DumpType + ")");
                 if (!string.IsNullOrEmpty(e.Dump.BugCheckOrException)) sb.AppendLine("- Bugcheck / exception: `" + e.Dump.BugCheckOrException + "`");
-                if (!string.IsNullOrEmpty(e.Dump.PrimaryCulpritModule)) sb.AppendLine("- Suspected module: `" + e.Dump.PrimaryCulpritModule + "`");
+                sb.AppendLine("- " + ModuleLineEn(e.Dump));
                 if (e.Dump.BugCheckParameters != null) sb.AppendLine("- Parameters: `" + string.Join(", ", e.Dump.BugCheckParameters) + "`");
                 if (e.Dump.StackModules != null && e.Dump.StackModules.Count > 0) sb.AppendLine("- Drivers on stack: `" + string.Join(" -> ", e.Dump.StackModules) + "`");
                 var deepF = DeepAnalyzer.TryLoadCached(!string.IsNullOrEmpty(e.Dump.LocalCopyPath) ? e.Dump.LocalCopyPath : e.Dump.FullPath);
@@ -275,8 +321,8 @@ namespace WinCrashDoctor
             if (e.Dump != null)
             {
                 sb.Append("Dump ").Append(e.Dump.FileName).Append(" (").Append(e.Dump.DumpType).Append("), code ")
-                  .Append(e.Dump.BugCheckOrException).Append(", module ").Append(e.Dump.PrimaryCulpritModule)
-                  .Append(", related: ").Append(e.Dump.RelatedModules).Append(".");
+                  .Append(e.Dump.BugCheckOrException).Append(". ").Append(ModuleLineEn(e.Dump))
+                  .Append(". Other modules present: ").Append(e.Dump.RelatedModules).Append(".");
                 if (e.Dump.StackModules != null && e.Dump.StackModules.Count > 0)
                     sb.Append(" Drivers on the raw stack: ").Append(string.Join(" -> ", e.Dump.StackModules)).Append(".");
                 if (e.Dump.BugCheckParameters != null) sb.Append(" Parameters: ").Append(string.Join(", ", e.Dump.BugCheckParameters)).Append(".");

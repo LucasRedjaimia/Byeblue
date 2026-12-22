@@ -202,6 +202,17 @@ namespace WinCrashDoctor
         string IHealthCardData.Detail { get { return Explanation; } }
     }
 
+    /// <summary>What the dump really says about the module it names.</summary>
+    public enum CulpritCertainty
+    {
+        /// <summary>The dump does not name a module.</summary>
+        Unknown,
+        /// <summary>A driver was present in the stack memory: a lead, not a proof.</summary>
+        Lead,
+        /// <summary>The faulting address (stop parameter or exception address) is inside this module.</summary>
+        Proven
+    }
+
     public class MinidumpReportItem
     {
         public string FileName { get; set; }
@@ -209,7 +220,11 @@ namespace WinCrashDoctor
         public DateTime CrashTime { get; set; }
         public string DumpType { get; set; } // "Kernel BSOD (PAGEDU64)" or "App / GPU (MDMP)"
         public string BugCheckOrException { get; set; }
+        /// <summary>Module named by the dump, or a mere lead: always read it with <see cref="Certainty"/>. Empty when unknown.</summary>
         public string PrimaryCulpritModule { get; set; }
+        public CulpritCertainty Certainty { get; set; }
+        /// <summary>The module only when the dump designates it, else "" (a method: not part of the serialized payload).</summary>
+        public string ProvenModule() { return Certainty == CulpritCertainty.Proven ? PrimaryCulpritModule ?? "" : ""; }
         public string ProcessName { get; set; }
         public string RelatedModules { get; set; }
         public string HumanExplanationFr { get; set; }
@@ -350,6 +365,8 @@ namespace WinCrashDoctor
         public string DiagnosisTitle { get; set; }
         public string DiagnosisBody { get; set; }
         public bool IsHealthy { get; set; }
+        /// <summary>A Windows event log could not be read: having found no crash proves nothing.</summary>
+        public bool EventLogUnreadable { get; set; }
         /// <summary>Windows Reliability Monitor index per day (may be empty).</summary>
         public List<ReliabilityPoint> Reliability { get; set; }
         /// <summary>Third-party driver inventory (may be empty).</summary>

@@ -229,7 +229,7 @@ namespace WinCrashDoctor
             {
                 uint code = c.Dump.BugCheckCode;
                 if (code == 0x116 || code == 0x117 || code == 0x119 || code == 0x10E) return true;
-                if ((c.Dump.PrimaryCulpritModule ?? "").StartsWith("nvlddmkm", StringComparison.OrdinalIgnoreCase)) return true;
+                if (c.Dump.ProvenModule().StartsWith("nvlddmkm", StringComparison.OrdinalIgnoreCase)) return true;
             }
             if (c.Event != null)
             {
