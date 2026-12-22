@@ -32,8 +32,8 @@ namespace WinCrashDoctor
         private Border[] _navIndicators = new Border[NavCount];
         private TextBlock[] _navLabels = new TextBlock[NavCount];
 
-        // Navigation: 5 sections + Settings
-        private const int TabHome = 0, TabCrashes = 1, TabHardware = 2, TabFixes = 3, TabTools = 4, TabSettings = 5, NavCount = 6;
+        // Navigation: 6 sections + Settings
+        private const int TabHome = 0, TabInvestigation = 1, TabCrashes = 2, TabHardware = 3, TabFixes = 4, TabTools = 5, TabSettings = 6, NavCount = 7;
         private Border _navHealthBadge;
         private TextBlock _lblNavHealthCount;
         private Border _navFixesBadge;
@@ -183,6 +183,9 @@ namespace WinCrashDoctor
             }
             catch (Exception ex) { Log.Warn(ex, "Exit: SystemEvents"); }
 
+            try { UpdateRecorder(true); }
+            catch (Exception ex) { Log.Warn(ex, "Exit: recorder"); }
+
             try { CancelDrawerAi(); }
             catch (Exception ex) { Log.Warn(ex, "Exit: AI"); }
 
@@ -302,9 +305,9 @@ namespace WinCrashDoctor
             sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Hardware summary
             sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Settings
 
-            // Navigation: 5 sections (Settings lives at the bottom of the sidebar)
+            // Navigation: 6 sections (Settings lives at the bottom of the sidebar)
             StackPanel navStack = new StackPanel();
-            string[] icons = new[] { Glyph.Home, Glyph.Diagnostic, Glyph.Component, Glyph.Repair, Glyph.DevTools, Glyph.Settings };
+            string[] icons = new[] { Glyph.Home, Glyph.Search, Glyph.Diagnostic, Glyph.Component, Glyph.Repair, Glyph.DevTools, Glyph.Settings };
             for (int i = 0; i < NavCount; i++)
             {
                 int tabIdx = i;
@@ -492,6 +495,7 @@ namespace WinCrashDoctor
             BuildAiPage();
             BuildGuidePage();
             BuildHomePage();
+            BuildInvestigationPage();
             BuildCrashesPage();
             BuildSettingsPage();
             HostSysInfoInHardware();
@@ -502,6 +506,7 @@ namespace WinCrashDoctor
             AddReportButtons();
 
             pageHost.Children.Add(_pageHome);
+            pageHost.Children.Add(_pageInvestigation);
             pageHost.Children.Add(_pageCrashes);
             pageHost.Children.Add(_pageHealth);
             pageHost.Children.Add(_pageFixes);
@@ -818,7 +823,7 @@ namespace WinCrashDoctor
         {
             if (idx < 0 || idx >= NavCount) idx = TabHome;
             _activeTab = idx;
-            FrameworkElement[] pages = { _pageHome, _pageCrashes, _pageHealth, _pageFixes, _pageWinTools, _pageSettings };
+            FrameworkElement[] pages = { _pageHome, _pageInvestigation, _pageCrashes, _pageHealth, _pageFixes, _pageWinTools, _pageSettings };
             for (int p = 0; p < pages.Length; p++)
                 pages[p].Visibility = (p == idx) ? Visibility.Visible : Visibility.Collapsed;
 
@@ -999,6 +1004,7 @@ namespace WinCrashDoctor
             Title = "Byeblue";
 
             _navLabels[TabHome].Text = Localizer.S("main_window.home");
+            _navLabels[TabInvestigation].Text = Localizer.S("investigation.title");
             _navLabels[TabCrashes].Text = Localizer.S("crashes.crashes");
             _navLabels[TabHardware].Text = Localizer.S("main_window.hardware");
             _navLabels[TabFixes].Text = Localizer.S("main_window.fixes");
@@ -1012,6 +1018,7 @@ namespace WinCrashDoctor
             RefreshWinToolsPageLabels();
             RefreshAiPageLabels();
             RefreshHomeLabels();
+            RefreshInvestigationLabels();
             RefreshCrashesLabels();
             RefreshSettingsLabels();
             RefreshToolsSubLabels();
@@ -1151,7 +1158,9 @@ namespace WinCrashDoctor
             _lblNavFixesCount.Text = recCount.ToString();
 
             RebuildCrashEntries(res);
+            UpdateInvestigation(res);
             RenderHome(res);
+            RenderInvestigation();
             RenderCrashList();
             RenderHealthAndDumps(res);
             RenderDrivers(res);
@@ -1603,6 +1612,7 @@ namespace WinCrashDoctor
             using (IDisposable fixLock = TryBeginFix(sender))
             {
                 if (fixLock == null) return;
+                if (!ConfirmDuringTrial(opCode, fixId)) return;
                 if (opCode.EndsWith("_apply", StringComparison.Ordinal) && !await ConfirmBrowserClose(fixId)) return;
 
                 using (BeginBusy(PendingFixMessage))
@@ -1634,6 +1644,8 @@ namespace WinCrashDoctor
                     SetToast(Localizer.S("main_window.all_recommended_fixes_are_already_active"), "SuccessFg");
                     return;
                 }
+
+                if (!ConfirmAllAtOnce(pending)) return;
 
                 // Browser confirmations first, then everything in one batch (a single UAC prompt).
                 var ops = new List<string>();

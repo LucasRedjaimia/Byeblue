@@ -51,6 +51,7 @@ namespace WinCrashDoctor
             StackPanel monStack = new StackPanel();
             monStack.Children.Add(SettingRow(Glyph.Shield, out _lblSetSentinelTitle, out _lblSetSentinelDesc, _btnSentinelToggle, true));
             monStack.Children.Add(BuildAutostartRow());
+            monStack.Children.Add(BuildRecorderRow());
             mon.Child = monStack;
             stack.Children.Add(mon);
 
@@ -145,6 +146,7 @@ namespace WinCrashDoctor
             _lblSetAdminDesc.Text = Localizer.S("settings.restarts_the_app_with_the_rights");
             _btnSettingsElevate.Content = Localizer.S("settings.restart_as_admin");
             RefreshAutostartVisual();
+            RefreshRecorderVisual();
             RefreshUpdateSettingsVisual();
             _btnTourGuide.Content = Localizer.S("settings.replay_introduction");
         }

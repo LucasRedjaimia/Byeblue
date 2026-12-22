@@ -2,7 +2,7 @@
 
 This page covers Byeblue for Windows.
 
-Byeblue has no account, no advertising and no telemetry. Its author receives nothing from your PC. Crash dumps, event logs and scan results stay on your PC, except in the cases below. What the app saves (settings, history, analyses) is in `%LOCALAPPDATA%\DumpFinder` (the app's former name); exported reports go where you save them.
+Byeblue has no account, no advertising and no telemetry. Its author receives nothing from your PC. Crash dumps, event logs, the list of installed programs (read by the Investigation) and scan results stay on your PC, except in the cases below. What the app saves (settings, history, analyses) is in `%LOCALAPPDATA%\DumpFinder` (the app's former name); exported reports go where you save them.
 
 ## When the app uses the internet
 
@@ -27,6 +27,16 @@ API keys are encrypted with your Windows account (DPAPI) and are only sent to th
 ### MCP server
 
 If you connect Byeblue to an AI client (Claude Desktop, Claude Code, Gemini CLI, Antigravity), that client can read scan results and crash details, and may send them to its own provider. Byeblue is not connected to any client until you do it.
+
+## What the Sentinel records
+
+Only if you turn on the Sentinel. Every two seconds it writes, in `%LOCALAPPDATA%\DumpFinder\recorder`: the load of the processor, the graphics card, its memory and its temperature, memory in use, drive activity, and the file name of the program in front (for example `game.exe`, never the title of its window or what you do in it).
+
+- The file holds ten minutes and is overwritten in a loop. A copy is kept when a program or the PC crashes, or when Byeblue is stopped abruptly: at most 30 copies after a sudden stop and 20 after other crashes.
+- For programs that were in front in one of these copies, one average per minute of heavy use of the graphics card is kept for 90 days.
+- These recordings are never sent: they are not part of the AI prompt, the forum summary, the exported reports or the MCP server.
+
+Turn it off in **Settings › Record the last minutes**. Delete the folder to erase the recordings.
 
 ## Changes to your PC
 

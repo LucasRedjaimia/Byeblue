@@ -78,10 +78,13 @@ namespace WinCrashDoctor
                 })),
                 onNavigate: NavigateFromTray);
 
+            _traySentinel.CrashSeen = () => { var r = _recorder; if (r != null) r.Keep(); };
+
             if (_sentinelEnabled)
             {
                 _traySentinel.SetEnabled(true);
             }
+            UpdateRecorder();
         }
 
         /// <summary>Shows the window again, from the notification area or a minimized state (UI thread).</summary>
@@ -98,6 +101,7 @@ namespace WinCrashDoctor
             _sentinelEnabled = !_sentinelEnabled;
             if (_traySentinel != null)
                 _traySentinel.SetEnabled(_sentinelEnabled);
+            UpdateRecorder();
 
             UpdateSentinelButtonVisual();
             SaveCurrentPreferences();

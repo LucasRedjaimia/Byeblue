@@ -239,6 +239,7 @@ namespace WinCrashDoctor
         private static void EnsureControlStylesLoaded(Window win)
         {
             if (_baseControlStyles != null) return;
+            KeyboardCues.Install();
 
             _baseControlStyles = new ResourceDictionary
             {

@@ -169,6 +169,7 @@ namespace WinCrashDoctor
             hero.Children.Add(verdict);
             _homeHero.Child = hero;
             stack.Children.Add(_homeHero);
+            stack.Children.Add(BuildHomeCase());
 
             // ---- Timeline
             Border tlCard = new Border { Margin = new Thickness(0, 0, 0, 32) };
@@ -189,6 +190,7 @@ namespace WinCrashDoctor
             _stabilityChart.SetResourceReference(StabilityChart.SevereBrushProperty, "DangerFg");
             _stabilityChart.SetResourceReference(StabilityChart.WarnBrushProperty, "WarnFg");
             _stabilityChart.SetResourceReference(StabilityChart.ReliabilityBrushProperty, "TextMuted");
+            _stabilityChart.DayChosen += OpenDay;
             tl.Children.Add(_stabilityChart);
             tlCard.Child = tl;
             stack.Children.Add(tlCard);
@@ -232,6 +234,15 @@ namespace WinCrashDoctor
             Grid.SetColumn(recCard, 2);
             lower.Children.Add(recCard);
             stack.Children.Add(lower);
+        }
+
+        /// <summary>Stability chart: opens the main crash of that day in Crashes.</summary>
+        private void OpenDay(StabilityDay day)
+        {
+            CrashEventItem ev = day.Main;
+            // A blue screen known only from its dump has no event of its own in the list: same time, same kind.
+            var entry = _crashEntries.FirstOrDefault(c => c.Event == ev) ?? _crashEntries.FirstOrDefault(c => c.Time == ev.Timestamp && c.Category == ev.Category);
+            if (entry != null) OpenCrash(entry.Key);
         }
 
         private void RefreshHomeLabels()
@@ -333,7 +344,10 @@ namespace WinCrashDoctor
                 .Where(f => f.Status == FixStatus.Recommended && (!_onlyHardwareRelevantFixes || f.IsApplicableTo(res.Hardware)))
                 .ToList();
             int n = _homeRecommended.Count;
-            _btnHeroPrimary.Content = n > 0
+            // An open case comes first: one lead at a time, never everything at once.
+            _btnHeroPrimary.Content = HasCase && _investigation.Next != null ? Localizer.S("investigation.try_next")
+                : HasCase ? Localizer.S("investigation.see")
+                : n > 0
                 ? Localizer.P("home.apply_fixes_button", n)
                 : Localizer.S("home.check_my_hardware");
 
@@ -353,6 +367,12 @@ namespace WinCrashDoctor
         {
             _homeActionsList.Children.Clear();
             var top = _homeRecommended.Take(3).ToList();
+            if (HasCase && _investigation.TrialUnderWay)
+            {
+                _homeActionsList.Children.Add(MakeEmptyLine(Glyph.Info, "TextMuted", Localizer.S("investigation.nothing_to_add")));
+                return;
+            }
+            if (HasCase && _investigation.Next != null) top = new List<RegistryFixItem> { _investigation.Next.Fix };
             if (top.Count == 0)
             {
                 _homeActionsList.Children.Add(MakeEmptyLine(Glyph.Completed, "SuccessFg",
@@ -435,17 +455,26 @@ namespace WinCrashDoctor
 
         private UIElement MakeEmptyLine(string glyph, string fgKey, string text)
         {
-            StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 12) };
+            Grid row = new Grid { Margin = new Thickness(0, 10, 0, 12) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             TextBlock ic = ResFg(Ds.Icon(glyph, 16), fgKey);
-            ic.Margin = new Thickness(0, 0, 10, 0);
-            sp.Children.Add(ic);
-            sp.Children.Add(ResFg(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, "TextSecondary"));
-            return sp;
+            ic.Margin = new Thickness(0, 2, 10, 0);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            row.Children.Add(ic);
+            TextBlock t = ResFg(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap }, "TextSecondary");
+            Grid.SetColumn(t, 1);
+            row.Children.Add(t);
+            return row;
         }
 
         private void OnHeroPrimaryClick(object sender, RoutedEventArgs e)
         {
-            if (_homeRecommended.Count > 0)
+            if (HasCase && _investigation.Next != null)
+                ExecuteSingleFix(_investigation.Next.Fix.Id + "_apply", _investigation.Next.Fix.Id, sender);
+            else if (HasCase)
+                SwitchTab(TabInvestigation);
+            else if (_homeRecommended.Count > 0)
                 OnApplyAllRecommendedClick(sender, e);
             else
             {

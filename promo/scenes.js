@@ -1,21 +1,24 @@
 // Byeblue presentation video: every frame is a pure function of the time (seconds).
-// Figures come from the app: screenshots in docs/img (developer's PC, 22 December 2026), BugCheckCatalog.cs (387 codes),
-// DiagnosticsEngine.cs (19 fixes), src/Locales (14 languages).
+// The frame is the screen of a PC: a blue screen fills it, breaks up into pixels, and one Byeblue window stays on the desktop.
+// Colours, sizes and texts of the window come from the app (ThemeManager.cs, src/Locales). The crashes are the simulated ones
+// of the site's captures; the last figures (99 %, 26 days) are what the app computes from them.
 const query = new URLSearchParams(location.search);
-/** Loop for the website (?web=1): no end card, background of the page, one version per theme, cropped to CROP. */
-export const WEB = query.get('web') === '1', DARK = WEB && query.get('theme') === 'dark';
-export const W = 1080, H = 1920, FPS = WEB ? 30 : 60, DURATION = WEB ? 20.5 : 27;
-export const CROP = { y: 170, h: 1480, w: 864, out: 1184 };
+/** Loop for the website (?web=1): silent, shorter, without the end card. Both versions exist in light and dark. */
+export const WEB = query.get('web') === '1', DARK = query.get('theme') === 'dark';
+export const W = 1080, H = WEB ? 1480 : 1920, FPS = WEB ? 30 : 60, DURATION = WEB ? 21.2 : 25;
+export const OUT = WEB ? [864, 1184] : [W, H];
 const D = (light, dark) => DARK ? dark : light;
 
 /** Language of the video: index.html?lang=en, French by default. */
 export const LANG = query.get('lang') === 'en' ? 'en' : 'fr';
 const L = (fr, en) => LANG === 'en' ? en : fr;
 
-const INK = D('#10151F', '#F4F6FB'), SOFT = D('#4C566A', '#A3ABBC'), BLUE = D('#1F5AE8', '#6BA0FF'), BSOD = '#1F5CF0', CORAL = D('#E2453B', '#FF7A6E'), GREEN = D('#0F8F57', '#3DD694'), AMBER = '#E98A15', TRACK = D('#E3E9F5', '#2A3142');
-// Surfaces: cards, dark labels, and fills that carry white text
-const CARD = D('#fff', '#151A25'), LABEL = D('#10151F', '#2A3348'), BLUE_FILL = '#1F5AE8', CORAL_FILL = '#E2453B', GREEN_FILL = '#0F8F57';
-const DISPLAY = '"Segoe UI Variable Display","Segoe UI",sans-serif', MONO = '"Cascadia Mono",Consolas,monospace';
+// The app's own palette
+const INK = D('#1B1B1B', '#FFFFFF'), SOFT = D('#545454', '#D2D2D2'), MUTED = D('#5A5A5A', '#BDBDBD'), ACCENT = D('#005FB8', '#60CDFF'), LINE = D('#003E92', '#99EBFF');
+const DANGER = D('#B3261A', '#FF99A4'), WARN = D('#8A5000', '#FCD15B'), WARN_DOT = D('#C27A00', '#FCD15B'), GOOD = D('#0F6B0F', '#6CCB5F');
+const VEIL = D('rgba(243,243,243,.72)', 'rgba(32,32,32,.72)'), LAYER = D('rgba(249,249,249,.72)', 'rgba(40,40,40,.72)'), CARD = D('rgba(255,255,255,.8)', 'rgba(255,255,255,.07)');
+const STROKE = D('rgba(0,0,0,.09)', 'rgba(255,255,255,.1)'), GRID = D('rgba(0,0,0,.18)', 'rgba(255,255,255,.22)'), DAY = D('#C4C4C4', '#565656'), BSOD = '#1F5CF0', BLUE = D('#1F5AE8', '#6BA0FF');
+const DISPLAY = '"Segoe UI Variable Display","Segoe UI",sans-serif', TEXT = '"Segoe UI Variable Text","Segoe UI",sans-serif', MONO = '"Cascadia Mono",Consolas,monospace';
 
 // ---------- maths
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -28,289 +31,237 @@ const inOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 const spring = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.exp(-6.5 * k) * Math.cos(9.5 * k) * (1 - k * k * .2);
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-// ---------- timeline
-export const CUT = { bsod: 0, title: 3, app: 4.5, history: 8, decode: 11, cause: 15, fixes: 17, free: 20.5, end: 23 };
-const ORDER = [['bsod', 3], ['title', 4.5], ['app', 8], ['history', 11], ['decode', 15], ['cause', 17], ['fixes', 20.5], ['free', 23], ['end', 99]];
-/** Height of each day's column on the Home page (0-149), oldest first; OTHER: the day of another crash. */
-const CHART = [149, 101, 111, 118, 125, 130, 134, 92, 98, 105, 97, 105, 114, 117, 124, 127, 85, 94, 105, 115, 119, 123, 125, 94, 103, 112, 120, 126, 131, 135], OTHER = 10;
-const CRASH = [[1, L('24/11', 'Nov 24')], [7, L('30/11', 'Nov 30')], [16, L('09/12', 'Dec 9')], [23, L('16/12', 'Dec 16')]];
-const crashTime = i => .45 + 1.35 * CRASH[i][0] / 29;
-const FIXES = [L('Désactiver le MPO', 'Disable MPO'), L('Délai GPU étendu à 10 s', 'GPU timeout extended to 10 s'), L('Pilote GPU verrouillé', 'GPU driver locked')];
+// ---------- timeline (absolute seconds)
+export const T = { crumble: 2.5, window: 3.1, before: 7.6, investigation: 12.3, end: 18.6 };
+const DAYS = 55, HITS = [7, 10, 14, 17, 21, 26], FIRST_FIX = 22, SECOND_FIX = 27;
+/** Day reached by the strip of the Investigation: the crashes first, then the quiet days, faster and faster. */
+const dayAt = t => { const k = t - T.investigation; return k < .6 ? -1 : k < 2.9 ? (k - .6) / 2.3 * SECOND_FIX : SECOND_FIX + inOut(prog(k, 3.1, 1.9)) * (DAYS - 1 - SECOND_FIX); };
+const timeOfDay = d => T.investigation + .6 + d / SECOND_FIX * 2.3;
+const PLOT = [8.35, 2.6]; // the curves are drawn from left to right
 
 /** Sound cues, in absolute seconds. */
 export const CUES = [
-  ...[0, .5, 1, 1.5].map(t => ['beep', t]), ['glitch', 2.1], ['crumble', 2.5],
-  ['whoosh', 3], ['whoosh', 4.5], ['count', 4.8, 1], ...[0, 1, 2].map(i => ['pop', 5.35 + i * .16, i]),
-  ['whoosh', 8], ...CRASH.map((_, i) => ['hit', CUT.history + crashTime(i), i]),
-  ['whoosh', 11], ['count', 11.2, .75], ['pop', 12.0, 1], ['pop', 12.75, 2], ['count', 13.35, .7],
-  ['whoosh', 15], ['sad', 15.35],
-  ['whoosh', 17], ...[0, 1, 2].map(i => ['switch', 18 + i * .42, i]), ['pop', 19.35, 3],
-  ['whoosh', 20.5], ...[0, 1, 2, 3, 4].map(i => ['pop', 20.75 + i * .13, i]),
-  ['whoosh', 23], ['assemble', 23.1], ['success', 24.15], ['pop', 24.75, 2], ['pop', 25, 4]
+  ...[0, .5, 1, 1.5].map(t => ['beep', t]), ['glitch', 2.1], ['crumble', T.crumble],
+  ['whoosh', T.window], ['pop', 4.3, 1], ['pop', 5.6, 2],
+  ['whoosh', T.before], ['count', PLOT[0], PLOT[1]], ['hit', PLOT[0] + PLOT[1], 0], ['pop', PLOT[0] + PLOT[1] + .35, 2],
+  ['whoosh', T.investigation], ...HITS.map((d, i) => ['hit', timeOfDay(d), i]), ['switch', timeOfDay(FIRST_FIX), 0], ['switch', timeOfDay(SECOND_FIX), 1], ['count', T.investigation + 3.1, 1.9], ['success', T.investigation + 5.05],
+  ['whoosh', T.end], ['assemble', T.end + .1], ...(WEB ? [] : [['pop', T.end + 1.8, 2], ['pop', T.end + 2.1, 4]])
 ];
 
 // ---------- drawing helpers
-const assets = {};
-export async function load() {
-  const im = async src => { const r = await fetch(src); if (!r.ok) throw new Error(src + ' ' + r.status); return createImageBitmap(await r.blob()); };
-  assets.app = await im('/docs/img/' + L('fr', 'en') + '-app.png');
-  await document.fonts.ready;
-}
-function at(c, { x = 0, y = 0, s = 1, r = 0, a = 1, blur = 0, sy }, fn) {
+export async function load() { await document.fonts.ready; paper(); }
+function at(c, { x = 0, y = 0, s = 1, r = 0, a = 1, blur = 0 }, fn) {
   if (a <= .003 || s <= .001) return;
-  c.save(); c.globalAlpha *= clamp(a); c.translate(x, y); if (r) c.rotate(r); c.scale(s, sy ?? s);
+  c.save(); c.globalAlpha *= clamp(a); c.translate(x, y); if (r) c.rotate(r); c.scale(s, s);
   if (blur > .4) c.filter = `blur(${blur.toFixed(2)}px)`;
   fn(c); c.restore();
 }
-function box(c, x, y, w, h, r, fill, shadow) {
-  c.save(); if (shadow) { c.shadowColor = shadow === true ? D('rgba(28,58,130,.17)', 'rgba(0,0,0,.45)') : shadow; c.shadowBlur = 56; c.shadowOffsetY = 20; }
-  c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); c.restore();
-  if (DARK && fill === CARD) { c.strokeStyle = '#2C3447'; c.lineWidth = 2; c.beginPath(); c.roundRect(x + 1, y + 1, w - 2, h - 2, r); c.stroke(); }
+function box(c, x, y, w, h, r, fill, stroke, shadow) {
+  c.save(); if (shadow) { c.shadowColor = shadow; c.shadowBlur = 70; c.shadowOffsetY = 26; }
+  c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } c.restore();
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.roundRect(x + 1, y + 1, w - 2, h - 2, r); c.stroke(); }
 }
-function text(c, s, x, y, size, { color = INK, weight = 700, align = 'left', font = DISPLAY, ls = -.03, max } = {}) {
+function text(c, s, x, y, size, { color = INK, weight = 400, align = 'left', font = TEXT, ls = 0, max } = {}) {
   const set = z => { c.font = `${weight} ${z}px ${font}`; c.letterSpacing = (z * ls).toFixed(2) + 'px'; };
-  set(size); if (max) { const w = c.measureText(s).width; if (w > max) set(size = size * max / w); }
+  set(size); if (max) { const w = c.measureText(s).width; if (w > max) set(size * max / w); }
   const w = c.measureText(s).width; c.fillStyle = color; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   c.fillText(s, align === 'center' ? x - w / 2 : align === 'right' ? x - w : x, y);
   return w;
 }
-const pop = (t, when, d = .55) => { const k = prog(t, when, d); return { s: lerp(.72, 1, spring(k)), a: prog(t, when, .12), blur: (1 - prog(t, when, .16)) * 14 }; };
-const rise = (t, when, dist = 130, d = .6) => { const k = outExpo(prog(t, when, d)); return { y: (1 - k) * dist, a: prog(t, when, .16), blur: (1 - k) * 16 }; };
+/** Text on several lines that fades in word by word from `when`; returns the last baseline. */
+function para(c, t, s, x, y, size, width, { color = INK, lh = 1.45, when = -9, each = .05, bold = 0 } = {}) {
+  let X = x, Y = y; const sp = size * .26;
+  s.split(' ').forEach((w, i) => {
+    c.font = `${i < bold ? 600 : 400} ${size}px ${TEXT}`; c.letterSpacing = '0px'; const ww = c.measureText(w).width;
+    if (X + ww > x + width) { X = x; Y += size * lh; }
+    const k = outCubic(prog(t, when + i * each, .3)); if (k > 0) { c.save(); c.globalAlpha *= k; c.fillStyle = color; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(w, X, Y + (1 - k) * 10); c.restore(); }
+    X += ww + sp;
+  });
+  return Y;
+}
+const show = (t, when, d = .45, dist = 24) => { const k = outCubic(prog(t, when, d)); return { y: (1 - k) * dist, a: k }; };
 
-/** A number and its unit, sharing a baseline; returns the width. */
-function metric(c, n, unit, x, y, size, color, align = 'left') {
-  c.font = `700 ${size}px ${DISPLAY}`; c.letterSpacing = -size * .045 + 'px'; const w1 = c.measureText(n).width;
-  c.font = `700 ${size * .36}px ${DISPLAY}`; c.letterSpacing = -size * .008 + 'px'; const gap = size * .1, w2 = unit ? c.measureText(unit).width + gap : 0;
-  const x0 = align === 'center' ? x - (w1 + w2) / 2 : align === 'right' ? x - w1 - w2 : x;
-  text(c, n, x0, y, size, { color, ls: -.045 }); if (unit) text(c, unit, x0 + w1 + gap, y, size * .36, { color, ls: -.02 });
-  return w1 + w2;
-}
-function pill(c, s, x, y, color, t, when, { size = 40, align = 'left', fg = '#fff', step } = {}) {
-  const p = pop(t, when); c.font = `700 ${size}px ${DISPLAY}`; c.letterSpacing = -size * .02 + 'px';
-  const w = c.measureText(s).width + (step ? c.measureText(step).width + size * .35 : 0) + size * 1.3, h = size * 1.85;
-  const cx = align === 'center' ? x : x + w / 2;
-  at(c, { x: cx, y: y + h / 2, ...p }, c => {
-    box(c, -w / 2, -h / 2, w, h, h * .34, color, 'rgba(28,58,130,.16)');
-    let X = -w / 2 + size * .65; X += text(c, s, X, size * .35, size, { color: fg, ls: -.02 });
-    if (step) text(c, step, X + size * .35, size * .35, size, { color: 'rgba(255,255,255,.5)', ls: -.02 });
-  });
-  return w;
-}
-const stepPill = (c, s, n, t) => pill(c, s, 80, 250, LABEL, t, .05, { size: 38, step: n + '/3' });
-
-/** Black caption with the current word highlighted, as short-form videos do (no voice here, so it carries the story). */
-function caption(c, t, words, when, each = .2, y = 1500) {
-  const p = pop(t, when, .4), size = 50; c.font = `700 ${size}px ${DISPLAY}`; c.letterSpacing = '-1px';
-  const list = words.split(' '), sp = 14, ws = list.map(w => c.measureText(w).width), w = ws.reduce((a, b) => a + b, 0) + sp * (list.length - 1) + 56, cur = Math.floor((t - when) / each);
-  at(c, { x: W / 2, y, ...p, blur: 0 }, c => {
-    box(c, -w / 2, -48, w, 96, 22, D('#0B0F18', '#2A3348')); let X = -w / 2 + 28;
-    list.forEach((s, i) => { text(c, s, X, 17, size, { color: i === cur ? '#7FACFF' : '#fff', ls: -.02 }); X += ws[i] + sp; });
-  });
-}
-function title(c, t, lines, y, size, when = 0) {
-  let n = 0;
-  lines.forEach(([s, color], li) => {
-    let z = size; c.font = `700 ${z}px ${DISPLAY}`; c.letterSpacing = -z * .04 + 'px';
-    const full = c.measureText(s).width; if (full > 940) { z *= 940 / full; c.font = `700 ${z}px ${DISPLAY}`; c.letterSpacing = -z * .04 + 'px'; }
-    const words = s.split(' '), sp = z * .24, ws = words.map(w => c.measureText(w).width); let X = W / 2 - (ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1)) / 2;
-    words.forEach((w, i) => {
-      const r = rise(t, when + n++ * .07, 110, .55);
-      at(c, { x: X + ws[i] / 2, y: y + li * size * 1.12 + r.y, a: r.a, blur: r.blur }, c => text(c, w, -ws[i] / 2, 0, z, { color, ls: -.04 })); X += ws[i] + sp;
-    });
-  });
-}
-function check(c, x, y, r, k, color = GREEN_FILL) {
-  if (k <= 0) return;
-  at(c, { x, y, s: spring(k) }, c => {
-    c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = color; c.fill();
-    c.strokeStyle = '#fff'; c.lineWidth = r * .24; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-r * .42, r * .02); c.lineTo(-r * .1, r * .34); c.lineTo(r * .44, -r * .3); c.stroke();
-  });
-}
-/** Byeblue's mascot (docs/index.html): a blue screen losing its pixels. mood 0 = sad, 1 = happy. */
-function mascot(c, x, y, s, t, mood) {
-  at(c, { x, y, s }, c => {
-    c.translate(-56, -68); c.fillStyle = BSOD; c.fill(new Path2D('M0 16H96V40H112V72H96V96H112V120H0Z'));
-    c.fillStyle = 'rgba(92,151,255,.55)'; c.fillRect(0, 16, 96, 12);
-    const blink = (t % 1.7) > 1.55 ? .15 : 1; c.fillStyle = '#fff';
-    for (const ex of [28, 64]) c.fillRect(ex, 48 + 8 * (1 - blink), 12, 16 * blink);
-    const cy = lerp(94, 78, mood); c.fillRect(24, cy, 8, 8); c.fillRect(72, cy, 8, 8); c.fillRect(32, 86, 40, 8);
-    [[112, 8, 16, '#5A90FC'], [120, 56, 16, '#5A90FC'], [136, 28, 10, '#86ADFF'], [130, 88, 10, '#86ADFF']].forEach(([px, py, w, f], i) => {
-      const k = (t * .55 + i * .27) % 1; c.save(); c.globalAlpha *= Math.sin(Math.PI * Math.min(1, k * 1.15 + .12)); c.fillStyle = f; c.fillRect(px - 8 + k * 30, py + 6 - k * 34, w, w); c.restore();
-    });
-  });
+// ---------- the desktop: soft folds of light in Byeblue's blues, drawn once
+const canvas = (w = W, h = H) => { const o = new OffscreenCanvas(w, h); return [o, o.getContext('2d')]; };
+let wall, mica;
+function paper() {
+  const [o, c] = canvas(); const g = c.createLinearGradient(0, 0, W, H); D(['#DCE8FB', '#C3D7F8'], ['#0B1226', '#0A0E1A']).forEach((x, i) => g.addColorStop(i, x)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const folds = D(['#8FB4FA', '#B9D0FC', '#6E9CF7', '#D6E4FE', '#9CC3FF'], ['#1B3F9E', '#0F2766', '#2A5AD6', '#132F78', '#1D4FC4']);
+  c.filter = 'blur(38px)';
+  for (let i = 0; i < 9; i++) { // ribbons that fan out from the bottom right corner
+    const a = 3.35 + i * .2, r = H * (.62 + .07 * Math.sin(i * 1.9)), cx = W * 1.02, cy = H * .98, w = .17;
+    const gr = c.createRadialGradient(cx, cy, 40, cx, cy, r * 1.25); gr.addColorStop(0, folds[i % 5]); gr.addColorStop(.7, folds[(i + 2) % 5]); gr.addColorStop(1, folds[(i + 2) % 5] + '00');
+    c.globalAlpha = D(.62, .7); c.fillStyle = gr; c.beginPath(); c.moveTo(cx, cy); c.bezierCurveTo(cx + Math.cos(a - w) * r * .5, cy + Math.sin(a - w) * r * .7, cx + Math.cos(a - w) * r, cy + Math.sin(a - w) * r, cx + Math.cos(a) * r * 1.3, cy + Math.sin(a) * r * 1.3); c.bezierCurveTo(cx + Math.cos(a + w) * r, cy + Math.sin(a + w) * r, cx + Math.cos(a + w) * r * .4, cy + Math.sin(a + w) * r * .4, cx, cy); c.fill();
+  }
+  wall = o; const [m, mc] = canvas(); mc.filter = 'blur(80px)'; mc.drawImage(o, -60, -60, W + 120, H + 120); mica = m;
 }
 
-// ---------- backdrop: soft moving glows and the site's pixel grid
-function backdrop(c, t) {
-  if (WEB) { c.fillStyle = D('#EDF2FC', '#070B16'); c.fillRect(0, 0, W, H); return; }
-  c.fillStyle = '#FBFCFF'; c.fillRect(0, 0, W, H);
-  [[.12 + .12 * Math.sin(t * .7), .3 + .07 * Math.cos(t * .6), 620, '130,172,255'], [.95 + .1 * Math.cos(t * .55), .62 + .1 * Math.sin(t * .8), 700, '150,190,255'], [.45 + .25 * Math.sin(t * .4 + 2), .98, 520, '176,214,255']].forEach(([x, y, r, rgb]) => {
-    const g = c.createRadialGradient(x * W, y * H, 0, x * W, y * H, r); g.addColorStop(0, `rgba(${rgb},.5)`); g.addColorStop(.5, `rgba(${rgb},.19)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  });
-  c.fillStyle = 'rgba(31,92,240,.13)'; const o = (t * 14) % 45; for (let y = -45 + o; y < H; y += 45) for (let x = 18; x < W; x += 45) c.fillRect(x, y, 5, 5);
-}
-
-// ---------- scenes (t = seconds since the scene started)
-const bs = new OffscreenCanvas(W, H);
+// ---------- the blue screen
+const CELL = 90, [bs] = canvas(), OY = WEB ? 0 : 200;
 function bluescreen(t) {
-  const c = bs.getContext('2d'); c.fillStyle = BSOD; if (WEB) { c.clearRect(0, 0, W, H); c.beginPath(); c.roundRect(...PANEL, 56); c.fill(); } else c.fillRect(0, 0, W, H);
-  const face = spring(prog(t, -.25, .6)); at(c, { x: 110, y: 640, s: lerp(.8, 1, face) }, c => text(c, ':(', 0, 0, 330, { color: '#fff', weight: 400, ls: 0 }));
+  const c = bs.getContext('2d'); c.fillStyle = BSOD; c.fillRect(0, 0, W, H); c.save(); c.translate(0, OY);
+  const o = { color: '#fff', font: DISPLAY };
+  at(c, { x: 104, y: 520, a: prog(t, .05, .15) }, c => text(c, ':(', 0, 0, 330, o));
   const type = (s, when, sp = 46) => s.slice(0, Math.max(0, Math.floor((t - when) * sp)));
-  text(c, type(L('Ton PC vient', 'Your PC just'), .1), 110, 850, 84, { color: '#fff', weight: 600 }); text(c, type(L('encore de planter.', 'crashed. Again.'), .36), 110, 956, 84, { color: '#fff', weight: 600 });
-  text(c, Math.round(100 * Math.pow(prog(t, .3, 1.8), 1.4)) + L(' % terminé', '% complete'), 110, 1110, 56, { color: '#fff', weight: 500, ls: -.01 });
-  text(c, type(L('Code d’arrêt :', 'Stop code:'), .8, 60), 110, 1270, 38, { color: '#C9DAFF', weight: 500, ls: 0 }); text(c, type('VIDEO_TDR_FAILURE', 1, 40), 110, 1326, 42, { color: '#fff', weight: 600, font: MONO, ls: 0 });
-  return bs;
-}
-const CELL = 90, PANEL = [0, 290, W, 1200];
-function sceneBsod(c, t) {
-  if (!WEB) return crash(c, t);
-  const k = spring(prog(t, 0, .6)), s = .84 * lerp(.8, 1, k); c.save(); c.globalAlpha *= prog(t, 0, .15); c.translate(W / 2, 890); c.scale(s, s); c.translate(-W / 2, -890); crash(c, t); c.restore();
+  text(c, type(L('Ton PC vient', 'Your PC just'), .15), 110, 740, 84, { ...o, weight: 600, ls: -.02 }); text(c, type(L('encore de planter.', 'crashed. Again.'), .4), 110, 846, 84, { ...o, weight: 600, ls: -.02 });
+  if (t > .3) text(c, Math.round(100 * Math.pow(prog(t, .3, 1.8), 1.4)) + L(' % terminé', '% complete'), 110, 1000, 54, o);
+  text(c, type(L('Code d’arrêt :', 'Stop code:'), .8, 60), 110, 1170, 38, { ...o, color: '#C9DAFF' }); text(c, type('VIDEO_TDR_FAILURE', 1, 40), 110, 1228, 44, { ...o, font: MONO, weight: 600 });
+  c.restore(); return bs;
 }
 function crash(c, t) {
   const img = bluescreen(t), g = prog(t, 2.1, .4);
-  if (t < 2.5) {
+  if (t < T.crumble) {
     c.drawImage(img, 0, 0);
-    if (g > 0) { const f = Math.floor(t * 24); for (let i = 0; i < 9; i++) { const y = rnd(f * 13 + i) * H, h = 20 + rnd(f * 7 + i * 3) * 130, d = (rnd(f * 5 + i * 9) - .5) * 260 * g; c.drawImage(img, 0, y, W, h, d, y, W, h); } }
+    if (g > 0) { const f = Math.floor(t * 24); for (let i = 0; i < 9; i++) { const y = rnd(f * 13 + i) * H, h = 20 + rnd(f * 7 + i * 3) * 130, d = (rnd(f * 5 + i * 9) - .5) * 220 * g; c.drawImage(img, 0, y, W, h, d, y, W, h); } }
     return;
   }
   // the screen leaves as pixels, from the top right corner, like the logo
   for (let y = 0; y < H; y += CELL) for (let x = 0; x < W; x += CELL) {
-    const id = x / CELL + y / CELL * 12, order = ((W - x) / W * .45 + y / H * .55), k = prog(t, 2.5 + order * .5 + rnd(id) * .14, .6);
+    const id = x / CELL + y / CELL * 12, order = ((W - x) / W * .45 + y / H * .55), k = prog(t, T.crumble + order * .55 + rnd(id) * .14, .6);
     if (k >= 1) continue; const e = inCubic(k) * .6 + k * .4, s = CELL * (1 - e * .85), h = Math.min(CELL, H - y);
     c.save(); c.globalAlpha = 1 - Math.pow(k, 3); c.translate(x + CELL / 2 + e * (300 + rnd(id + 9) * 420), y + CELL / 2 - e * (420 + rnd(id + 4) * 600)); c.rotate(e * (rnd(id + 2) - .5) * 1.2);
     c.drawImage(img, x, y, CELL, h, -s / 2, -s / 2, s + (k ? 0 : 1), s * h / CELL + (k ? 0 : 1)); c.restore();
   }
 }
-function sceneTitle(c, t) { title(c, t, [[L('Encore planté.', 'Crashed again.'), INK], [L('Mais pourquoi ?', 'But why?'), BLUE]], 880, 146, .12); }
-
-function sceneApp(c, t) {
-  const k = spring(prog(t, 0, .85)), zoom = 1 + t * .018, iw = 1500, ih = iw * 1290 / 1800;
-  at(c, { x: 130, y: lerp(H + 260, 840, k), r: lerp(.2, -.05, k) + Math.sin(t * 1.3) * .004, s: zoom }, c => {
-    box(c, 0, 0, iw, ih, 34, '#0A0C12', 'rgba(12,28,74,.5)'); c.save(); c.beginPath(); c.roundRect(0, 0, iw, ih, 34); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(assets.app, 0, 0, iw, ih); c.restore();
-    c.lineWidth = 3; c.strokeStyle = '#3A4460'; c.beginPath(); c.roundRect(0, 0, iw, ih, 34); c.stroke();
-  });
-  const p = pop(t, .22, .7), v = outCubic(prog(t, .3, 1));
-  at(c, { x: 330, y: 440 + Math.sin(t * 2) * 5, ...p }, c => {
-    box(c, -250, -165, 500, 330, 44, CARD, true); text(c, L('Score de stabilité', 'Stability score'), -206, -96, 36, { color: SOFT, weight: 600, ls: -.015 });
-    metric(c, String(Math.round(59 * v)), '/100', -212, 62, 178, INK); text(c, L('Instable', 'Unstable'), -206, 124, 42, { color: CORAL, ls: -.02 });
-  });
-  [[L('4 écrans bleus', '4 blue screens'), CORAL_FILL], [L('15 crashs au total', '15 crashes in all'), AMBER], [L('30 derniers jours', 'Last 30 days'), BLUE_FILL]].forEach(([s, col], i) => pill(c, s, 610, 296 + i * 102, col, t, .85 + i * .16, { size: 41 }));
-  caption(c, t, L('Byeblue lit ce que Windows a noté', 'Byeblue reads what Windows logged'), .7, .27);
+/** End of the loop: the blue comes back square by square, so the first frame follows the last one. */
+function relapse(c, t) {
+  const k = prog(t, DURATION - .5, .46); if (!WEB || k <= 0) return; c.fillStyle = BSOD;
+  for (let y = 0; y < H; y += CELL) for (let x = 0; x < W; x += CELL) if (rnd(x / CELL + y / CELL * 12 + 40) * .6 + (x / W + 1 - y / H) * .2 < k) c.fillRect(x, y, CELL, CELL);
 }
 
-function sceneHistory(c, t) {
-  stepPill(c, L('L’historique', 'History'), 1, t);
-  const n = CRASH.filter((_, i) => t >= crashTime(i)).length, last = n ? t - crashTime(n - 1) : 9, r = rise(t, .05, 160, .65);
-  at(c, { x: 80, y: 370 + r.y, a: r.a, blur: r.blur }, c => {
-    box(c, 0, 0, 920, 720, 48, CARD, true);
-    text(c, L('Stabilité', 'Stability'), 52, 96, 52); text(c, L('sur 30 jours', 'over 30 days'), 52, 148, 38, { color: SOFT, weight: 600, ls: -.015 });
-    at(c, { x: 868, y: 150, s: 1 + .14 * Math.exp(-last * 9) }, c => metric(c, String(n), n > 1 ? L('écrans bleus', 'blue screens') : L('écran bleu', 'blue screen'), 0, 0, 132, CORAL, 'right'));
-    const X = i => 61 + i * 798 / 29, head = prog(t, .45, 1.35) * 29, col = (i, h, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(X(i) - 9, 610 - h, 18, h, 9); c.fill(); };
-    CHART.forEach((v, i) => { const h = v * 2.3 * outCubic(clamp((head - i + 1.5) / 1.5)); if (h > 18) col(i, h, i === OTHER ? AMBER : D('#C9D2E4', '#3A4460')); });
-    CRASH.forEach(([i], j) => { const e = t - crashTime(j); if (e < 0) return; const h = CHART[i] * 2.3, g = 34 * Math.exp(-e * 5); c.fillStyle = `rgba(226,69,59,${.4 * Math.exp(-e * 5)})`; c.beginPath(); c.roundRect(X(i) - 9 - g, 610 - h - g, 18 + 2 * g, h + 2 * g, 9 + g); c.fill(); col(i, h * lerp(.85, 1, spring(clamp(e / .5))), CORAL); });
-    [[L('23 nov.', 'Nov 23'), 0], [L('30 nov.', 'Nov 30'), 7], [L('7 déc.', 'Dec 7'), 14], [L('14 déc.', 'Dec 14'), 21]].forEach(([s, i]) => text(c, s, X(i) - 9, 665, 31, { color: SOFT, weight: 600, ls: -.01 }));
-    text(c, L('Auj.', 'Today'), 868, 665, 31, { color: SOFT, weight: 600, ls: -.01, align: 'right' });
-  });
-  CRASH.forEach(([, d], i) => at(c, { x: 80 + 106 + i * 236, y: 1200, ...pop(t, crashTime(i) + .05) }, c => {
-    box(c, -106, -66, 212, 132, 30, CARD, true); text(c, d, 0, -8, 40, { align: 'center' }); text(c, '0x116', 0, 40, 34, { align: 'center', color: CORAL, font: MONO, weight: 600, ls: -.02 });
-  }));
-  caption(c, t, L('Quatre écrans bleus, un seul code', 'Four blue screens, one code'), 1.2, .25);
+// ---------- the window
+const X0 = 60, Y0 = 268 + OY, WW = 960, WH = 1132, BAR = 82, RAIL = 92, PX = RAIL + 46, PW = WW - PX - 46;
+const ICONS = ['M4 11 12 4l8 7v9h-5v-6H9v6H4z', 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 20 20', 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 12h4l2-4 3 8 2-4h5', 'M7 7h10v10H7zM9 7V4M12 7V4M15 7V4M9 20v-3M12 20v-3M15 20v-3M7 9H4M7 12H4M7 15H4M20 9h-3M20 12h-3M20 15h-3', 'M20 7a5 5 0 0 1-6.6 5.6L7 19a2 2 0 0 1-3-3l6.5-6.300A5 5 0 0 1 16.5 4l-3 3 .5 3 3 .5z', 'M8 4v7M5.5 4v4a2.5 2.5 0 0 0 5 0V4M8 11v9M16 4c-2 2-2 5 0 7M16 4v16'].map(p => new Path2D(p));
+function icon(c, i, x, y, s, color, lw = 1.6) { c.save(); c.translate(x - 12 * s, y - 12 * s); c.scale(s, s); c.strokeStyle = color; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.stroke(ICONS[i]); c.restore(); }
+function warning(c, x, y, s, color) { c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 1.7; c.lineJoin = c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -9); c.lineTo(10, 8.5); c.lineTo(-10, 8.5); c.closePath(); c.moveTo(0, -3.5); c.lineTo(0, 2.5); c.stroke(); c.beginPath(); c.arc(0, 5.4, 1.1, 0, 7); c.fill(); c.restore(); }
+
+function shell(c, t) {
+  c.save(); c.shadowColor = D('rgba(16,40,100,.34)', 'rgba(0,0,0,.6)'); c.shadowBlur = 80; c.shadowOffsetY = 34; c.beginPath(); c.roundRect(0, 0, WW, WH, 18); c.fillStyle = D('#F3F3F3', '#202020'); c.fill(); c.restore();
+  c.save(); c.beginPath(); c.roundRect(0, 0, WW, WH, 18); c.clip(); c.drawImage(mica, -X0, -Y0); c.fillStyle = VEIL; c.fillRect(0, 0, WW, WH); // Mica: the wallpaper, blurred, under a veil
+  at(c, { x: 48, y: 42, s: .088 }, c => logo(c, 9)); text(c, 'Byeblue', 88, 52, 29);
+  c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(WW - 190, 42); c.lineTo(WW - 170, 42); c.roundRect(WW - 123, 32, 20, 20, 3); c.moveTo(WW - 56, 32); c.lineTo(WW - 36, 52); c.moveTo(WW - 36, 32); c.lineTo(WW - 56, 52); c.stroke();
+  // Collapsed navigation: the mark slides from Crashes to Investigation
+  const page = lerp(2, 1, inOut(prog(t, T.investigation - .1, .5))), ry = i => BAR + 52 + i * 84;
+  box(c, 14, ry(page) - 34, RAIL - 28, 68, 9, D('rgba(0,0,0,.06)', 'rgba(255,255,255,.09)')); box(c, 14, ry(page) - 16, 6, 32, 3, ACCENT);
+  ICONS.forEach((_, i) => icon(c, i, RAIL / 2 + 2, ry(i), 1.45, INK));
+  c.beginPath(); c.roundRect(RAIL, BAR, WW, WH, 16); c.fillStyle = LAYER; c.fill(); c.strokeStyle = STROKE; c.lineWidth = 2; c.stroke();
+  c.beginPath(); c.roundRect(RAIL + 1, BAR + 1, WW - RAIL, WH - BAR, [16, 0, 18, 0]); c.clip();
 }
 
-function sceneDecode(c, t) {
-  stepPill(c, L('Le diagnostic', 'Diagnosis'), 2, t);
-  const r = rise(t, .05, 160, .65), m = prog(t, .25, .75), from = '0x00000116', to = 'VIDEO_TDR_FAILURE', len = Math.round(lerp(from.length, to.length, inOut(m)));
-  let s = ''; const G = '0123456789ABCDEF_#'; for (let i = 0; i < len; i++) { const k = m * 1.5 - i / len * .5; s += k < .12 ? (from[i] ?? '_') : k > .9 ? to[i] : G[Math.floor(rnd(i * 31 + Math.floor(t * 28) * 7) * G.length)]; }
-  at(c, { x: 80, y: 370 + r.y, a: r.a, blur: r.blur }, c => { box(c, 0, 0, 920, 232, 44, CARD, true); text(c, L('Windows dit', 'Windows says'), 48, 78, 36, { color: SOFT, weight: 600, ls: -.015 }); text(c, s, 46, 172, 82, { color: CORAL, font: MONO, weight: 600, ls: -.02, max: 826 }); });
-  at(c, { x: 540, y: 745, ...pop(t, 1) }, c => {
-    box(c, -460, -115, 920, 230, 44, CARD, true); text(c, L('Module fautif', 'Faulting module'), -412, -38, 36, { color: SOFT, weight: 600, ls: -.015 }); text(c, 'nvlddmkm.sys', -414, 50, 70, { font: MONO, weight: 600, ls: -.03 });
-    const w = 236; box(c, 412 - w, -76, w, 62, 20, D('#FDE9E7', '#3A1A1C')); text(c, L('4 fois sur 4', '4 out of 4'), 412 - w / 2, -33, 36, { align: 'center', color: D('#C0302A', '#FF9A90'), ls: -.02 });
-    text(c, L('Le pilote NVIDIA', 'NVIDIA driver'), 412, 46, 36, { align: 'right', color: SOFT, weight: 600, ls: -.02 });
-  });
-  at(c, { x: 540, y: 1028, ...pop(t, 1.75) }, c => {
-    box(c, -460, -135, 920, 270, 44, BLUE_FILL, 'rgba(31,90,232,.4)'); text(c, L('Byeblue traduit', 'Byeblue explains'), -412, -62, 36, { color: '#C9DAFF', weight: 600, ls: -.015 }); text(c, L('La carte graphique', 'The graphics card'), -414, 12, 70, { color: '#fff' }); text(c, L('a cessé de répondre.', 'stopped responding.'), -414, 88, 70, { color: '#fff' });
-  });
-  const b = pop(t, 2.3), v = outCubic(prog(t, 2.35, .7));
-  at(c, { x: 540, y: 1290, ...b }, c => { const n = String(Math.round(387 * v)); c.font = `700 116px ${DISPLAY}`; const full = 250; metric(c, n, '', -400, 40, 116, BLUE); text(c, L('codes d’arrêt Windows', 'Windows stop codes'), -400 + full, -6, 46, { ls: -.02 }); text(c, L('reconnus par l’app', 'known to the app'), -400 + full, 46, 46, { color: SOFT, weight: 600, ls: -.02 }); });
-  caption(c, t, L('Un code illisible devient une phrase', 'A cryptic code, in plain words'), .7, .42);
-}
+const LANES = [ // [name, unit, value at u = 0..1 (ten minutes), last value]
+  [L('Carte graphique', 'Graphics card'), ' %', u => u < .13 ? 18 : 93, 7, 93], [L('Mémoire de la carte graphique', 'Graphics card memory'), ' %', u => u < .13 ? 38 : 62 + (u - .13) / .87 * 37.4, .5, 99],
+  [L('Température de la carte graphique', 'Graphics card temperature'), ' °C', u => 52 + 25 * clamp((u - .13) / .5), 1, 77]];
+const sample = (l, u) => { const [, , f, j] = LANES[l]; const n = Math.round(u * 300); return clamp(f(n / 300) + (rnd(n + l * 977) - .5) * 2 * j, 0, 100); };
 
-function sceneCause(c, t) {
-  title(c, t, [[L('Où chercher :', 'Where to look:'), INK], [L('le pilote graphique', 'the graphics driver'), BLUE]], WEB ? 480 : 620, 132, .08);
-  const k = spring(prog(t, .28, .9)); at(c, { x: 530, y: lerp(H + 500, WEB ? 1130 : 1370, k), s: 1, r: Math.sin(t * 3) * .02 }, c => mascot(c, 0, 0, 5.6, t + .3, 0));
-}
-
-function sceneFixes(c, t) {
-  stepPill(c, L('Les correctifs', 'Fixes'), 3, t);
-  const v = outCubic(prog(t, .15, .7)); at(c, { x: 540, y: 600, ...pop(t, .1) }, c => { metric(c, String(Math.round(19 * v)), L('correctifs', 'fixes'), 0, 0, 230, INK, 'center'); text(c, L('triés selon ton matériel', 'sorted for your hardware'), 0, 72, 46, { color: SOFT, weight: 600, align: 'center', ls: -.02 }); });
-  FIXES.forEach((s, i) => {
-    const r = rise(t, .4 + i * .12, 120, .6), on = outExpo(prog(t, 1 + i * .42, .35)), y = 760 + i * 172;
-    at(c, { x: 80, y: y + r.y, a: r.a, blur: r.blur }, c => {
-      box(c, 0, 0, 920, 146, 38, CARD, true); text(c, s, 46, 89, 47, { ls: -.025, max: 690 });
-      const col = `rgb(${lerp(D(203, 62), 15, on)},${lerp(D(211, 71), 143, on)},${lerp(D(226, 92), 87, on)})`; box(c, 766, 43, 112, 60, 30, col); c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 8; c.beginPath(); c.arc(lerp(796, 848, on), 73, 23, 0, 7); c.fillStyle = '#fff'; c.fill(); c.restore();
-      const f = t - 1 - i * .42; if (f > 0) { c.strokeStyle = `rgba(15,143,87,${.8 * Math.exp(-f * 3)})`; c.lineWidth = 5; c.beginPath(); c.roundRect(0, 0, 920, 146, 38); c.stroke(); }
+function crashPage(c, t) {
+  // One page that scrolls, as in the app: the explanation, then the minutes before
+  const scroll = inOut(prog(t, T.before - .15, .75)) * 990;
+  c.save(); c.translate(0, -scroll); let y = BAR + 74;
+  const w = text(c, L('Écran bleu (BSOD)', 'Blue screen (BSOD)'), PX, y, 30, { color: DANGER }); text(c, L('Dump analysé', 'Dump decoded'), PX + w + 26, y, 30, { color: SOFT });
+  text(c, 'VIDEO_TDR_FAILURE', PX, y + 78, 60, { weight: 600, font: DISPLAY, ls: -.01, max: PW }); text(c, '0x00000116 · nvlddmkm.sys', PX, y + 126, 30, { color: MUTED });
+  para(c, t, L('En clair : la carte graphique a cessé de répondre et Windows n’a pas réussi à relancer son pilote.', 'In plain words: the graphics card stopped responding and Windows could not restart its driver.'), PX, y + 222, 43, PW, { when: 4.05, each: .055, bold: L(3, 3) });
+  const k = show(t, 5.5); at(c, { y: y + 494 + k.y, a: k.a }, c => {
+    text(c, L('Analyse du dump', 'Dump analysis'), PX, 0, 36, { weight: 600, font: DISPLAY });
+    [[L('Module fautif', 'Faulting module'), 'nvlddmkm.sys', DANGER], [L('Code', 'Code'), '0x00000116'], [L('Pilotes', 'Drivers'), 'dxgkrnl.sys → nvlddmkm.sys'], [L('Fichier', 'File'), L('lu sur ton PC', 'read on your PC')]].forEach(([a, b, col], i) => {
+      const r = show(t, 5.65 + i * .13); at(c, { y: 66 + i * 62 + r.y, a: r.a }, c => { text(c, a, PX, 0, 31, { color: MUTED }); text(c, b, PX + 250, 0, 31, { color: col || INK, font: i === 3 ? TEXT : MONO, max: PW - 250 }); });
     });
   });
-  pill(c, L('↺  Réglages annulables', '↺  Settings can be undone'), 540, 1300, D('#DDF3E8', '#10301F'), t, 2.35, { size: 42, align: 'center', fg: D('#0A6B40', '#5FE0A5') });
-  caption(c, t, L('Rien ne change sans ton accord', 'Nothing changes without your OK'), .75, .4);
+  const n = show(t, 6.35); at(c, { y: y + 806 + n.y, a: n.a * (1 - prog(t, T.before, .3)) }, c => { box(c, PX, 0, PW, 104, 10, CARD, STROKE); text(c, L('Cause possible : le pilote, un undervolt, l’alim…', 'Possible cause: the driver, an undervolt, the PSU…'), PX + 30, 63, 31, { color: SOFT, max: PW - 60 }); });
+  c.restore();
+  if (scroll > 1) c.save(), c.translate(0, 990 - scroll), minutes(c, t), c.restore();
 }
 
-function sceneFree(c, t) {
-  title(c, t, [[L('Gratuit.', 'Free.'), INK], ['Open source.', BLUE]], 480, 140, .03);
-  const cards = [[L('€', 'cents'), L('à payer', 'to pay'), 9], [L('compte', 'accounts'), L('à créer', 'to create'), 8], [L('pub', 'ads'), L('dans l’app', 'in the app'), 7], [L('télémétrie', 'telemetry'), L('envoyée', 'sent'), 9]];
-  cards.forEach(([u, l, from], i) => {
-    const x = 80 + 220 + (i % 2) * 480, y = 850 + Math.floor(i / 2) * 290, n = Math.round(from * (1 - outCubic(prog(t, .3 + i * .13, .55))));
-    at(c, { x, y, ...pop(t, .25 + i * .13) }, c => { box(c, -220, -128, 440, 256, 44, CARD, true); metric(c, String(n), u, -176, 26, 148, BLUE); text(c, l, -172, 88, 42, { color: SOFT, weight: 600, ls: -.02 }); });
+function minutes(c, t) {
+  const y = BAR + 74, head = prog(t, PLOT[0], PLOT[1]), done = t - PLOT[0] - PLOT[1];
+  text(c, L('Juste avant le crash', 'Just before the crash'), PX, y + 14, 52, { weight: 600, font: DISPLAY, ls: -.01 });
+  const f = show(t, PLOT[0] + PLOT[1] + .3); at(c, { y: y + 82 + f.y, a: f.a }, c => { warning(c, PX + 16, -10, 1.6, WARN); text(c, L('Mémoire de la carte graphique presque pleine (99 %)', 'Graphics card memory almost full (99%)'), PX + 48, 0, 32, { color: SOFT, max: PW - 48 }); });
+  LANES.forEach(([name, unit, , , last], l) => {
+    const r = show(t, T.before + .3 + l * .09), top = y + 150 + l * 236, h = 128;
+    at(c, { y: r.y, a: r.a }, c => {
+      const flag = l === 1 ? outCubic(prog(done, .3, .3)) : 0; if (flag) { c.fillStyle = WARN_DOT; c.beginPath(); c.arc(PX + 9, top + 21, 9 * flag, 0, 7); c.fill(); }
+      text(c, name, PX + 32 * flag, top + 32, 31, { color: MUTED }); const v = head >= 1 ? last : Math.round(sample(l, head)); text(c, v + (LANG === 'en' && unit === ' %' ? '%' : unit), PX + PW, top + 32, 35, { align: 'right', weight: 600 });
+      const base = top + 56 + h; c.strokeStyle = GRID; c.lineWidth = 2; c.beginPath(); c.moveTo(PX, base); c.lineTo(PX + PW, base); c.stroke();
+      if (head > 0) {
+        const N = Math.floor(300 * head); c.beginPath(); for (let n = 0; n <= N; n++) { const px = PX + n / 300 * (PW - 4), py = base - sample(l, n / 300) / 100 * h; n ? c.lineTo(px, py) : c.moveTo(px, py); }
+        c.strokeStyle = LINE; c.lineWidth = 5; c.lineJoin = c.lineCap = 'round'; c.stroke();
+        c.lineTo(PX + N / 300 * (PW - 4), base); c.lineTo(PX, base); c.closePath(); c.globalAlpha *= .1; c.fillStyle = LINE; c.fill(); c.globalAlpha /= .1;
+      }
+      if (done >= 0) { const g = outExpo(prog(done, 0, .25)); c.fillStyle = DANGER; c.fillRect(PX + PW - 5, base - (h + 14) * g, 6, (h + 14) * g); }
+    });
   });
-  at(c, { x: 540, y: 1420, ...pop(t, .77) }, c => { box(c, -460, -110, 920, 220, 44, INK, 'rgba(16,21,31,.35)'); metric(c, String(Math.round(14 * outCubic(prog(t, .8, .6)))), L('langues', 'languages'), -412, 46, 140, '#fff'); text(c, L('Windows 10 et 11', 'Windows 10 and 11'), 412, -4, 42, { color: '#fff', align: 'right', ls: -.02 }); text(c, L('Rien à installer', 'Nothing to install'), 412, 50, 42, { color: '#A3ABBC', weight: 600, align: 'right', ls: -.02 }); });
+  const a = show(t, T.before + .6), ay = y + 150 + 2 * 236 + 56 + 128 + 44; at(c, { y: ay + a.y, a: a.a }, c => { text(c, '−10 min', PX, 0, 28, { color: MUTED }); if (done > 0) text(c, 'crash', PX + PW, 0, 28, { color: DANGER, align: 'right' }); });
+  const o = show(t, PLOT[0] + PLOT[1] + .7); at(c, { y: ay + 66 + o.y, a: o.a }, c => text(c, L('Ce sont des observations, pas une preuve de la cause.', 'These are observations, not proof of the cause.'), PX, 0, 28, { color: MUTED, max: PW }));
+}
+
+function investigationPage(c, t) {
+  const y = BAR + 74, k = t - T.investigation, d = dayAt(t), day = Math.floor(d), quiet = Math.max(0, day - SECOND_FIX - 1), won = k > 5.05, hits = HITS.filter(h => d >= h).length;
+  text(c, L('Enquête', 'Investigation'), PX, y + 14, 56, { weight: 600, font: DISPLAY, ls: -.01 });
+  text(c, L('Écran bleu 0x00000116', 'Blue screen 0x00000116') + (hits ? ' : '.replace(' :', L(' :', ':')) + hits + L(hits > 1 ? ' crashs' : ' crash', hits > 1 ? ' crashes' : ' crash') : ''), PX, y + 64, 31, { color: MUTED });
+  // Day by day
+  const top = y + 124, base = top + 150, step = PW / DAYS, X = i => PX + i * step + step / 2;
+  for (let i = 0; i < DAYS; i++) {
+    const hit = HITS.includes(i), on = d >= i, trial = i >= SECOND_FIX, a = outCubic(prog(t, T.investigation + .15 + i * .006, .3)); let h = 56 * a, col = DAY;
+    if (on && hit) { h = lerp(56, 150, spring(prog(t, timeOfDay(i), .4))); col = DANGER; } else if (on && trial) col = GOOD; else c.globalAlpha *= 1;
+    if (!on) { c.save(); c.globalAlpha *= .5; box(c, X(i) - 4.5, base - h, 9, h, 4.5, col); c.restore(); } else box(c, X(i) - 4.5, base - h, 9, h, 4.5, col);
+  }
+  text(c, L('5 nov.', 'Nov 5'), X(7), base + 42, 27, { color: MUTED, align: 'center' }); if (d >= SECOND_FIX) text(c, L('Essai', 'Trial'), X(SECOND_FIX), base + 42, 27, { color: MUTED, align: 'center' }); text(c, L('Auj.', 'Today'), PX + PW, base + 42, 27, { color: MUTED, align: 'right' });
+  // One lead at a time
+  const cy = base + 108; text(c, L('Une seule piste à la fois', 'One lead at a time'), PX, cy, 36, { weight: 600, font: DISPLAY });
+  const first = d >= FIRST_FIX, failed = d >= HITS[5], second = d >= SECOND_FIX;
+  [[L('Désactiver le MPO', 'Disable MPO'), first, failed ? [L('N’a pas suffi', 'Not enough'), DANGER] : [L('En test', 'Under test'), ACCENT]],
+    [L('Délai GPU étendu à 10 s', 'GPU timeout set to 10 s'), second, won ? [L('A probablement marché', 'Probably worked'), GOOD] : [L('En test', 'Under test'), ACCENT]]].forEach(([name, on, [s, col]], i) => {
+    const r = show(t, T.investigation + .3 + i * .1), Y = cy + 32 + i * 104; at(c, { y: Y + r.y, a: r.a }, c => {
+      box(c, PX, 0, PW, 90, 10, CARD, on && !(i === 0 && failed) ? (won ? GOOD : ACCENT) : STROKE); const w = on ? text(c, s, PX + PW - 28, 56, 31, { color: col, align: 'right', weight: 600 }) : 0; text(c, name, PX + 28, 56, 33, { color: on ? INK : MUTED, max: PW - 84 - w });
+    });
+  });
+  // The count, then what it is worth
+  const s = show(t, T.investigation + 3), ry = cy + 308; at(c, { y: ry + s.y, a: s.a }, c => {
+    c.font = `600 132px ${DISPLAY}`; c.letterSpacing = '-4px'; const w = c.measureText(String(quiet)).width; text(c, String(quiet), PX - 4, 64, 132, { weight: 600, font: DISPLAY, ls: -.03, color: won ? GOOD : INK });
+    text(c, L(quiet > 1 ? 'jours sans crash' : 'jour sans crash', quiet === 1 ? 'day without a crash' : 'days without a crash'), PX + w + 26, 64, 48, { weight: 600, font: DISPLAY, ls: -.01 });
+  });
+  para(c, t, L('Au rythme d’avant, une accalmie aussi longue n’arriverait par hasard qu’environ une fois sur 70. C’est un indice, pas une preuve.', 'At the earlier pace, such a long quiet period would happen by chance only about once in 70. It is evidence, not proof.'), PX, ry + 136, 32, PW, { color: SOFT, when: T.investigation + 5.05, each: .02 });
+}
+
+function heading(c, t, s, from, to) {
+  const k = outExpo(prog(t, from, .6)), o = prog(t, to - .2, .2);
+  at(c, { x: W / 2, y: 172 + OY + (1 - k) * 40 - o * 24, a: prog(t, from, .25) * (1 - o) }, c => text(c, s, 0, 0, 74, { weight: 600, font: DISPLAY, align: 'center', ls: -.02, max: 950, color: D('#10151F', '#fff') }));
+}
+function app(c, t) {
+  if (t < T.window - .2 || t > T.end + .6) return;
+  const k = outExpo(prog(t, T.window - .15, .9)), o = inCubic(prog(t, T.end, .42));
+  heading(c, t, L('Byeblue explique le crash.', 'Byeblue explains the crash.'), T.window + .25, T.before);
+  heading(c, t, L('Il montre les minutes d’avant.', 'It shows the minutes before.'), T.before, T.investigation);
+  heading(c, t, L('Il suit le correctif que tu essaies.', 'It follows the fix you try.'), T.investigation, T.end);
+  at(c, { x: X0 + WW / 2, y: Y0 + WH / 2 + (1 - k) * 420 + o * 300, s: lerp(.94, 1, k) * lerp(1, .8, o), a: prog(t, T.window - .15, .3) * (1 - o) }, c => {
+    c.translate(-WW / 2, -WH / 2); shell(c, t);
+    const s = prog(t, T.investigation - .05, .25), n = outCubic(prog(t, T.investigation + .1, .4));
+    if (s < 1) { c.save(); c.globalAlpha *= 1 - s; crashPage(c, t); c.restore(); }
+    if (n > 0) { c.save(); c.globalAlpha *= n; c.translate(0, (1 - n) * 40); investigationPage(c, t); c.restore(); }
+    c.restore(); // clip opened by shell()
+    c.strokeStyle = D('rgba(0,0,0,.16)', 'rgba(255,255,255,.16)'); c.lineWidth = 2; c.beginPath(); c.roundRect(1, 1, WW - 2, WH - 2, 18); c.stroke();
+  });
 }
 
 const BITS = [[284, 108, 48, 8, '#3F7DFA'], [332, 180, 48, 8, '#5A90FC'], [332, 280, 48, 8, '#5A90FC'], [284, 356, 48, 8, '#3F7DFA'], [356, 120, 32, 6, '#86ADFF'], [404, 232, 32, 6, '#A9C5FF'], [356, 364, 32, 6, '#86ADFF']];
 function logo(c, t) { // drawn in the 512 box of branding/logo.svg, centred
   c.translate(-256, -256); const p = spring(prog(t, 0, .6)); c.save(); c.translate(256, 256); c.scale(p, p); c.translate(-256, -256);
-  const g = c.createLinearGradient(16, 16, 496, 496); g.addColorStop(0, '#16223F'); g.addColorStop(1, '#080C17'); box(c, 16, 16, 480, 480, 124, g, 'rgba(12,28,74,.4)'); c.restore();
+  const g = c.createLinearGradient(16, 16, 496, 496); g.addColorStop(0, '#16223F'); g.addColorStop(1, '#080C17'); box(c, 16, 16, 480, 480, 124, g); c.restore();
   const b = c.createLinearGradient(92, 112, 312, 400); b.addColorStop(0, '#5C97FF'); b.addColorStop(1, '#1F5CF0'); const shape = new Path2D('M120 112H264V160H312V256H264V304H312V352H264V400H120A28 28 0 0 1 92 372V140A28 28 0 0 1 120 112Z');
   // the blue screen is put together from 48 px blocks
   c.save(); c.clip(shape); c.fillStyle = b; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) { const k = outExpo(prog(t, .2 + rnd(x + y * 5) * .4, .4)); if (k > 0) { const s = 48.6 * k; c.fillRect(92 + x * 48 - (x ? 4 : 0) + 24 - s / 2, 112 + y * 48 + 24 - s / 2, s, s); } } if (t > 1) c.fill(shape); c.restore();
   BITS.forEach(([x, y, w, r, f], i) => { const k = outExpo(prog(t, .5 + i * .06, .6)), o = (1 - k) * 300, fl = t > 1.2 ? Math.sin(t * 2.2 + i) * 4 : 0; c.save(); c.globalAlpha *= k; c.fillStyle = f; c.beginPath(); c.roundRect(x + o + fl * .6, y - o * .7 + fl, w, w, r); c.fill(); c.restore(); });
 }
 function sceneEnd(c, t) {
-  const k = inOut(prog(t, 1, .5)); c.font = `700 170px ${DISPLAY}`; c.letterSpacing = '-7px'; const wb = c.measureText('Bye').width, w = wb + c.measureText('blue').width, total = 230 + 36 + w, lx = W / 2 - total / 2 + 115;
-  at(c, { x: lerp(W / 2, lx, k), y: lerp(620, 470, k), s: lerp(1, .49, k) }, c => logo(c, t));
-  c.save(); c.beginPath(); c.rect(lx + 130, 300, 900, 340); c.clip(); at(c, { x: lx + 151 - (1 - outExpo(prog(t, 1.25, .6))) * 420, y: 526, a: prog(t, 1.25, .2) }, c => { text(c, 'Bye', 0, 0, 170, { ls: -.041 }); text(c, 'blue', wb, 0, 170, { color: BLUE, ls: -.041 }); }); c.restore();
-  title(c, t, [[L('Adieu,', 'Bye,'), INK], [L('écran bleu.', 'blue screen.'), BLUE]], 800, 144, 1.4);
-  const b = pop(t, 1.75), pulse = 1 + .018 * Math.max(0, Math.sin((t - 2.3) * 4)) * (t > 2.3);
-  at(c, { x: 540, y: 1105, ...b, s: b.s * pulse }, c => { const bw = L(760, 580); box(c, -bw / 2, -70, bw, 140, 40, INK, 'rgba(16,21,31,.35)'); c.translate(380 - bw / 2, 0); c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-312, -26); c.lineTo(-312, 12); c.moveTo(-328, -4); c.lineTo(-312, 12); c.lineTo(-296, -4); c.moveTo(-338, 30); c.lineTo(-286, 30); c.stroke(); text(c, L('Télécharger gratuitement', 'Download for free'), -254, 18, 52, { color: '#fff', ls: -.025, max: 590 }); });
-  at(c, { x: 540, y: 1270, ...pop(t, 2) }, c => text(c, 'byeblue.app', 0, 0, 78, { align: 'center', color: BLUE }));
-  const m = spring(prog(t, 1.9, .9)); at(c, { x: 530, y: lerp(H + 420, 1660, m), r: Math.sin(t * 2.4) * .025 }, c => mascot(c, 0, 0, 3.5, t, 1));
+  if (t < 0) return; const y = WEB ? 0 : 60, ink = D('#10151F', '#fff');
+  at(c, { x: W / 2, y: 520 + y, s: .62 }, c => logo(c, t));
+  [[L('Adieu,', 'Bye,'), ink], [L('écran bleu.', 'blue screen.'), BLUE]].forEach(([s, col], i) => { const k = outExpo(prog(t, .55 + i * .12, .6)); at(c, { x: W / 2, y: 860 + y + i * 138 + (1 - k) * 60, a: prog(t, .55 + i * .12, .25) }, c => text(c, s, 0, 0, 138, { weight: 600, font: DISPLAY, align: 'center', ls: -.03, color: col })); });
+  const k = show(t, 1.05); at(c, { x: W / 2, y: 1096 + y + k.y, a: k.a }, c => text(c, L('Gratuit et open source.', 'Free and open source.'), 0, 0, 46, { align: 'center', color: D('#3A4356', '#C6CDDA') }));
+  if (WEB) return;
+  const b = show(t, 1.8); at(c, { x: W / 2, y: 1270 + y + b.y, a: b.a }, c => { const w = L(700, 540); box(c, -w / 2, -66, w, 132, 14, ACCENT); text(c, L('Télécharger pour Windows', 'Download for Windows'), 0, 17, 48, { align: 'center', weight: 600, color: D('#fff', '#000'), max: w - 60 }); });
+  const u = show(t, 2.1); at(c, { x: W / 2, y: 1440 + y + u.y, a: u.a }, c => text(c, 'byeblue.app', 0, 0, 68, { align: 'center', weight: 600, font: DISPLAY, color: ink }));
 }
 
-const SCENES = { bsod: sceneBsod, title: sceneTitle, app: sceneApp, history: sceneHistory, decode: sceneDecode, cause: sceneCause, fixes: sceneFixes, free: sceneFree, end: sceneEnd };
-function compose(c, t) {
-  backdrop(c, t);
-  ORDER.forEach(([name, end]) => {
-    const start = CUT[name]; if (name === 'bsod' || t < start || t >= end) return;
-    const out = inCubic(prog(t, end - .22, .22)); c.save();
-    if (out > 0 && name !== 'end') { c.globalAlpha = 1 - out; c.translate(W / 2, H / 2 - out * 260); c.scale(1 + out * .05, 1 + out * .05); c.translate(-W / 2, -H / 2); }
-    SCENES[name](c, t - start); c.restore();
-  });
-  if (t < 3.8) sceneBsod(c, t);
-}
-
-// ---------- final pass: motion blur around the cuts, then a red/blue split
-const mk = () => { const o = new OffscreenCanvas(W, H); return [o, o.getContext('2d')]; };
-const [sub, subC] = mk(), [acc, accC] = mk(), [tint, tintC] = mk();
 export function draw(c, t) {
-  const near = Object.values(CUT).some(s => t > s - .24 && t < s + .5), n = near ? 14 : 1;
-  for (let i = 0; i < n; i++) { subC.globalAlpha = 1; compose(subC, t + i / n * .6 / FPS); accC.globalAlpha = 1 / (i + 1); accC.drawImage(sub, 0, 0); }
-  let a = t > 2.1 && t < 2.5 ? 10 + 22 * rnd(Math.floor(t * 24)) : 0;
-  for (const s of Object.values(CUT)) if (s >= 3 || WEB) { const d = t - s; if (d > -.2 && d < .45) a = Math.max(a, d < 0 ? 26 * inCubic(1 + d / .2) : 26 * Math.pow(1 - d / .45, 2)); }
-  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-  if (a < .5) { c.drawImage(acc, 0, 0); return; }
-  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  for (const [col, d] of [['#f00', -1], ['#0f0', 0], ['#00f', 1]]) {
-    tintC.globalCompositeOperation = 'source-over'; tintC.drawImage(acc, 0, 0); tintC.globalCompositeOperation = 'multiply'; tintC.fillStyle = col; tintC.fillRect(0, 0, W, H);
-    c.globalCompositeOperation = 'lighter'; const m = Math.abs(a) * 1.02; c.drawImage(tint, d * a - (d ? m : 0), d * a * .35 - (d ? m : 0), W + (d ? 2 * m : 0), H + (d ? 2 * m : 0));
-  }
-  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1; c.drawImage(wall, 0, 0);
+  app(c, t); sceneEnd(c, t - T.end - .35); if (t < 3.9) crash(c, t); relapse(c, t);
 }

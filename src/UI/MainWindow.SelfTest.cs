@@ -76,6 +76,28 @@ namespace WinCrashDoctor
             expect("Après l'analyse : boutons du résumé affichés", _heroButtons.Visibility == Visibility.Visible);
             await Settle();
 
+            // ---- Focus ring: for the keyboard only, a click must not leave one
+            SwitchTab(0);
+            await Settle();
+            Activate();
+            var ringOn = _navButtons[0];
+            ringOn.Focus();
+            await Settle();
+            var ring = ringOn.Template.FindName("Focus", ringOn) as Border;
+            if (ring == null || !ringOn.IsKeyboardFocused) sb.AppendLine("[SKIP] Contour de focus : la fenêtre n'a pas le clavier");
+            else
+            {
+                var source = PresentationSource.FromVisual(this);
+                Action click = () => ringOn.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseDownEvent });
+                Action tab = () => ringOn.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, source, 0, System.Windows.Input.Key.Tab) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+                click();
+                bool clicked = ring.Visibility == Visibility.Visible;
+                tab();
+                bool tabbed = ring.Visibility == Visibility.Visible;
+                click();
+                expect("Contour de focus : absent après un clic, présent au clavier", !clicked && tabbed && ring.Visibility != Visibility.Visible);
+            }
+
             // ---- Stability chart: the tooltip sits over the hovered day's point and follows it
             SwitchTab(0);
             await Settle();
@@ -103,6 +125,40 @@ namespace WinCrashDoctor
             }
             expect("Graphe de stabilité : infobulle centrée sur le point survolé et qui le suit (" + string.Join(", ", placed) + ")", follows);
 
+            // ---- Stability chart: a day with a crash opens it, whatever its place in the list
+            int crashDay = _stabilityChart.Days.FindIndex(d => d.Main != null);
+            if (crashDay < 0) sb.AppendLine("[SKIP] Graphe de stabilité : aucun crash sur 30 jours, clic sur un jour non testé");
+            else
+            {
+                foreach (int day in new[] { crashDay, _stabilityChart.Days.FindLastIndex(d => d.Main != null) })
+                {
+                    SwitchTab(TabHome);
+                    await Settle();
+                    var d = _stabilityChart.Days[day];
+                    _stabilityChart.SetHover(day);
+                    bool hand = _stabilityChart.Cursor == Cursors.Hand && _stabilityChart.DayAt(_stabilityChart.HoverPoint.X) == day;
+                    _stabilityChart.Choose(day);
+                    await Settle();
+                    var opened = _crashEntries.FirstOrDefault(c => c.Key == _selectedCrashKey);
+                    var line = _crashListPanel.Children.OfType<ClickableCard>().FirstOrDefault(r => (r.Tag as string) == _selectedCrashKey);
+                    var list = _crashListPanel.Parent as ScrollViewer;
+                    double y = line != null && list != null ? line.TranslatePoint(new Point(0, 0), list).Y : double.NaN;
+                    expect("Graphe de stabilité : le jour du " + d.Date.ToString("dd/MM") + " ouvre son crash, visible dans la liste",
+                        hand && _activeTab == TabCrashes && opened != null && opened.Time.Date == d.Date && opened.Category == d.Main.Category
+                        && _crashDrawer.Visibility == Visibility.Visible && y >= -1 && y + line.ActualHeight <= list.ActualHeight + 1);
+                }
+                int quiet = _stabilityChart.Days.FindIndex(d => d.Main == null);
+                if (quiet >= 0)
+                {
+                    SwitchTab(TabHome);
+                    _stabilityChart.SetHover(quiet);
+                    _stabilityChart.Choose(quiet);
+                    expect("Graphe de stabilité : un jour sans crash n'ouvre rien", _activeTab == TabHome && _stabilityChart.Cursor != Cursors.Hand);
+                }
+                SwitchTab(TabHome);
+                await Settle();
+            }
+
             // ---- Hardware › GPU curve (only on a PC with MSI Afterburner and an NVIDIA card)
             if (await OpenGpuCurveForCapture())
             {
@@ -127,6 +183,12 @@ namespace WinCrashDoctor
                 SwitchHealthSubTab(0);
             }
             else sb.AppendLine("[SKIP] Courbe GPU : pas de MSI Afterburner avec une carte NVIDIA sur ce PC");
+
+            // ---- Investigation: "one by one" only when there are several leads
+            string caseTitle, oneLead, twoLeads;
+            InvestigationTexts(InvestigationSelfTest.WithLeads("mpo"), out caseTitle, out oneLead);
+            InvestigationTexts(InvestigationSelfTest.WithLeads("mpo", "shader_cache"), out caseTitle, out twoLeads);
+            expect("Enquête : une seule piste, pas de « une par une »", oneLead == Localizer.S("investigation.one_lead_body") && twoLeads == Localizer.S("investigation.leads_body") && oneLead != twoLeads);
 
             // ---- Sentinel notifications
             var turns = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
@@ -206,13 +268,13 @@ namespace WinCrashDoctor
 
             // ---- Keyboard shortcuts
             SwitchTab(TabHome);
-            bool used = HandleShortcut(Key.D3, ModifierKeys.Control);
-            expect("Ctrl+3 ouvre Matériel", used && _activeTab == TabHardware);
-            used = HandleShortcut(Key.NumPad6, ModifierKeys.Control);
-            expect("Ctrl+6 (pavé numérique) ouvre Paramètres", used && _activeTab == TabSettings);
-            expect("Ctrl+7 n'est pas utilisé", !HandleShortcut(Key.D7, ModifierKeys.Control) && _activeTab == TabSettings);
+            bool used = HandleShortcut(Key.D4, ModifierKeys.Control);
+            expect("Ctrl+4 ouvre Matériel", used && _activeTab == TabHardware);
+            used = HandleShortcut(Key.NumPad7, ModifierKeys.Control);
+            expect("Ctrl+7 (pavé numérique) ouvre Paramètres", used && _activeTab == TabSettings);
+            expect("Ctrl+8 n'est pas utilisé", !HandleShortcut(Key.D8, ModifierKeys.Control) && _activeTab == TabSettings);
             expect("Alt+1 n'est pas utilisé", !HandleShortcut(Key.D1, ModifierKeys.Alt));
-            HandleShortcut(Key.D2, ModifierKeys.Control);
+            HandleShortcut(Key.D3, ModifierKeys.Control);
             await Settle();
 
             // ---- Yes / No questions: named buttons, default answer focused, Yes / No / Escape give the right answer

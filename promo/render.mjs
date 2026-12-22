@@ -1,6 +1,6 @@
 // Renders the presentation video with the installed Chrome (nothing to install).
 //   node promo/render.mjs                      writes promo/byeblue-presentation.mp4
-//   node promo/render.mjs --lang en            English version: promo/byeblue-presentation-en.mp4 (works with every mode)
+//   node promo/render.mjs --lang en            English version: promo/byeblue-presentation-en.mp4 (works with every mode, like --theme dark)
 //   node promo/render.mjs --web [--lang en] [--theme dark]   silent loop for the site: docs/video/loop-<lang>-<theme>.mp4
 //   node promo/render.mjs shots 4 0.3 1,2,3    contact sheet: columns, scale, times  -> --out folder
 //   node promo/render.mjs verify 1,5,9         compares the finished file with the source frames
@@ -16,9 +16,9 @@ const server = http.createServer((q, r) => {
   const size = fs.statSync(f).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ''), a = m ? +m[1] : 0, b = m && m[2] ? +m[2] : size - 1;
   r.writeHead(m ? 206 : 200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes', 'content-length': b - a + 1, ...(m && { 'content-range': `bytes ${a}-${b}/${size}` }) }); fs.createReadStream(f, { start: a, end: b }).pipe(r);
 });
-await new Promise(r => server.listen(mode === 'serve' ? 5178 : 0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/promo/index.html?lang=${lang}${web ? '&web=1&theme=' + theme : ''}`;
+await new Promise(r => server.listen(mode === 'serve' ? 5178 : 0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/promo/index.html?lang=${lang}&theme=${theme}${web ? '&web=1' : ''}`;
 if (mode === 'serve') console.log(url); else {
-  const wait = ms => new Promise(r => setTimeout(r, ms)), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'byeblue-video-')), exe = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+  const wait = ms => new Promise(r => setTimeout(r, ms)), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'byeblue-video-')), exe = process.env.CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files/Google/Chrome/Application/chrome.exe');
   const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', url], { stdio: 'ignore' }); let code = 0;
   try {
     const pf = path.join(dir, 'DevToolsActivePort'); for (let i = 0; i < 150 && !(fs.existsSync(pf) && fs.readFileSync(pf, 'utf8').includes('\n')); i++) await wait(100);

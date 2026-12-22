@@ -17,6 +17,12 @@ namespace WinCrashDoctor
         public DateTime Date { get; set; }
         public double Score { get; set; }
         public List<CrashEventItem> Events { get; set; }
+
+        /// <summary>The crash to open for this day: the most serious one, the latest if several weigh the same; null on a quiet day.</summary>
+        public CrashEventItem Main
+        {
+            get { return (Events ?? new List<CrashEventItem>()).OrderByDescending(e => Stability.Penalty(e.Category)).ThenByDescending(e => e.Timestamp).FirstOrDefault(); }
+        }
     }
 
     /// <summary>

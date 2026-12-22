@@ -2,16 +2,16 @@
 <html lang="fr"><meta charset="utf-8"><title>Byeblue : vidéo de présentation</title>
 <style>body{margin:0;background:#0B0F18;color:#F4F6FB;font:16px "Segoe UI",sans-serif;display:grid;place-items:center;min-height:100vh;gap:10px}canvas{height:88vh;border-radius:18px}div{display:flex;gap:12px;align-items:center}button{font:inherit;padding:8px 18px;border:0;border-radius:10px;background:#1F5AE8;color:#fff}input{width:300px}</style>
 <canvas id="c" width="1080" height="1920"></canvas>
-<div><button id="play">Lecture</button><input id="seek" type="range" min="0" max="27" step="0.01" value="0" aria-label="Position"></div>
+<div><button id="play">Lecture</button><input id="seek" type="range" min="0" max="25" step="0.01" value="0" aria-label="Position"></div>
 <script type="module">
-import { W, H, FPS, DURATION, LANG, WEB, DARK, CROP, load, draw } from './scenes.js';
+import { W, H, FPS, DURATION, LANG, WEB, DARK, OUT, load, draw } from './scenes.js';
 import { soundtrack } from './audio.js';
 import { mp4 } from './mp4.js';
-const NAME = WEB ? `loop-${LANG}-${DARK ? 'dark' : 'light'}.mp4` : `byeblue-presentation${LANG === 'fr' ? '' : '-' + LANG}.mp4`;
-const canvas = document.getElementById('c'), c = canvas.getContext('2d', { alpha: false });
-// What gets encoded: the whole frame, or the part kept for the website
-const frame = WEB ? new OffscreenCanvas(CROP.w, CROP.out) : canvas, fc = WEB && frame.getContext('2d', { alpha: false }); if (fc) fc.imageSmoothingQuality = 'high';
-const paint = t => { draw(c, t); if (fc) fc.drawImage(canvas, 0, CROP.y, W, CROP.h, 0, 0, CROP.w, CROP.out); };
+const NAME = WEB ? `loop-${LANG}-${DARK ? 'dark' : 'light'}.mp4` : `byeblue-presentation${LANG === 'fr' ? '' : '-' + LANG}${DARK ? '-dark' : ''}.mp4`;
+const canvas = document.getElementById('c'); canvas.width = W; canvas.height = H; const c = canvas.getContext('2d', { alpha: false });
+// What gets encoded: the whole frame, scaled down for the website
+const frame = WEB ? new OffscreenCanvas(...OUT) : canvas, fc = WEB && frame.getContext('2d', { alpha: false }); if (fc) fc.imageSmoothingQuality = 'high';
+const paint = t => { draw(c, t); if (fc) fc.drawImage(canvas, 0, 0, ...OUT); };
 const ready = load().then(() => draw(c, 0));
 
 // Preview
@@ -44,7 +44,7 @@ window.render = async () => {
   const video = { kind: 'video', scale: FPS, width: frame.width, height: frame.height, samples: vs, config: u8(vc.description), color: [code[cs.primaries] || 1, code[cs.transfer] || 1, code[cs.matrix] || 1, cs.fullRange] };
   const save = async file => { await fetch('/save/' + NAME, { method: 'POST', body: file }); return `${vs.length} images, ${(file.length / 1e6).toFixed(2)} Mo`; };
   if (WEB) { // silent, with two stills: the crash (shown while loading) and the diagnosis (reduced motion)
-    for (const [n, t] of [['crash', 1.5], ['diagnosis', 14.2]]) { paint(t); await fetch('/save/' + NAME.replace('.mp4', `-${n}.webp`), { method: 'POST', body: await frame.convertToBlob({ type: 'image/webp', quality: .86 }) }); }
+    for (const [n, t] of [['crash', 1.5], ['diagnosis', 7.3]]) { paint(t); await fetch('/save/' + NAME.replace('.mp4', `-${n}.webp`), { method: 'POST', body: await frame.convertToBlob({ type: 'image/webp', quality: .86 }) }); }
     return save(mp4([video]));
   }
   const buf = await soundtrack(), ch = [buf.getChannelData(0), buf.getChannelData(1)]; let peak = 0, sum = 0; for (const d of ch) for (const v of d) { peak = Math.max(peak, Math.abs(v)); sum += v * v; } console.log('audio peak', peak.toFixed(3), 'rms', Math.sqrt(sum / buf.length / 2).toFixed(3)); const gain = Math.min(1, .92 / peak);

@@ -321,6 +321,12 @@ namespace WinCrashDoctor
             SwitchTab(TabCrashes);
             if (_crashGuideActive) SwitchCrashSubTab(false);
             RenderCrashList();
+            // Once the rows have their place: an older crash is further down the list.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+            {
+                var row = _crashListPanel.Children.OfType<ClickableCard>().FirstOrDefault(r => (r.Tag as string) == key);
+                if (row != null) row.BringIntoView();
+            }));
         }
 
         private void CloseCrashDrawer()
@@ -392,6 +398,10 @@ namespace WinCrashDoctor
                 box.Child = tb;
                 p.Children.Add(box);
             }
+
+            // The last minutes, as the Sentinel recorded them
+            p.Children.Add(DrawerLabel(Localizer.S("recorder.title")));
+            AddRecording(p, _lastResult == null ? null : Recording.For(c, _lastResult.Recordings, _lastResult.Boots), 5);
 
             // Dump analysis
             if (c.Dump != null)

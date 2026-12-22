@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Byeblue : comprendre pourquoi ton PC Windows plante</title>
-<meta name="description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, explique les écrans bleus simplement et dit ce que le dump prouve et ce qui n’est qu’une piste.">
+<meta name="description" content="Application Windows gratuite et open source qui explique les écrans bleus simplement, montre les minutes d’avant le crash et suit les correctifs essayés pour savoir lequel marche.">
 <link rel="canonical" href="https://byeblue.app/fr/">
 <link rel="alternate" hreflang="en" href="https://byeblue.app/">
 <link rel="alternate" hreflang="fr" href="https://byeblue.app/fr/">
 <link rel="alternate" hreflang="x-default" href="https://byeblue.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Byeblue : comprendre pourquoi ton PC Windows plante">
-<meta property="og:description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, explique les écrans bleus simplement et dit ce que le dump prouve et ce qui n’est qu’une piste.">
+<meta property="og:description" content="Application Windows gratuite et open source qui explique les écrans bleus simplement, montre les minutes d’avant le crash et suit les correctifs essayés pour savoir lequel marche.">
 <meta property="og:url" content="https://byeblue.app/fr/">
 <meta property="og:image" content="https://byeblue.app/img/fr-app.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,9 +22,9 @@
 <body>
 <nav>
   <a class="brand" href="./"><img src="../icon.svg" width="34" height="34" alt="">Byeblue</a>
-  <a class="wide" href="#steps">Comment ça marche</a>
   <a class="wide" href="#diagnosis">Le diagnostic</a>
-  <a class="wide" href="#ai">Avec ton IA</a>
+  <a class="wide" href="#before">Juste avant le crash</a>
+  <a class="wide" href="#investigation">L’enquête</a>
   <a class="wide" href="#privacy">Vie privée</a>
   <span class="gap"></span>
   <a class="lang" href="../" lang="en" hreflang="en">EN</a>
@@ -36,64 +36,73 @@
 <header class="first">
   <div>
     <h1>Ton PC plante. <span>Voilà pourquoi.</span></h1>
-    <p class="lead">Byeblue lit ce que Windows laisse derrière lui après un écran bleu, te l’explique simplement et te dit ce qui est sûr et ce qui n’est qu’une piste.</p>
-    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Télécharger pour Windows</a></div>
+    <p class="lead">Byeblue lit ce que Windows garde d’un écran bleu, te l’explique simplement et t’aide à trouver le correctif qui marche.</p>
+    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Télécharger pour Windows</a></div>
     <small>Gratuit et open source. Windows 10 et 11, 64 bits. Rien à installer.</small>
     <a href="https://github.com/LucasRedjaimia/Byeblue">Voir le code sur GitHub →</a>
   </div>
   <figure class="film">
-    <video muted loop playsinline preload="none" width="864" height="1184" data-src="../video/loop-fr-" aria-label="Animation : un écran bleu se défait en pixels, puis Byeblue montre quatre écrans bleus en 30 jours, dit de chercher du côté du pilote graphique et active des correctifs."></video>
+    <video muted loop playsinline preload="none" width="864" height="1184" data-src="../video/loop-fr-" aria-label="Animation : un écran bleu se défait en pixels et laisse voir la fenêtre de Byeblue. Elle explique le crash, montre les dix minutes d’avant en courbes, puis compte 26 jours sans crash depuis le deuxième correctif essayé."></video>
     <button type="button" aria-pressed="false" aria-label="Mettre l’animation en pause"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="pause" d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/><path class="play" d="M5 2.5v13L15.5 9z"/></svg></button>
   </figure>
 </header>
 </div>
 <main>
-<section class="band plain" id="steps">
-  <h2>De l’écran bleu à l’explication.</h2>
-  <div class="steps">
-    <article class="step"><em>1</em><h3>Ouvre Byeblue</h3><p>Il parcourt les 30 derniers jours et donne un score de stabilité à ton PC. Il n’y a rien à régler.</p><div><img src="../img/fr-score.png" width="1424" height="574" alt="Score de stabilité de 59 sur 100 et graphique des 30 derniers jours" loading="lazy"></div></article>
-    <article class="step"><em>2</em><h3>Choisis un crash</h3><p>Écrans bleus, redémarrages soudains, jeux figés : chacun a sa date, son code et, quand le dump le montre, le pilote en cause.</p><div><img src="../img/fr-list.png" width="772" height="500" alt="Liste de quatre écrans bleus avec leur date et leur pilote" loading="lazy"></div></article>
-    <article class="step"><em>3</em><h3>Applique un correctif</h3><p>Des réglages Windows connus, triés selon ton matériel. Les réglages modifiés s’annulent depuis l’historique.</p><div><img src="../img/fr-fixes.png" width="1320" height="540" alt="Liste de correctifs, chacun avec son état et un bouton" loading="lazy"></div></article>
-  </div>
-  <p class="note">Captures réelles, prises sur le PC où Byeblue est développé.</p>
+<section class="band" id="basics">
+  <div class="intro"><h2>Retour à l’essentiel.</h2><p class="lead">Byeblue ne fait qu’une chose : t’aider à comprendre pourquoi ton PC plante et à trouver ce qui l’arrête. Le test de stabilité et la page Optimiser ont été retirés. Ce qui reste a été redessiné dans le style de Windows 11, en clair et en sombre.</p></div>
+  <div class="shot home"><img class="light" src="../img/fr-home-light.webp" width="1800" height="919" alt="Page d’accueil de Byeblue : score de stabilité de 68 sur 100, deux pistes à essayer et graphique des 30 derniers jours avec six écrans bleus" loading="lazy"><img class="dark" src="../img/fr-home-dark.webp" width="1800" height="919" alt="Page d’accueil de Byeblue : score de stabilité de 68 sur 100, deux pistes à essayer et graphique des 30 derniers jours avec six écrans bleus" loading="lazy"></div>
+  <p class="note">Captures et animation avec des crashs simulés.</p>
 </section>
-<section class="band" id="diagnosis">
+<section class="band plain" id="diagnosis">
   <div class="duo">
     <div>
       <h2>Ce que veut dire 0x116.</h2>
-      <p class="lead">Windows te donne un code. Byeblue te dit ce qu’il y a derrière. En voici un vrai.</p>
+      <p class="lead">Windows te donne un code. Byeblue te dit ce qu’il y a derrière, et ce qui est sûr ou non.</p>
       <dl>
         <div><dt>Code d’arrêt<code>VIDEO_TDR_FAILURE</code></dt><dd>La carte graphique a cessé de répondre et Windows n’a pas réussi à relancer son pilote.</dd></div>
-        <div><dt>Module fautif<code>nvlddmkm.sys</code></dt><dd>Le pilote graphique NVIDIA.</dd></div>
+        <div><dt>Module fautif<code>nvlddmkm.sys</code></dt><dd>Le pilote graphique NVIDIA, nommé dans le dump.</dd></div>
         <div><dt>Causes possibles</dt><dd>Le pilote lui-même, un undervolt ou un overclock trop agressif, l’alimentation, ou une fonction d’affichage de Windows appelée MPO.</dd></div>
-        <div><dt>D’où ça vient<code>.dmp</code></dt><dd>Le fichier enregistré par Windows pendant le crash. Byeblue le lit sur ton PC.</dd></div>
       </dl>
-      <p class="note">Quand le dump ne désigne aucun pilote, Byeblue le dit ou te donne une simple piste. Il ne peut pas prouver qu’un composant est défectueux.</p>
     </div>
-    <div class="tall"><img src="../img/fr-detail.png" width="562" height="958" alt="Détail d’un crash dans Byeblue : explication en clair, module fautif, code et pilotes sur la pile" loading="lazy"></div>
+    <div><div class="shot crash"><img class="light" src="../img/fr-crash-light.webp" width="750" height="664" alt="Fiche d’un crash dans Byeblue : code 0x116, pilote nvlddmkm.sys et explication en clair" loading="lazy"><img class="dark" src="../img/fr-crash-dark.webp" width="750" height="664" alt="Fiche d’un crash dans Byeblue : code 0x116, pilote nvlddmkm.sys et explication en clair" loading="lazy"></div><p class="note">Quand le dump ne désigne aucun pilote, Byeblue le dit ou te donne une simple piste. Il ne peut pas prouver qu’un composant est défectueux.</p></div>
   </div>
 </section>
-<section class="band plain" id="ai">
+<section class="band" id="before">
+  <div class="intro"><p class="new">Nouveau dans la 8.1</p><h2>Les dix minutes d’avant, en courbes.</h2><p class="lead">Le dump montre l’instant du crash, pas ce qui l’a précédé. Active la Sentinelle : elle garde les dix dernières minutes de ton PC. Après un crash, tu les retrouves dans Byeblue, et ce qui sort de l’ordinaire est signalé.</p></div>
+  <div class="box recorder">
+    <h3>Juste avant le crash</h3>
+    <p class="fact"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2.5 18.5 17h-17zM10 8v4M10 14.4v.1"/></svg>Mémoire de la carte graphique presque pleine (99 %)</p>
+    <div class="lanes"><div class="lane"><span>Carte graphique</span><b data-unit=" %"></b><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div><div class="lane flag"><span>Mémoire de la carte graphique</span><b data-unit=" %"></b><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div><div class="lane"><span>Température de la carte graphique</span><b data-unit=" °C"></b><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div><div class="lane"><span>Processeur</span><b data-unit=" %"></b><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div><div class="lane"><span>Mémoire de Windows</span><b data-unit=" %"></b><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div><div class="lane"><span>Activité des disques</span><b data-unit=" %"></b><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div></div>
+    <div class="scrub"><label for="time">Remonte le temps</label><input id="time" type="range" min="0" max="600" step="2" value="600"><output for="time">crash</output></div>
+  </div>
+  <p class="note">Exemple avec des données simulées. Ce sont des observations, pas une preuve de la cause. L’enregistrement reste sur ton PC et se désactive dans les Paramètres.</p>
+</section>
+<section class="band plain" id="investigation">
+  <div class="intro"><p class="new">Nouveau dans la 8.1</p><h2>Un correctif à la fois, pour savoir lequel marche.</h2><p class="lead">L’Enquête suit le crash qui revient. Elle propose des réglages Windows connus, adaptés à ton matériel. Tu en essaies un, tu utilises ton PC comme d’habitude, et elle compte les jours sans crash.</p></div>
+  <div class="shot investigation"><img class="light" src="../img/fr-investigation-light.webp" width="1800" height="630" alt="Page Enquête : 26 jours sans crash depuis le deuxième correctif, et la frise des crashs jour par jour" loading="lazy"><img class="dark" src="../img/fr-investigation-dark.webp" width="1800" height="630" alt="Page Enquête : 26 jours sans crash depuis le deuxième correctif, et la frise des crashs jour par jour" loading="lazy"></div>
+  <div class="three"><div><h3>Elle ne crie pas victoire trop tôt</h3><p>« A probablement marché » n’apparaît que si une telle accalmie avait au plus une chance sur 20 d’arriver par hasard.</p></div><div><h3>Elle regarde ce qui a changé</h3><p>Pilotes, mises à jour et logiciels installés dans les 30 jours avant le premier crash.</p></div><div><h3>Tu peux revenir en arrière</h3><p>Rien ne change sans ton accord, et les réglages modifiés s’annulent depuis l’historique.</p></div></div>
+</section>
+<section class="band" id="ai">
   <div class="duo">
     <div><h2>Ton IA peut lire tes crashs.</h2><p class="lead">Connecte Byeblue à Claude, Gemini CLI ou Antigravity, et pose tes questions. Si l’assistant propose un correctif, rien ne change tant que tu n’as pas cliqué sur Oui.</p><p class="note">Facultatif. Les détails des crashs partent alors chez le fournisseur de cet assistant. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md#mcp-server">Comment ça marche</a> (en anglais)</p></div>
     <div>
       <div class="chat">
         <div class="me">Pourquoi mon PC plante tout le temps ?</div>
         <div class="tool"><img src="../icon.svg" width="34" height="34" alt=""><div><b>Byeblue</b><span>Lecture de tes crashs</span></div></div>
-        <div>Quatre écrans bleus en un mois, avec le même code et le même pilote graphique. Commence par le réinstaller, puis retire ton undervolt et regarde s’ils reviennent.</div>
+        <div>Six écrans bleus en trois semaines, avec le même code et le même pilote graphique. Essaie d’abord une seule piste dans l’Enquête, puis regarde s’ils reviennent.</div>
       </div>
       <p class="note">Exemple de conversation.</p>
     </div>
   </div>
 </section>
-<section class="band" id="privacy">
+<section class="band plain" id="privacy">
   <h2>Gratuit. Pas de version payante.</h2>
   <div class="two">
-    <div class="box"><h3>Ce que tu as</h3><ul><li>Les écrans bleus expliqués</li><li>Un contrôle du BIOS, de la mémoire, des disques et des pilotes</li><li>L’analyse WinDbg de Microsoft dans l’app, si WinDbg est installé</li><li>Des correctifs annulables</li><li>Une notification après un crash, si tu actives la Sentinelle</li><li>14 langues, clavier et lecteur d’écran</li></ul></div>
-    <div class="box"><h3>Ce qu’il ne fait pas</h3><ul><li>Pas de compte</li><li>Pas de pub, pas de télémétrie</li><li>Aucun changement sans ton accord</li><li>Aucun pilote installé par l’app</li></ul><p>Au lancement, il demande à GitHub s’il existe une nouvelle version ; tu peux désactiver cette vérification. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Toutes ses connexions possibles</a> (en anglais)</p></div>
+    <div class="box"><h3>Aussi dans l’app</h3><ul><li>Un contrôle du BIOS, de la mémoire, des disques et des pilotes</li><li>L’analyse WinDbg de Microsoft, si WinDbg est installé</li><li>Des correctifs Windows connus, triés selon ton matériel</li><li>Avec la Sentinelle : une notification après un crash</li><li>14 langues, clavier et lecteur d’écran</li></ul></div>
+    <div class="box"><h3>Ce qu’il ne fait pas</h3><ul><li>Pas de compte</li><li>Pas de pub, pas de télémétrie</li><li>Aucun changement sans ton accord</li><li>Aucun pilote installé par l’app</li><li>Pas de « boost », pas de test de stress</li></ul><p>Au lancement, il demande à GitHub s’il existe une nouvelle version ; tu peux désactiver cette vérification. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Toutes ses connexions possibles</a> (en anglais)</p></div>
   </div>
 </section>
-<section class="band plain" id="help">
+<section class="band" id="help">
   <div class="ask">
     <div><h2>Windows va peut-être t’avertir.</h2><p class="lead">Byeblue n’est pas encore signé, donc Windows ne reconnaît pas les nouvelles versions. Télécharge-le uniquement depuis sa page GitHub.</p></div>
     <div><details open><summary>« Windows a protégé votre ordinateur »</summary><p>Choisis Informations complémentaires, puis Exécuter quand même.</p></details>
@@ -103,11 +112,11 @@
     <details><summary>Qui développe Byeblue ?</summary><p>Une seule personne, avec l’aide de Claude, un assistant IA. Le code, son historique et les tests automatiques sont <a href="https://github.com/LucasRedjaimia/Byeblue">publics</a>.</p></details></div>
   </div>
 </section>
-<section class="band sky end">
+<section class="band plain end">
   <div class="box"><svg class="face" viewBox="0 0 150 120" aria-hidden="true"><path d="M0 16H96V40H112V72H96V96H112V120H0Z" fill="#1F5CF0"/><path d="M0 16H96V28H0Z" fill="#5C97FF" opacity=".55"/><g fill="#fff"><path d="M28 48h12v16H28zM64 48h12v16H64zM24 78h8v8h-8zM32 86h40v8H32zM72 78h8v8h-8z"/></g><g fill="#5A90FC"><path d="M112 8h16v16h-16zM120 56h16v16h-16z"/></g><g fill="#A9C5FF"><path d="M136 28h10v10h-10zM130 88h10v10h-10z"/></g></svg>
     <h2>Adieu, écran bleu.</h2>
     <p>Ouvre Byeblue et regarde ton dernier crash.</p>
-    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Télécharger pour Windows</a></div>
+    <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Télécharger pour Windows</a></div>
   </div>
 </section>
 </main>
