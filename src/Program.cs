@@ -75,6 +75,10 @@ namespace WinCrashDoctor
                     return MainWindow.RunUiSelfTest(args[1]);
                 if (args[0] == "--update-selftest" && args.Length >= 2)
                     return UpdateSelfTest.Run(args[1]);
+                if (args[0] == "--recorder-selftest" && args.Length >= 2)
+                    return RecorderSelfTest.Run(args[1]);
+                if (args[0] == "--recorder-selftest-child" && args.Length >= 2)
+                    return RecorderSelfTest.Record(args[1]);
                 if (args[0] == "--driver-update-selftest" && args.Length >= 2)
                     return DriverUpdateSelfTest.Run(args[1]);
                 if (args[0] == "--deep-analyze")
@@ -153,7 +157,11 @@ namespace WinCrashDoctor
                             }
                             int w = (int)sWin.ActualWidth; if (w <= 0) w = 1190;
                             int h = (int)sWin.ActualHeight; if (h <= 0) h = 810;
-                            var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                            // --scale 2: twice the pixels, for the web site
+                            int scaleArg = Array.IndexOf(args, "--scale"), scale = 1;
+                            if (scaleArg > 0 && scaleArg + 1 < args.Length) int.TryParse(args[scaleArg + 1], out scale);
+                            scale = Math.Max(1, Math.Min(4, scale));
+                            var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w * scale, h * scale, 96 * scale, 96 * scale, System.Windows.Media.PixelFormats.Pbgra32);
                             rtb.Render(sWin);
                             if (overDialog != null)
                             {
@@ -181,13 +189,16 @@ namespace WinCrashDoctor
                             };
 
                             await shot(0, "v6_1_accueil.png");
-                            await shot(1, "v6_2_crashs.png");
+                            await shot(1, "v6_1b_enquete.png");
+                            sWin.CaptureSubView("investigation-bottom");
+                            await shot(-1, "v6_1c_enquete_bas.png");
+                            await shot(2, "v6_2_crashs.png");
                             sWin.CaptureSubView("crash-drawer-bottom");
                             await shot(-1, "v6_2b_crashs_detail_bas.png");
                             sWin.CaptureSubView("crashes-guide");
                             await shot(-1, "v6_3_crashs_pannes.png");
                             sWin.CaptureSubView("crashes-list");
-                            await shot(2, "v6_4_materiel.png");
+                            await shot(3, "v6_4_materiel.png");
                             sWin.CaptureSubView("conflicts-bottom");
                             await shot(-1, "v6_4b_materiel_conflits_bas.png");
                             sWin.SwitchHealthSubTab(2);
@@ -204,17 +215,17 @@ namespace WinCrashDoctor
                                 await shot(-1, "v6_5g_materiel_courbe_gpu_valeurs.png");
                             }
                             sWin.SwitchHealthSubTab(0);
-                            await shot(3, "v6_6_correctifs.png");
+                            await shot(4, "v6_6_correctifs.png");
                             sWin.CaptureSubView("fixes-bottom");
                             await shot(-1, "v6_6b_correctifs_bas.png");
-                            await shot(4, "v6_7_outils.png");
+                            await shot(5, "v6_7_outils.png");
                             sWin.CaptureSubView("tools-report");
                             await shot(-1, "v6_8_outils_rapport.png");
                             sWin.CaptureSubView("tools-history");
                             await shot(-1, "v6_8b_outils_historique.png");
                             sWin.ExportAllReportsTo(outDir);
                             sWin.CaptureSubView("tools-windows");
-                            await shot(5, "v6_9_parametres.png");
+                            await shot(6, "v6_9_parametres.png");
 
                             sWin.SwitchTab(0);
                             sWin.StartOnboarding();

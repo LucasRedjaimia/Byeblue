@@ -198,6 +198,79 @@ namespace WinCrashDoctor
     }
 
     /// <summary>
+    /// One mark per day since a little before the first crash: red when it crashed, green while a fix is being tried
+    /// without a crash, faint for the quiet days still needed before a result.
+    /// </summary>
+    public class CrashRhythm : FrameworkElement
+    {
+        public static readonly DependencyProperty QuietBrushProperty = Reg("QuietBrush");
+        public static readonly DependencyProperty CrashBrushProperty = Reg("CrashBrush");
+        public static readonly DependencyProperty TrialBrushProperty = Reg("TrialBrush");
+        public static readonly DependencyProperty LabelBrushProperty = Reg("LabelBrush");
+
+        private static DependencyProperty Reg(string name)
+        {
+            return DependencyProperty.Register(name, typeof(Brush), typeof(CrashRhythm),
+                new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+        }
+
+        public Brush QuietBrush { get { return (Brush)GetValue(QuietBrushProperty); } set { SetValue(QuietBrushProperty, value); } }
+        public Brush CrashBrush { get { return (Brush)GetValue(CrashBrushProperty); } set { SetValue(CrashBrushProperty, value); } }
+        public Brush TrialBrush { get { return (Brush)GetValue(TrialBrushProperty); } set { SetValue(TrialBrushProperty, value); } }
+        public Brush LabelBrush { get { return (Brush)GetValue(LabelBrushProperty); } set { SetValue(LabelBrushProperty, value); } }
+
+        private HashSet<DateTime> _crashes = new HashSet<DateTime>();
+        private DateTime _from, _first, _today;
+        private DateTime? _trial;
+        private int _ahead;
+
+        public void Set(List<DateTime> crashes, DateTime? trialStart, int daysAhead, DateTime now)
+        {
+            _crashes = new HashSet<DateTime>(crashes.Select(c => c.Date));
+            _first = crashes[0].Date;
+            _today = now.Date;
+            _from = _first.AddDays(-7);
+            if ((_today - _from).TotalDays < 29) _from = _today.AddDays(-29);
+            _trial = trialStart.HasValue ? trialStart.Value.Date : (DateTime?)null;
+            _ahead = Math.Max(0, daysAhead);
+            InvalidateVisual();
+        }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            double w = ActualWidth, h = ActualHeight - 22;
+            if (w <= 20 || h <= 20 || _crashes.Count == 0) return;
+            int count = (_today - _from).Days + 1 + _ahead;
+            double step = w / count, bar = Math.Max(2, Math.Min(14, step * 0.62));
+            for (int i = 0; i < count; i++)
+            {
+                DateTime d = _from.AddDays(i);
+                bool crash = _crashes.Contains(d), future = d > _today, trial = _trial.HasValue && d >= _trial.Value;
+                // A crash is also taller: the colour is never the only sign.
+                double tall = crash ? h : h * 0.45;
+                if (future) dc.PushOpacity(0.35);
+                dc.DrawRoundedRectangle(crash ? CrashBrush : trial && !future ? TrialBrush : QuietBrush, null, new Rect(i * step + (step - bar) / 2, h - tall, bar, tall), bar / 2, bar / 2);
+                if (future) dc.Pop();
+            }
+
+            var tf = new Typeface(Ds.UiFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip, busyUntil = double.PositiveInfinity;
+            // Most important label first (today), then the trial, then the first crash; one that would overlap is left out.
+            var marks = new List<KeyValuePair<DateTime, string>> { new KeyValuePair<DateTime, string>(_today, Localizer.S("charts.today")) };
+            if (_trial.HasValue && _trial.Value != _today) marks.Add(new KeyValuePair<DateTime, string>(_trial.Value, Localizer.S("investigation.mark_trial") + Localizer.DayMonth(_trial.Value)));
+            marks.Add(new KeyValuePair<DateTime, string>(_first, Localizer.DayMonth(_first)));
+            foreach (var m in marks)
+            {
+                var ft = new FormattedText(m.Value, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, tf, 12, LabelBrush, dpi);
+                double left = Math.Max(0, Math.Min(w - ft.Width, ((m.Key - _from).Days + 0.5) * step - ft.Width / 2));
+                if (left + ft.Width + 10 > busyUntil) continue;
+                dc.DrawText(ft, new Point(left, ActualHeight - ft.Height));
+                busyUntil = left;
+            }
+        }
+    }
+
+    /// <summary>
     /// GPU voltage/frequency curve (Hardware › GPU curve): stock curve (dashed), the chosen profile (solid) and the
     /// suggested safer curve (dotted), frequency against voltage, with a hover guide and a tooltip over the point.
     /// </summary>

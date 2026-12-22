@@ -211,7 +211,11 @@ namespace WinCrashDoctor
             var driversTask = System.Threading.Tasks.Task.Run(() => DriverInventory.Scan());
             List<CrashEventItem> events = new List<CrashEventItem>();
 
-            bool systemRead = ScanSystemEvents(startTimeFilter, events);
+            // The investigation looks further back than the page: one pass over the log, then split.
+            DateTime lookBack = DateTime.Now.AddDays(-Investigation.LookBackDays);
+            bool systemRead = ScanSystemEvents(startTimeFilter.HasValue && startTimeFilter.Value > lookBack ? lookBack : startTimeFilter, events);
+            var older = events.Where(e => startTimeFilter.HasValue && e.Timestamp < startTimeFilter.Value).ToList();
+            events = events.Except(older).ToList();
             bool applicationRead = ScanApplicationEvents(startTimeFilter, events, hw);
             ScanBrowserCrashpad(startTimeFilter, events);
 
@@ -230,6 +234,11 @@ namespace WinCrashDoctor
                 Hardware = hw,
                 FilterStartTime = startTimeFilter,
                 Events = events,
+                OlderEvents = older,
+                Boots = ReadBoots(lookBack),
+                LogStart = OldestSystemEvent(),
+                Recordings = CrashRecorder.All(),
+                Usage = CrashRecorder.Usage(),
                 Fixes = fixes,
                 HardwareChecks = hwChecks,
                 ConflictChecks = conflictChecks,
@@ -287,6 +296,38 @@ namespace WinCrashDoctor
                 return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<AdminDeepScanPayload>(lines[0]);
             }
             catch (Exception ex) { Log.Warn(ex, "admin scan payload"); return null; }
+        }
+
+        /// <summary>
+        /// Real starts of Windows (event 6005: the event log service started). A shutdown with fast startup does not write
+        /// one, and settings read at start-up are not read again either.
+        /// </summary>
+        private static List<DateTime> ReadBoots(DateTime since)
+        {
+            var list = new List<DateTime>();
+            try
+            {
+                string from = since.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.000Z", CultureInfo.InvariantCulture);
+                var query = new EventLogQuery("System", PathType.LogName, "*[System[Provider[@Name='EventLog'] and (EventID=6005) and TimeCreated[@SystemTime >= '" + from + "']]]");
+                using (var reader = new EventLogReader(query))
+                    for (EventRecord rec = reader.ReadEvent(); rec != null; rec = reader.ReadEvent())
+                        using (rec) if (rec.TimeCreated.HasValue) list.Add(rec.TimeCreated.Value.ToLocalTime());
+            }
+            catch (Exception ex) { Log.Warn(ex, "System log starts"); }
+            return list;
+        }
+
+        /// <summary>Date of the oldest entry still in the System log (now when unreadable: nothing is known before).</summary>
+        private static DateTime OldestSystemEvent()
+        {
+            try
+            {
+                using (var reader = new EventLogReader(new EventLogQuery("System", PathType.LogName)))
+                using (EventRecord rec = reader.ReadEvent())
+                    if (rec != null && rec.TimeCreated.HasValue) return rec.TimeCreated.Value.ToLocalTime();
+            }
+            catch (Exception ex) { Log.Warn(ex, "System log start"); }
+            return DateTime.Now;
         }
 
         /// <summary>False when the log could not be read to the end.</summary>

@@ -393,6 +393,10 @@ namespace WinCrashDoctor
                 p.Children.Add(box);
             }
 
+            // The last minutes, as the Sentinel recorded them
+            p.Children.Add(DrawerLabel(Localizer.S("recorder.title")));
+            AddRecording(p, _lastResult == null ? null : Recording.For(c, _lastResult.Recordings, _lastResult.Boots), 5);
+
             // Dump analysis
             if (c.Dump != null)
             {

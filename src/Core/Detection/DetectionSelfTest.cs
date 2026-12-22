@@ -203,6 +203,8 @@ namespace WinCrashDoctor.Detection
             expect("diagnostic : carte réseau seule non annoncée comme WHEA", !nic.IsHealthy && !nic.DiagnosisTitle.Contains("WHEA"));
 
             DiagnosisChecks(expect);
+            InvestigationSelfTest.Checks(expect);
+            RecorderSelfTest.Checks(expect);
 
             // This PC
             sb.AppendLine();

@@ -79,6 +79,8 @@ namespace WinCrashDoctor
         public int Language { get; set; }
         public int Theme { get; set; }
         public bool TraySentinelEnabled { get; set; }
+        /// <summary>Opt-out of the recording of the last minutes, which otherwise runs with the Sentinel.</summary>
+        public bool RecorderDisabled { get; set; }
         /// <summary>UTC ticks of the last "your PC crashed" notification: what happened before is not announced again.</summary>
         public long LastCrashAlert { get; set; }
         public int AiProvider { get; set; }
@@ -350,6 +352,14 @@ namespace WinCrashDoctor
         public HardwareSummary Hardware { get; set; }
         public DateTime? FilterStartTime { get; set; }
         public List<CrashEventItem> Events { get; set; }
+        /// <summary>System events older than the scanned period, for the investigation only: never counted in the score or the lists.</summary>
+        public List<CrashEventItem> OlderEvents { get; set; }
+        /// <summary>Real starts of Windows, and how far back the System log goes.</summary>
+        public List<DateTime> Boots { get; set; }
+        public DateTime LogStart { get; set; }
+        /// <summary>What the Sentinel recorded before crashes, and one line per minute of the programs that crashed.</summary>
+        public List<Recording> Recordings { get; set; }
+        public List<RecSample> Usage { get; set; }
         public List<RegistryFixItem> Fixes { get; set; }
         public List<HardwareCheckItem> HardwareChecks { get; set; }
         public List<ConflictCheckItem> ConflictChecks { get; set; }
@@ -387,6 +397,19 @@ namespace WinCrashDoctor
         public List<CrashEventItem> EventsAndLoneDumps()
         {
             return (Events ?? new List<CrashEventItem>()).Concat(CrashCatalog.BlueScreensWithoutEvent(this)).ToList();
+        }
+
+        /// <summary>Crashes of the last <see cref="Investigation.LookBackDays"/> days, whatever period the scan was asked for.</summary>
+        public List<CrashEntry> EntriesForInvestigation(DateTime now)
+        {
+            var all = new ScanResult
+            {
+                Events = (Events ?? new List<CrashEventItem>()).Concat(OlderEvents ?? new List<CrashEventItem>()).ToList(),
+                Minidumps = Minidumps,
+                FilterStartTime = now.AddDays(-Investigation.LookBackDays)
+            };
+            var lone = new HashSet<DateTime>(CrashCatalog.BlueScreensWithoutEvent(all).Select(e => e.Timestamp));
+            return CrashCatalog.Build(all).Where(e => e.Event != null || (CrashCatalog.IsOwnBlueScreen(e.Dump, all.FilterStartTime) && lone.Contains(e.Dump.CrashTime))).ToList();
         }
 
         /// <summary>Fills the counters from <see cref="EventsAndLoneDumps"/> (all but <see cref="GpuHangCount"/>, which has no event in the list).</summary>

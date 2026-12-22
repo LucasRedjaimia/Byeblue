@@ -14,7 +14,7 @@ namespace WinCrashDoctor
     /// In-app navigation commands ("nav:…") shared by the health quick actions
     /// and the tray alerts. A nav: command never reaches the shell (Process.Start).
     /// <list type="bullet">
-    /// <item>nav:home · nav:crashes · nav:hardware · nav:conflicts · nav:system · nav:drivers · nav:fixes · nav:tools · nav:settings</item>
+    /// <item>nav:home · nav:investigation · nav:crashes · nav:hardware · nav:conflicts · nav:system · nav:drivers · nav:fixes · nav:tools · nav:settings</item>
     /// <item>nav:fixes:&lt;fixId&gt;: the fix card, made visible, scrolled into view and highlighted (<see cref="OpenFix"/>)</item>
     /// <item>nav:crash:&lt;key&gt;: that crash in Crashs (<see cref="OpenCrash"/>)</item>
     /// </list>
@@ -64,6 +64,7 @@ namespace WinCrashDoctor
             switch (head)
             {
                 case "home": SwitchTab(TabHome); return true;
+                case "investigation": SwitchTab(TabInvestigation); return true;
                 case "crashes": SwitchTab(TabCrashes); return true;
                 case "crash":
                     if (string.IsNullOrEmpty(arg)) return false;

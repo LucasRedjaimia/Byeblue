@@ -33,6 +33,9 @@ namespace WinCrashDoctor
 
         public bool IsEnabled { get; private set; }
 
+        /// <summary>Something crashed and the PC keeps running. Called on a thread-pool thread, before any notification.</summary>
+        public Action CrashSeen;
+
         /// <summary>Create on the UI thread (the dispatcher is captured here).</summary>
         public TraySentinel(Action onOpen, Action onRescan, Action onExit, Action<string> onNavigate = null)
         {
@@ -230,7 +233,9 @@ namespace WinCrashDoctor
                 if (_disposed || e.EventRecord == null) return;
                 CrashEventItem crash;
                 using (e.EventRecord) crash = DiagnosticsEngine.ReadAppCrash(e.EventRecord, false);
-                if (crash != null) _dispatcher.BeginInvoke(new Action(() => ShowAppCrash(crash)));
+                if (crash == null) return;
+                if (CrashSeen != null) CrashSeen();
+                _dispatcher.BeginInvoke(new Action(() => ShowAppCrash(crash)));
             }
             catch (Exception ex) { Log.Warn(ex); }
         }
@@ -269,6 +274,7 @@ namespace WinCrashDoctor
                 string title = "";
                 string msg = "";
                 LiveAlert kind = Classify(prov, id);
+                if (kind != LiveAlert.None && kind != LiveAlert.Whea && CrashSeen != null) CrashSeen(); // corrected hardware errors can come by the hundreds
 
                 switch (kind)
                 {

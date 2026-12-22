@@ -39,6 +39,7 @@ namespace WinCrashDoctor
                     return Localizer.F("engine.diagnostics_engine.app_crash_title", Event.Source, Dump.ProvenModule());
                 if (Event != null) return Localizer.T(Event.SummaryFr, Event.SummaryEn);
                 if (Dump == null) return "";
+                if (CrashCatalog.IsKernel(Dump)) return Localizer.CategoryName(CrashCategory.BSOD); // "System" says nothing to the reader
                 string who = !string.IsNullOrEmpty(Dump.ProcessName) ? Dump.ProcessName : Dump.FileName;
                 return Localizer.S("crash_catalog.crash_dump") + who;
             }
@@ -200,7 +201,6 @@ namespace WinCrashDoctor
             return d != null && d.DumpType != null && d.DumpType.IndexOf("Kernel", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        /// <summary>Fix ids most likely to address this crash, best first.</summary>
         /// <summary>Stop code of the crash, from the decoded dump or the event's code (0 when unknown).</summary>
         public static uint StopCode(CrashEntry e)
         {
@@ -240,6 +240,18 @@ namespace WinCrashDoctor
             return ev != null && string.Equals(ev.CodeOrId, "stornvme 129", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool IsGraphicsDriver(string module)
+        {
+            return new[] { "nvlddmkm", "amdkmdag", "atikmdag", "igdkmd", "dxgkrnl" }.Any(module.Contains);
+        }
+
+        /// <summary>Blue screen that comes from the graphics card or its driver: stop code, or module named by the dump.</summary>
+        public static bool IsGpuCrash(CrashEntry e)
+        {
+            return GpuStopCodes.Contains(StopCode(e) & ~0x10000000u) || (e.Dump != null && IsGraphicsDriver(e.Dump.ProvenModule().ToLowerInvariant()));
+        }
+
+        /// <summary>Fix ids most likely to address this crash, best first.</summary>
         public static List<string> RelatedFixIds(CrashEntry e)
         {
             var ids = new List<string>();
@@ -249,8 +261,7 @@ namespace WinCrashDoctor
             // and "50" / "1a" also matched unrelated codes such as 0x150 or 0x11A.
             uint stop = StopCode(e);
             string module = (e.Dump != null ? e.Dump.ProvenModule() : "").ToLowerInvariant();
-            bool gpuCode = GpuStopCodes.Contains(stop)
-                           || module.Contains("nvlddmkm") || module.Contains("amdkmdag") || module.Contains("atikmdag") || module.Contains("igdkmd") || module.Contains("dxgkrnl");
+            bool gpuCode = GpuStopCodes.Contains(stop) || IsGraphicsDriver(module);
             bool storageCode = StorageStopCodes.Contains(stop) || module.Contains("stornvme") || module.Contains("storport");
 
             switch (e.Category)

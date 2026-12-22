@@ -76,6 +76,28 @@ namespace WinCrashDoctor
             expect("Après l'analyse : boutons du résumé affichés", _heroButtons.Visibility == Visibility.Visible);
             await Settle();
 
+            // ---- Focus ring: for the keyboard only, a click must not leave one
+            SwitchTab(0);
+            await Settle();
+            Activate();
+            var ringOn = _navButtons[0];
+            ringOn.Focus();
+            await Settle();
+            var ring = ringOn.Template.FindName("Focus", ringOn) as Border;
+            if (ring == null || !ringOn.IsKeyboardFocused) sb.AppendLine("[SKIP] Contour de focus : la fenêtre n'a pas le clavier");
+            else
+            {
+                var source = PresentationSource.FromVisual(this);
+                Action click = () => ringOn.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseDownEvent });
+                Action tab = () => ringOn.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, source, 0, System.Windows.Input.Key.Tab) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+                click();
+                bool clicked = ring.Visibility == Visibility.Visible;
+                tab();
+                bool tabbed = ring.Visibility == Visibility.Visible;
+                click();
+                expect("Contour de focus : absent après un clic, présent au clavier", !clicked && tabbed && ring.Visibility != Visibility.Visible);
+            }
+
             // ---- Stability chart: the tooltip sits over the hovered day's point and follows it
             SwitchTab(0);
             await Settle();
@@ -206,13 +228,13 @@ namespace WinCrashDoctor
 
             // ---- Keyboard shortcuts
             SwitchTab(TabHome);
-            bool used = HandleShortcut(Key.D3, ModifierKeys.Control);
-            expect("Ctrl+3 ouvre Matériel", used && _activeTab == TabHardware);
-            used = HandleShortcut(Key.NumPad6, ModifierKeys.Control);
-            expect("Ctrl+6 (pavé numérique) ouvre Paramètres", used && _activeTab == TabSettings);
-            expect("Ctrl+7 n'est pas utilisé", !HandleShortcut(Key.D7, ModifierKeys.Control) && _activeTab == TabSettings);
+            bool used = HandleShortcut(Key.D4, ModifierKeys.Control);
+            expect("Ctrl+4 ouvre Matériel", used && _activeTab == TabHardware);
+            used = HandleShortcut(Key.NumPad7, ModifierKeys.Control);
+            expect("Ctrl+7 (pavé numérique) ouvre Paramètres", used && _activeTab == TabSettings);
+            expect("Ctrl+8 n'est pas utilisé", !HandleShortcut(Key.D8, ModifierKeys.Control) && _activeTab == TabSettings);
             expect("Alt+1 n'est pas utilisé", !HandleShortcut(Key.D1, ModifierKeys.Alt));
-            HandleShortcut(Key.D2, ModifierKeys.Control);
+            HandleShortcut(Key.D3, ModifierKeys.Control);
             await Settle();
 
             // ---- Yes / No questions: named buttons, default answer focused, Yes / No / Escape give the right answer

@@ -4,7 +4,7 @@ using System.Windows.Input;
 namespace WinCrashDoctor
 {
     /// <summary>
-    /// Window-wide keyboard shortcuts: Ctrl+1…6 open the sidebar sections, F5 runs a new scan, Esc closes the
+    /// Window-wide keyboard shortcuts: Ctrl+1…7 open the sidebar sections, F5 runs a new scan, Esc closes the
     /// crash detail panel. Handled on the bubbling KeyDown, so a control that uses the key first (an open
     /// drop-down list on Esc, a text box) keeps it.
     /// </summary>
@@ -33,7 +33,7 @@ namespace WinCrashDoctor
             if (mods == ModifierKeys.Control)
             {
                 int tab = -1;
-                if (key >= Key.D1 && key <= Key.D6) tab = key - Key.D1;
+                if (key >= Key.D1 && key <= Key.D7) tab = key - Key.D1;
                 else if (key >= Key.NumPad1 && key <= Key.NumPad7) tab = key - Key.NumPad1;
                 if (tab >= 0 && tab < NavCount)
                 {

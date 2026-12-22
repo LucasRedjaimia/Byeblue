@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace WinCrashDoctor
+{
+    /// <summary>Checks of the investigation on invented histories (part of --detect-selftest).</summary>
+    internal static class InvestigationSelfTest
+    {
+        private static readonly DateTime Now = new DateTime(2026, 12, 20, 20, 0, 0);
+
+        private static DateTime Day(double daysAgo) { return Now.AddDays(-daysAgo); }
+
+        private static CrashEntry Crash(CrashCategory c, double daysAgo, string code)
+        {
+            return new CrashEntry { Event = new CrashEventItem { Timestamp = Day(daysAgo), Category = c, Source = "test", CodeOrId = code } };
+        }
+
+        private static CrashEntry[] Gpu(params double[] daysAgo) { return daysAgo.Select(d => Crash(CrashCategory.GpuDriver, d, "Event 153")).ToArray(); }
+
+        private static RegistryFixItem Fix(string id, FixStatus s) { return new RegistryFixItem { Id = id, Title = id, Status = s }; }
+
+        private static JournalEntry Applied(string id, double daysAgo, double? undoneDaysAgo = null)
+        {
+            return new JournalEntry { Id = id, FixId = id, Op = id + "_apply", Ok = true, Time = Day(daysAgo), RevertedAt = undoneDaysAgo.HasValue ? Day(undoneDaysAgo.Value) : (DateTime?)null };
+        }
+
+        private static Investigation Case(CrashEntry[] crashes, RegistryFixItem[] fixes, JournalEntry[] journal, params double[] boots)
+        {
+            return Investigation.Build(crashes, fixes, null, journal, boots.Select(Day), Day(200), Now);
+        }
+
+        internal static void Checks(Action<string, bool> expect)
+        {
+            // ---- Statistics
+            expect("enquête : deux crashs ou un seul, jamais de résultat", Investigation.GoalDays(1, 10) == null && Investigation.GoalDays(2, 10) == null);
+            int? goal = Investigation.GoalDays(5, 20);
+            expect("enquête : l'objectif est le premier jour sous 1 chance sur 20", goal.HasValue
+                && Investigation.CalmByChance(5, 20, goal.Value) <= Investigation.Doubt && Investigation.CalmByChance(5, 20, goal.Value - 1) > Investigation.Doubt);
+            expect("enquête : plus de deux mois d'attente, pas d'objectif", Investigation.GoalDays(3, 60) == null);
+            expect("enquête : aucun jour calme, aucune conclusion", Investigation.CalmByChance(8, 20, 0) == 1);
+
+            // ---- What opens a case
+            var fixes = new[] { Fix("mpo", FixStatus.Recommended), Fix("shader_cache", FixStatus.Info), Fix("wu_driver_lock", FixStatus.Optional) };
+            expect("enquête : rien sans crash", Case(new CrashEntry[0], fixes, null).Phase == InvestigationPhase.None);
+            expect("enquête : un incident GPU isolé ne suffit pas", Case(Gpu(5), fixes, null).Phase == InvestigationPhase.None);
+            expect("enquête : un seul écran bleu suffit", Case(new[] { Crash(CrashCategory.BSOD, 3, "0x00000116") }, fixes, null).Family == "gpu");
+            expect("enquête : une application qui plante n'ouvre rien", Case(new[] { Crash(CrashCategory.AppCrash, 3, "x"), Crash(CrashCategory.AppCrash, 2, "x") }, fixes, null).Phase == InvestigationPhase.None);
+            expect("enquête : erreurs matérielles corrigées ignorées", Case(new[] { Crash(CrashCategory.HardwareWhea, 3, "WHEA 17"), Crash(CrashCategory.HardwareWhea, 2, "WHEA 17") }, fixes, null).Phase == InvestigationPhase.None);
+
+            var inv = Case(Gpu(30, 29.99, 20, 10).Concat(new[] { Crash(CrashCategory.UnexpectedReboot, 5, "Event 41") }).ToArray(), fixes, null);
+            expect("enquête : même famille suivie, deux événements dans l'heure = un crash", inv.Family == "gpu" && inv.Crashes.Count == 3 && inv.OtherCrashes == 1);
+            expect("enquête : première piste proposée, le verrou de pilote n'est pas un essai", inv.Phase == InvestigationPhase.Open && inv.Next.Fix.Id == "mpo" && inv.Leads.Count == 2);
+            var withHags = new[] { Fix("hags", FixStatus.Applied) };
+            expect("enquête : HAGS, piste sur AMD seulement", Investigation.Build(Gpu(20, 10), withHags, new HardwareSummary { HasNvidiaGpu = true }, null, null, Day(200), Now).Leads.Count == 0
+                && Investigation.Build(Gpu(20, 10), withHags, new HardwareSummary { HasAmdGpu = true }, null, null, Day(200), Now).Leads.Count == 1);
+            expect("enquête : journal assez ancien, premier crash connu", inv.FirstIsKnown);
+            expect("enquête : journal trop court, premier crash incertain", !Investigation.Build(Gpu(30, 20, 10), fixes, null, null, null, Day(31), Now).FirstIsKnown);
+            expect("enquête : dump plus ancien que le journal, compté", Investigation.Build(Gpu(30, 20, 10), fixes, null, null, null, Day(15), Now).Crashes.Count == 3);
+            expect("enquête : pas de réglage connu, aucune piste", Case(new[] { Crash(CrashCategory.UnexpectedReboot, 5, "Event 41") }, fixes, null).Phase == InvestigationPhase.NoLead);
+            expect("enquête : deux mois sans crash ni essai, terminée", Case(Gpu(100, 90, 80), fixes, null).Phase == InvestigationPhase.None);
+
+            // ---- A trial
+            var on = new[] { Fix("mpo", FixStatus.Applied), Fix("shader_cache", FixStatus.Info) };
+            var crashes = Gpu(40, 36, 33, 30, 26, 22);
+            inv = Case(crashes, on, new[] { Applied("mpo", 20) }, 60, 21);
+            expect("enquête : pas de redémarrage depuis, l'essai attend", inv.Phase == InvestigationPhase.AwaitingRestart && inv.Leads[0].State == LeadState.AwaitingRestart);
+            inv = Case(crashes, on, new[] { Applied("mpo", 20) }, 60, 21, 3);
+            expect("enquête : l'essai part du redémarrage, pas du clic", inv.Phase == InvestigationPhase.Running && inv.CalmDays == 3 && inv.DaysLeft > 0);
+            inv = Case(crashes, on, new[] { Applied("mpo", 20) }, 60, 21, 19);
+            expect("enquête : calme assez long, « a probablement marché »", inv.Phase == InvestigationPhase.Worked && !inv.TrialUnderWay && inv.Chance <= Investigation.Doubt && inv.Leads[0].State == LeadState.Worked);
+            inv = Case(Gpu(24, 22), on, new[] { Applied("mpo", 20) }, 60, 21, 19);
+            expect("enquête : deux crashs seulement, jamais de verdict", inv.Phase == InvestigationPhase.Running && inv.DaysLeft == null);
+
+            inv = Case(crashes.Concat(Gpu(8)).ToArray(), on, new[] { Applied("mpo", 20) }, 60, 21, 19);
+            expect("enquête : nouveau crash pendant l'essai, piste suivante", inv.Phase == InvestigationPhase.Open && inv.Leads[0].State == LeadState.NotEnough && inv.Next.Fix.Id == "shader_cache");
+
+            // A blue screen is logged after the restart that follows it: with the fix waiting for that very restart, it came before.
+            var blue = new[] { Crash(CrashCategory.BSOD, 40, "0x00000116"), Crash(CrashCategory.BSOD, 30, "0x00000116"), Crash(CrashCategory.BSOD, 10 - 2.0 / 1440, "0x00000116") };
+            inv = Case(blue, on, new[] { Applied("mpo", 11) }, 60, 10);
+            expect("enquête : écran bleu noté après le redémarrage, compté avant l'essai", inv.Phase == InvestigationPhase.Running && inv.Leads[0].State == LeadState.Running);
+
+            inv = Case(crashes, new[] { Fix("mpo", FixStatus.Recommended), on[1] }, new[] { Applied("mpo", 20, 15) }, 60, 21, 19);
+            expect("enquête : essai annulé, plus rien en test", inv.Current == null && inv.Leads[0].State == LeadState.Undone);
+            inv = Case(crashes, new[] { Fix("mpo", FixStatus.Recommended), on[1] }, new[] { Applied("mpo", 20) }, 60, 21, 19);
+            expect("enquête : réglage remis par Windows, aucun résultat annoncé", inv.Phase != InvestigationPhase.Worked && inv.Leads[0].State == LeadState.Undone);
+            inv = Case(crashes, on, new[] { Applied("mpo", 5), Applied("shader_cache", 4) }, 60, 3);
+            expect("enquête : deux correctifs sans crash entre eux, un seul essai", inv.Trials.Count == 1 && inv.Current.FixIds.Count == 2);
+            inv = Case(crashes, on, new[] { Applied("mpo", 50) }, 60);
+            expect("enquête : réglage posé avant le premier crash, déjà actif", inv.Trials.Count == 0 && inv.Leads[0].State == LeadState.AlreadyActive);
+
+            string forum = Case(crashes.Concat(Gpu(8)).ToArray(), on, new[] { Applied("mpo", 20) }, 60, 21, 19).ForumLines();
+            expect("enquête : résumé pour forum avec dates et essai", forum.Contains("7 crash(es)") && forum.Contains("`mpo`") && forum.Contains("crashed again"));
+
+            // ---- What changed before
+            Func<string, double, SystemChange> change = (n, d) => new SystemChange { Name = n, Date = Day(d) };
+            var picked = SystemChanges.Pick(new[]
+            {
+                change("NVIDIA Graphics Driver 581.57", 31), change("nvidia graphics driver 581.57 ", 31.05), change("9NBLGGH4NNS1-Microsoft.App", 32),
+                change("Security Intelligence Update KB2267602", 32), change("Microsoft Visual C++ 2022", 33), change("2026-11 Cumulative Update KB5070000", 35), change("Too old", 70), change("After", 5)
+            }, Day(60), Day(30));
+            expect("enquête : changements filtrés, sans doublon, le plus proche d'abord", picked.Count == 2 && picked[0].Name.StartsWith("NVIDIA") && picked[1].Name.Contains("KB5070000"));
+        }
+    }
+}

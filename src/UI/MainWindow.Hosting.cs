@@ -276,6 +276,10 @@ namespace WinCrashDoctor
         {
             switch (name)
             {
+                case "investigation-bottom":
+                    var isv = _pageInvestigation.Children.OfType<ScrollViewer>().First();
+                    isv.UpdateLayout(); isv.ScrollToEnd();
+                    break;
                 case "crashes-guide": SwitchCrashSubTab(true); break;
                 case "crashes-list": SwitchCrashSubTab(false); break;
                 case "tools-report": SwitchToolsSubTab(1); break;

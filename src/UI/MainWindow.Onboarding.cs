@@ -224,7 +224,8 @@ namespace WinCrashDoctor
         private void OnUserSwitchedTab(int tabIdx)
         {
             if (_onboardingActive || _appSettings == null || !_appSettings.HasCompletedTour) return;
-            string id = "tab" + tabIdx;
+            // Saved by number before the Investigation came second: the others keep the number users already have on disk.
+            string id = tabIdx == TabInvestigation ? "investigation" : "tab" + (tabIdx > TabInvestigation ? tabIdx - 1 : tabIdx);
             var seen = new HashSet<string>((_appSettings.SeenTips ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
             if (seen.Contains(id)) return;
 
@@ -240,6 +241,8 @@ namespace WinCrashDoctor
         {
             switch (tabIdx)
             {
+                case TabInvestigation:
+                    return Localizer.S("investigation.tip");
                 case TabCrashes:
                     return Localizer.S("onboarding.tip_click_a_crash_to_open");
                 case TabHardware:
