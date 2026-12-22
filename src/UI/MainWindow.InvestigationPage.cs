@@ -243,7 +243,7 @@ namespace WinCrashDoctor
                     title = failed ? Localizer.S("investigation.crashed_again") + Localizer.DayMonth(inv.Crashes[inv.Crashes.Count - 1])
                         : left > 0 ? Localizer.P("investigation.leads_title", left) : Localizer.S("investigation.no_lead_title");
                     body = (failed ? Localizer.F("investigation.not_enough", tried) + " " : "")
-                        + Localizer.S(left > 0 ? "investigation.leads_body" : "investigation.no_lead_body");
+                        + Localizer.S(left > 1 ? "investigation.leads_body" : left == 1 ? "investigation.one_lead_body" : "investigation.no_lead_body");
                     return;
             }
             if (trial.FixIds.Count > 1) body += " " + Localizer.S("investigation.together");

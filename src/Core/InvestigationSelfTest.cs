@@ -25,6 +25,9 @@ namespace WinCrashDoctor
             return new JournalEntry { Id = id, FixId = id, Op = id + "_apply", Ok = true, Time = Day(daysAgo), RevertedAt = undoneDaysAgo.HasValue ? Day(undoneDaysAgo.Value) : (DateTime?)null };
         }
 
+        /// <summary>A crash that repeats, with these settings left to try (interface self-test).</summary>
+        internal static Investigation WithLeads(params string[] ids) { return Case(Gpu(40, 36, 33, 30), ids.Select(id => Fix(id, FixStatus.Recommended)).ToArray(), new JournalEntry[0]); }
+
         private static Investigation Case(CrashEntry[] crashes, RegistryFixItem[] fixes, JournalEntry[] journal, params double[] boots)
         {
             return Investigation.Build(crashes, fixes, null, journal, boots.Select(Day), Day(200), Now);

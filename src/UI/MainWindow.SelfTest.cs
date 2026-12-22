@@ -184,6 +184,12 @@ namespace WinCrashDoctor
             }
             else sb.AppendLine("[SKIP] Courbe GPU : pas de MSI Afterburner avec une carte NVIDIA sur ce PC");
 
+            // ---- Investigation: "one by one" only when there are several leads
+            string caseTitle, oneLead, twoLeads;
+            InvestigationTexts(InvestigationSelfTest.WithLeads("mpo"), out caseTitle, out oneLead);
+            InvestigationTexts(InvestigationSelfTest.WithLeads("mpo", "shader_cache"), out caseTitle, out twoLeads);
+            expect("Enquête : une seule piste, pas de « une par une »", oneLead == Localizer.S("investigation.one_lead_body") && twoLeads == Localizer.S("investigation.leads_body") && oneLead != twoLeads);
+
             // ---- Sentinel notifications
             var turns = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
             DateTime t0 = DateTime.UtcNow;
