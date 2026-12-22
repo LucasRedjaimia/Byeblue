@@ -333,14 +333,14 @@ namespace WinCrashDoctor
             _heroBody.Text = res.DiagnosisBody;
             _heroBody.ToolTip = res.DiagnosisBody;
 
-            // Primary action: apply what is recommended, otherwise validate stability.
+            // Primary action: apply what is recommended, otherwise look at the hardware.
             _homeRecommended = (res.Fixes ?? new List<RegistryFixItem>())
                 .Where(f => f.Status == FixStatus.Recommended && (!_onlyHardwareRelevantFixes || f.IsApplicableTo(res.Hardware)))
                 .ToList();
             int n = _homeRecommended.Count;
             _btnHeroPrimary.Content = n > 0
                 ? Localizer.P("home.apply_fixes_button", n)
-                : Localizer.S("home.run_a_stress_test");
+                : Localizer.S("home.check_my_hardware");
 
             _homeFocusCrash = _crashEntries.FirstOrDefault(c => (now - c.Time).TotalDays <= Stability.WindowDays && Stability.IsSevere(c.Category))
                               ?? _crashEntries.FirstOrDefault(c => (now - c.Time).TotalDays <= Stability.WindowDays);
@@ -449,8 +449,7 @@ namespace WinCrashDoctor
                 OnApplyAllRecommendedClick(sender, e);
             else
             {
-                SwitchTab(TabHardware);
-                SwitchHealthSubTab(2);
+                OpenHardwareSub(0);
             }
         }
 

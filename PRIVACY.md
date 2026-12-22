@@ -30,7 +30,7 @@ If you connect Byeblue to an AI client (Claude Desktop, Claude Code, Gemini CLI,
 
 ## Changes to your PC
 
-Fixes and optimisations are applied only when you ask for them. A connected AI client can request a fix, but nothing changes until you click Yes on screen. Changes are recorded in Tools › History.
+Fixes are applied only when you ask for them. A connected AI client can request a fix, but nothing changes until you click Yes on screen. Changes are recorded in Tools › History.
 
 ## Remove Byeblue
 

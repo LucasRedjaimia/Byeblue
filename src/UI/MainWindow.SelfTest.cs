@@ -167,7 +167,7 @@ namespace WinCrashDoctor
                 CollectNameless(this, nameless, "tab" + tab, seen);
             }
             SwitchTab(TabHardware);
-            for (int sub = 1; sub <= 3; sub++) // conflicts, stress test, drivers
+            for (int sub = 1; sub <= 3; sub++) // conflicts, system, drivers
             {
                 SwitchHealthSubTab(sub);
                 await Settle();
@@ -185,9 +185,9 @@ namespace WinCrashDoctor
             SwitchTab(TabHome);
             bool used = HandleShortcut(Key.D3, ModifierKeys.Control);
             expect("Ctrl+3 ouvre Matériel", used && _activeTab == TabHardware);
-            used = HandleShortcut(Key.NumPad7, ModifierKeys.Control);
-            expect("Ctrl+7 (pavé numérique) ouvre Paramètres", used && _activeTab == TabSettings);
-            expect("Ctrl+8 n'est pas utilisé", !HandleShortcut(Key.D8, ModifierKeys.Control) && _activeTab == TabSettings);
+            used = HandleShortcut(Key.NumPad6, ModifierKeys.Control);
+            expect("Ctrl+6 (pavé numérique) ouvre Paramètres", used && _activeTab == TabSettings);
+            expect("Ctrl+7 n'est pas utilisé", !HandleShortcut(Key.D7, ModifierKeys.Control) && _activeTab == TabSettings);
             expect("Alt+1 n'est pas utilisé", !HandleShortcut(Key.D1, ModifierKeys.Alt));
             HandleShortcut(Key.D2, ModifierKeys.Control);
             await Settle();

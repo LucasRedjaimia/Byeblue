@@ -3,18 +3,27 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using WinCrashDoctor.Stress;
+using WinCrashDoctor.Components;
 
 namespace WinCrashDoctor
 {
-    /// <summary>Stability test › System information (CPU, memory modules, board / BIOS, graphics, drives, Windows).</summary>
+    /// <summary>Hardware › System: the PC's components (CPU, memory modules, board / BIOS, graphics, drives, Windows).</summary>
     public partial class MainWindow
     {
+        private FrameworkElement _sysInfoView;
         private List<SysInfoSection> _sysInfo;
         private bool _sysInfoLoading;
         private StackPanel _sysColLeft, _sysColRight;
         private Button _btnSysRefresh, _btnSysCopy;
         private TextBlock _lblSysStatus;
+
+        private void HostSysInfoInHardware()
+        {
+            _sysInfoView = BuildSysInfoView();
+            _sysInfoView.Visibility = Visibility.Collapsed;
+            Grid.SetRow(_sysInfoView, 1);
+            _pageHealth.Children.Add(_sysInfoView);
+        }
 
         private FrameworkElement BuildSysInfoView()
         {
@@ -61,7 +70,7 @@ namespace WinCrashDoctor
             _btnSysRefresh.Content = Localizer.S("sysinfo.refresh");
             _btnSysCopy.Content = Localizer.S("sysinfo.copy");
             // Labels are collected in the display language: read again after a language change.
-            if (_sysInfo != null) { _sysInfo = null; if (_stressView == StressViewSys && _pageStress.IsVisible) EnsureSysInfo(); }
+            if (_sysInfo != null) { _sysInfo = null; if (_sysInfoView.IsVisible) EnsureSysInfo(); }
         }
 
         private void EnsureSysInfo()
@@ -87,7 +96,7 @@ namespace WinCrashDoctor
             for (int i = 0; i < _sysInfo.Count; i++)
             {
                 SysInfoSection s = _sysInfo[i];
-                Border card = StressCard(new Thickness(0, 0, 0, 12), new Thickness(16, 12, 16, 12));
+                Border card = MakeCard(new Thickness(16, 12, 16, 12), new Thickness(0, 0, 0, 12));
                 var st = new StackPanel();
                 st.Children.Add(ResFg(new TextBlock { Text = s.Title, FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) }, "TextPrimary"));
                 var g = new Grid();

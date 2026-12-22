@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32;
 
-namespace WinCrashDoctor.Stress
+namespace WinCrashDoctor.Components
 {
     public sealed class SysInfoSection
     {
@@ -20,7 +20,7 @@ namespace WinCrashDoctor.Stress
     }
 
     /// <summary>
-    /// System information for the stability test page and its report: CPU (topology, caches, instruction sets,
+    /// The PC's components for Hardware › System: CPU (topology, caches, instruction sets,
     /// microcode), memory modules, motherboard / BIOS / Secure Boot, graphics cards (with their real video memory),
     /// drives and Windows. Read-only, no driver needed, every probe is best effort.
     /// </summary>
@@ -82,6 +82,33 @@ namespace WinCrashDoctor.Stress
 
         private static string L(string key) { return Localizer.S(key); }
 
+        // ==================== Sizes ====================
+        private static string Gb(double bytes) { return (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.0", Localizer.Culture) + " " + L("sysinfo.gb"); }
+        private static string Size(double bytes) { return bytes < (1L << 30) ? (bytes / (1024.0 * 1024.0)).ToString("N0", Localizer.Culture) + " " + L("sysinfo.mb") : Gb(bytes); }
+        /// <summary>Sizes below 1 MB in KB (cache sizes), otherwise <see cref="Size"/>.</summary>
+        private static string SmallSize(double bytes) { return bytes < (1L << 20) ? (bytes / 1024.0).ToString("N0", Localizer.Culture) + " " + L("sysinfo.kb") : Size(bytes); }
+
+        // ==================== Memory status ====================
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORYSTATUSEX
+        {
+            public uint dwLength, dwMemoryLoad;
+            public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);
+
+        private static MEMORYSTATUSEX MemoryStatus()
+        {
+            var m = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX)) };
+            return GlobalMemoryStatusEx(ref m) ? m : new MEMORYSTATUSEX();
+        }
+
+        private static ulong TotalPhys { get { return MemoryStatus().ullTotalPhys; } }
+        private static ulong AvailablePhys { get { return MemoryStatus().ullAvailPhys; } }
+
         // ==================== CPU ====================
         private static SysInfoSection Cpu()
         {
@@ -106,17 +133,17 @@ namespace WinCrashDoctor.Stress
                 try { virt = p["VirtualizationFirmwareEnabled"]; } catch { }
                 if (virt is bool) s.Add(L("sysinfo.virtualization"), (bool)virt ? L("sysinfo.enabled") : L("sysinfo.disabled"));
             }
-            s.Add(L("sysinfo.cores_threads"), StressPlanner.PhysicalCores + " / " + Environment.ProcessorCount
+            s.Add(L("sysinfo.cores_threads"), Topology.Cores.Count + " / " + Environment.ProcessorCount
                                      + (Topology.Hybrid ? " (" + Topology.HybridLabel + ")" : ""));
-            s.Add(L("sysinfo.caches"), "L1d " + StressText.SmallSize(Topology.L1) + " · L2 " + StressText.SmallSize(Topology.L2)
-                               + (Topology.HasL3 ? " · L3 " + StressText.Size(Topology.L3) : ""));
+            s.Add(L("sysinfo.caches"), "L1d " + SmallSize(Topology.L1) + " · L2 " + SmallSize(Topology.L2)
+                               + (Topology.HasL3 ? " · L3 " + Size(Topology.L3) : ""));
             var isa = new List<string>();
             if (IsProcessorFeaturePresent(37)) isa.Add("SSE4.1");
             if (IsProcessorFeaturePresent(38)) isa.Add("SSE4.2");
             if (IsProcessorFeaturePresent(39)) isa.Add("AVX");
             if (IsProcessorFeaturePresent(40)) isa.Add("AVX2");
             if (IsProcessorFeaturePresent(41)) isa.Add("AVX-512");
-            s.Add(L("sysinfo.instructions"), string.Join(", ", isa) + " · " + L("sysinfo.used_by_tests") + " " + CpuWork.SimdLabel);
+            s.Add(L("sysinfo.instructions"), string.Join(", ", isa));
             try
             {
                 using (var k = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0"))
@@ -156,7 +183,7 @@ namespace WinCrashDoctor.Stress
         private static SysInfoSection Memory()
         {
             var s = new SysInfoSection { Title = L("sysinfo.memory") };
-            s.Add(L("sysinfo.installed"), StressText.Gb(Native.TotalPhys()) + " · " + L("sysinfo.free") + " " + StressText.Gb(Native.AvailablePhys()));
+            s.Add(L("sysinfo.installed"), Gb(TotalPhys) + " · " + L("sysinfo.free") + " " + Gb(AvailablePhys));
             List<ManagementObject> mods = Query("SELECT BankLabel, DeviceLocator, Manufacturer, PartNumber, Capacity, Speed, ConfiguredClockSpeed, SMBIOSMemoryType, ConfiguredVoltage FROM Win32_PhysicalMemory").ToList();
             long slots = Query("SELECT MemoryDevices FROM Win32_PhysicalMemoryArray").Sum(m => Num(m, "MemoryDevices"));
             if (mods.Count > 0) s.Add(L("sysinfo.slots"), mods.Count + (slots > 0 ? " / " + slots : ""));
@@ -171,7 +198,7 @@ namespace WinCrashDoctor.Stress
                 string id = ((make == null || make.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase) || make == "0000" ? "" : make + " ") + (pn ?? "")).Trim();
                 if (id.Length > 0) parts.Add(id);
                 long cap = Num(m, "Capacity");
-                if (cap > 0) parts.Add(StressText.Gb(cap));
+                if (cap > 0) parts.Add(Gb(cap));
                 string t = MemType(Num(m, "SMBIOSMemoryType"));
                 if (t != null) parts.Add(t);
                 long rated = Num(m, "Speed"), conf = Num(m, "ConfiguredClockSpeed");
@@ -230,7 +257,7 @@ namespace WinCrashDoctor.Stress
                 var parts = new List<string>();
                 long mem;
                 if (!vram.TryGetValue(name, out mem)) mem = Num(g, "AdapterRAM");
-                if (mem > 0) parts.Add(StressText.Gb(mem) + " VRAM");
+                if (mem > 0) parts.Add(Gb(mem) + " VRAM");
                 string drv = Str(g, "DriverVersion");
                 if (drv != null) parts.Add(L("sysinfo.driver") + " " + drv);
                 string dd = Str(g, "DriverDate");
@@ -283,7 +310,7 @@ namespace WinCrashDoctor.Stress
             {
                 var parts = new List<string>();
                 long size = Num(d, "Size");
-                if (size > 0) parts.Add(StressText.Gb(size));
+                if (size > 0) parts.Add(Gb(size));
                 long media = Num(d, "MediaType"), bus = Num(d, "BusType");
                 string busName = bus == 17 ? "NVMe" : bus == 11 ? "SATA" : bus == 7 ? "USB" : bus == 8 ? "RAID" : bus == 10 ? "SAS" : null;
                 string mediaName = media == 4 ? "SSD" : media == 3 ? "HDD" : media == 5 ? "SCM" : null;
@@ -336,7 +363,6 @@ namespace WinCrashDoctor.Stress
             ManagementObject plan = Query("SELECT ElementName FROM Win32_PowerPlan WHERE IsActive = TRUE", @"\\.\root\cimv2\power").FirstOrDefault();
             if (plan != null) s.Add(L("sysinfo.power_plan"), Str(plan, "ElementName"));
             s.Add(L("sysinfo.admin"), Elevation.IsAdministrator() ? L("sysinfo.yes") : L("sysinfo.no"));
-            s.Add("PawnIO", CpuTempReader.PawnIoInstalled ? L("sysinfo.installed_driver") : L("sysinfo.not_installed"));
             return s;
         }
     }

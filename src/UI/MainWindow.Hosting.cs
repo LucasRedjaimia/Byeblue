@@ -7,7 +7,7 @@ namespace WinCrashDoctor
 {
     /// <summary>
     /// v6 information architecture: re-hosts blocks built by the legacy page builders
-    /// (stress test → Hardware, report → Tools) so their logic stays untouched.
+    /// (drivers → Hardware, report → Tools) so their logic stays untouched.
     /// </summary>
     public partial class MainWindow
     {
@@ -15,16 +15,6 @@ namespace WinCrashDoctor
         private Button _btnToolsSubWindows;
         private Button _btnToolsSubReport;
         private int _toolsSubTab;
-
-        /// <summary>The stress test becomes the third sub-view of Hardware; its own page header is dropped.</summary>
-        private void HostStressInHardware()
-        {
-            var stressHeader = _lblStressTitle.Parent as FrameworkElement;
-            if (stressHeader != null) stressHeader.Visibility = Visibility.Collapsed;
-            _pageStress.Visibility = Visibility.Collapsed;
-            Grid.SetRow(_pageStress, 1);
-            _pageHealth.Children.Add(_pageStress);
-        }
 
         // ==================== HARDWARE › DRIVERS ====================
         private ScrollViewer _svHealthDrivers;
@@ -44,7 +34,7 @@ namespace WinCrashDoctor
             _btnHealthSubDrivers = CreateFlatButton("", "BgCard", "TextSecondary", "BorderCard", new Thickness(12, 6, 12, 6), 12);
             _btnHealthSubDrivers.Margin = new Thickness(0, 0, 6, 0);
             _btnHealthSubDrivers.Click += (s, e) => SwitchHealthSubTab(3);
-            if (seg != null) seg.Children.Insert(Math.Max(0, seg.Children.IndexOf(_btnHealthSubStress)), _btnHealthSubDrivers);
+            if (seg != null) seg.Children.Insert(Math.Max(0, seg.Children.IndexOf(_btnHealthSubSys)), _btnHealthSubDrivers);
 
             _svHealthDrivers = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Visibility = Visibility.Collapsed };
             StackPanel wrap = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
@@ -291,14 +281,9 @@ namespace WinCrashDoctor
                 case "tools-report": SwitchToolsSubTab(1); break;
                 case "tools-windows": SwitchToolsSubTab(0); break;
                 case "tools-history": SwitchToolsSubTab(2); break;
-                case "optimize-apps": SwitchOptimizeSub(1); break;
-                case "optimize-startup": SwitchOptimizeSub(2); break;
-                case "optimize-clean": SwitchOptimizeSub(3); break;
-                case "optimize-storage": SwitchOptimizeSub(OptSubStorage); break;
                 case "gpu-curve-bottom":
                     if (_svHealthCurve != null) { _svHealthCurve.UpdateLayout(); _svHealthCurve.ScrollToEnd(); }
                     break;
-                case "optimize-myths": SwitchOptimizeSub(5); break;
                 case "conflicts-bottom":
                     SwitchHealthSubTab(1);
                     _svHealthConf.UpdateLayout();

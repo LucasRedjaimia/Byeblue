@@ -1412,7 +1412,7 @@ namespace WinCrashDoctor
         /// <summary>Operations that write to HKLM / services / power plan and therefore need elevation.</summary>
         public static bool OpNeedsAdmin(string opName)
         {
-            return Detection.RiskyDrivers.IsOp(opName) || opName == "crashdump_apply" || Optimize.OptOps.NeedsAdmin(opName) ||
+            return Detection.RiskyDrivers.IsOp(opName) || opName == "crashdump_apply" ||
                    opName == "mpo_apply" || opName == "mpo_restore" ||
                                   opName == "dwm_alt_tab_apply" || opName == "dwm_alt_tab_restore" ||
                                   opName == "nic_powersave_apply" || opName == "nic_powersave_restore" ||
@@ -1469,8 +1469,6 @@ namespace WinCrashDoctor
                 {
                     BackupManager.EnsureInitialSnapshotSaved();
                 }
-                if (Optimize.OptOps.IsOp(opName))
-                    return Optimize.OptOps.Execute(opName, out messageFr, out messageEn);
                 if (Detection.RiskyDrivers.IsOp(opName))
                     return Detection.RiskyDrivers.Execute(opName, out messageFr, out messageEn);
                 if (opName == "crashdump_apply")

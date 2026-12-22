@@ -153,15 +153,15 @@ namespace WinCrashDoctor
         }
 
         /// <summary>
-        /// Downloads and checks the new exe, swaps it in place of this one and restarts. Refused while a change or a
-        /// stress test runs (restarting would cut it). On failure the current version stays, with the reason and the
+        /// Downloads and checks the new exe, swaps it in place of this one and restarts. Refused while a change
+        /// runs (restarting would cut it). On failure the current version stays, with the reason and the
         /// download page as a fallback.
         /// </summary>
         private async Task InstallShownUpdateAsync()
         {
             UpdateInfo u = _shownUpdate;
             if (u == null || _updateInstalling) return;
-            if (_fixInProgress || _stressRunner.IsRunning)
+            if (_fixInProgress)
             {
                 SetUpdateStatus(Localizer.S("self_update.busy"), "WarnFg");
                 return;
@@ -287,7 +287,7 @@ namespace WinCrashDoctor
             {
                 Version = new Version(UpdateChecker.CurrentVersion.Major, UpdateChecker.CurrentVersion.Minor + 1, 0),
                 PublishedAt = DateTime.Now,
-                Notes = "## What's new\n- **Optimise** tab: settings, apps, startup and cleanup\n- CPU temperature during the stress test\n\n## Fixes\n- The HMB advice no longer shows outside Windows 11 24H2\n- \"It's already the latest version\" button on the BIOS warning",
+                Notes = "## What's new\n- **System** tab: every component of the PC on one page\n- Clearer explanations for memory blue screens\n\n## Fixes\n- The HMB advice no longer shows outside Windows 11 24H2\n- \"It's already the latest version\" button on the BIOS warning",
                 DownloadUrl = UpdateChecker.RepoUrl + "/releases/latest",
                 PageUrl = UpdateChecker.RepoUrl + "/releases/latest",
                 // Installable from the app, so the card shows its real button ("Update to x"), the longest one.

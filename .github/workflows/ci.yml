@@ -27,7 +27,7 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # NuGet packages (Anthropic SDK, LibreHardwareMonitor, Costura…) restored from cache instead of downloaded.
+      # NuGet packages (Anthropic SDK, Costura…) restored from cache instead of downloaded.
       - uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
@@ -55,12 +55,9 @@ jobs:
             @{ Name = 'parse';    Args = @('--parse-selftest',    'reports/parse.txt') },
             @{ Name = 'detect';   Args = @('--detect-selftest',   'reports/detect.txt') },
             @{ Name = 'update';   Args = @('--update-selftest',   'reports/update.txt') },
-            @{ Name = 'optimize'; Args = @('--optimize-selftest', 'reports/optimize.txt') },
+            @{ Name = 'undo';     Args = @('--undo-selftest',     'reports/undo.txt') },
             # Opens the real window: contrast, accessible names, keyboard shortcuts, UI Automation patterns.
-            @{ Name = 'ui';       Args = @('--ui-selftest',       'reports/ui.txt') },
-            # No GPU / OpenCL on the runner: the GPU stages would be reported as skipped, not passed.
-            # cpuopts and ramopts (about 3 min of real load) are left to local runs: --stress-selftest out.txt cpuopts,ramopts
-            @{ Name = 'stress';   Args = @('--stress-selftest',   'reports/stress.txt', 'cpu,linpack,ram,monitor,sensors,disk') }
+            @{ Name = 'ui';       Args = @('--ui-selftest',       'reports/ui.txt') }
           )
           function Start-SelfTest($t) {
             $argList = $t.Args | ForEach-Object { if ($_ -like 'reports/*') { (Join-Path $PWD $_) } else { $_ } }

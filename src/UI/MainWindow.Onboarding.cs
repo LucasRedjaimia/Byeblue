@@ -244,7 +244,7 @@ namespace WinCrashDoctor
                 case TabCrashes:
                     return Localizer.S("onboarding.tip_click_a_crash_to_open");
                 case TabHardware:
-                    return Localizer.S("onboarding.tip_the_stability_test_tab_checks");
+                    return Localizer.S("onboarding.tip_the_system_tab_lists");
                 case TabFixes:
                     return Localizer.S("onboarding.tip_the_registry_is_backed_up");
                 case TabTools:

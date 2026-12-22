@@ -17,7 +17,7 @@ namespace WinCrashDoctor
 {
     public partial class MainWindow : Window
     {
-        private int _healthSubTab = 0; // 0 = Hardware & BIOS, 1 = Conflicts & Drivers, 2 = Minidumps (.dmp)
+        private int _healthSubTab = 0; // 0 = Hardware & BIOS, 1 = Conflicts & Drivers, 2 = System (components), 3 = Drivers, 4 = GPU curve
         private List<DiskSmartInfo> _cachedAdminSmart;
 
         // Page 1 Controls (Health, Conflicts & Minidumps)
@@ -26,7 +26,7 @@ namespace WinCrashDoctor
         private TextBlock _lblHealthSub;
         private Button _btnHealthSubHw;
         private Button _btnHealthSubConf;
-        private Button _btnHealthSubStress;
+        private Button _btnHealthSubSys;
 
         // Sub 0: Hardware & BIOS
         private ScrollViewer _svHealthHw;
@@ -158,13 +158,13 @@ namespace WinCrashDoctor
             _btnHealthSubConf.Margin = new Thickness(0, 0, 6, 0);
             _btnHealthSubConf.Click += (s, e) => SwitchHealthSubTab(1);
 
-            _btnHealthSubStress = CreateFlatButton("", "BgCard", "TextSecondary", "BorderCard", new Thickness(12, 6, 12, 6), 12.2);
-            _btnHealthSubStress.FontWeight = FontWeights.SemiBold;
-            _btnHealthSubStress.Click += (s, e) => SwitchHealthSubTab(2);
+            _btnHealthSubSys = CreateFlatButton("", "BgCard", "TextSecondary", "BorderCard", new Thickness(12, 6, 12, 6), 12.2);
+            _btnHealthSubSys.FontWeight = FontWeights.SemiBold;
+            _btnHealthSubSys.Click += (s, e) => SwitchHealthSubTab(2);
 
             seg.Children.Add(_btnHealthSubHw);
             seg.Children.Add(_btnHealthSubConf);
-            seg.Children.Add(_btnHealthSubStress);
+            seg.Children.Add(_btnHealthSubSys);
             Grid.SetColumn(seg, 1);
             hdr.Children.Add(seg);
             Grid.SetRow(hdr, 0);
@@ -225,17 +225,18 @@ namespace WinCrashDoctor
             _healthSubTab = sub;
             _svHealthHw.Visibility = (sub == 0) ? Visibility.Visible : Visibility.Collapsed;
             _svHealthConf.Visibility = (sub == 1) ? Visibility.Visible : Visibility.Collapsed;
-            _pageStress.Visibility = (sub == 2) ? Visibility.Visible : Visibility.Collapsed;
+            _sysInfoView.Visibility = (sub == 2) ? Visibility.Visible : Visibility.Collapsed;
             if (_svHealthDrivers != null) _svHealthDrivers.Visibility = (sub == 3) ? Visibility.Visible : Visibility.Collapsed;
             if (_btnHealthSubDrivers != null) StyleTogglePill(_btnHealthSubDrivers, sub == 3);
             if (_svHealthCurve != null) _svHealthCurve.Visibility = (sub == HealthSubGpuCurve) ? Visibility.Visible : Visibility.Collapsed;
             if (_btnHealthSubCurve != null) StyleTogglePill(_btnHealthSubCurve, sub == HealthSubGpuCurve);
-            FrameworkElement[] views = { _svHealthHw, _svHealthConf, _pageStress, _svHealthDrivers, _svHealthCurve };
+            if (sub == 2) EnsureSysInfo();
+            FrameworkElement[] views = { _svHealthHw, _svHealthConf, _sysInfoView, _svHealthDrivers, _svHealthCurve };
             AnimatePageIn(views[Math.Max(0, Math.Min(views.Length - 1, sub))] ?? _svHealthHw);
 
             StyleTogglePill(_btnHealthSubHw, sub == 0);
             StyleTogglePill(_btnHealthSubConf, sub == 1);
-            StyleTogglePill(_btnHealthSubStress, sub == 2);
+            StyleTogglePill(_btnHealthSubSys, sub == 2);
         }
 
         private void RefreshHealthPageLabels()
@@ -248,7 +249,7 @@ namespace WinCrashDoctor
             _btnHealthSubHw.Content = Localizer.S("health.hardware_bios");
             _btnHealthSubConf.Content = Localizer.S("health.conflicts_drivers");
 
-            _btnHealthSubStress.Content = Localizer.S("health.stability_test");
+            _btnHealthSubSys.Content = Localizer.S("sysinfo.tab");
 
             _lblHwAdminHint.Text = Localizer.S("health.unlock_deep_nvme_smart_telemetry_tempera");
 

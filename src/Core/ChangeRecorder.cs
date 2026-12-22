@@ -226,8 +226,8 @@ namespace WinCrashDoctor
                             done++;
                             break;
                         case "recycle":
-                            // Optimiser › Storage: back from the Recycle Bin, checked again (this account's bin, matching path).
-                            string recycleWhy = WinCrashDoctor.Optimize.OptSpace.RestoreRecycled(c);
+                            // Former Optimise › Storage: back from the Recycle Bin, checked again (this account's bin, matching path).
+                            string recycleWhy = RetiredFeatures.RestoreRecycled(c);
                             if (recycleWhy != null) { error = c.FilePath + " (" + recycleWhy + ")"; continue; }
                             done++;
                             break;
@@ -291,7 +291,7 @@ namespace WinCrashDoctor
             return AllowedRegistryPrefixes.Any(p => keyPath.Equals(p, StringComparison.OrdinalIgnoreCase)
                                                      || keyPath.StartsWith(p + "\\", StringComparison.OrdinalIgnoreCase))
                 || Detection.RiskyDrivers.IsRevertableKey(keyPath) // only services that load a catalog driver
-                || Optimize.OptOps.IsAllowedKey(keyPath);                // Optimiser settings and startup approvals
+                || RetiredFeatures.IsRevertableKey(keyPath);         // settings of the former Optimise page
         }
 
         /// <summary>Settings files a fix may rewrite (Discord settings, Chromium "Local State"): an undo targets nothing else.</summary>
