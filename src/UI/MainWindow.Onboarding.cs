@@ -44,20 +44,20 @@ namespace WinCrashDoctor
             Border card = ResBorder(ResBg(new Border
             {
                 Width = 520,
-                CornerRadius = new CornerRadius(18),
+                CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(32, 30, 32, 24),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                Effect = new DropShadowEffect { BlurRadius = 48, ShadowDepth = 14, Direction = 270, Opacity = 0.4, Color = Colors.Black }
-            }, "BgCard"), "BorderStrong");
+                Effect = new DropShadowEffect { BlurRadius = 48, ShadowDepth = 14, Direction = 270, Opacity = 0.22, Color = Colors.Black }
+            }, "ToastBg"), "BorderCard");
 
             StackPanel sp = new StackPanel();
             _onbIllustration = new Border { Height = 88, Margin = new Thickness(0, 0, 0, 22) };
             sp.Children.Add(_onbIllustration);
 
             _lblOnbKicker = ResFg(new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold }, "AccentText");
-            _lblOnbTitle = ResFg(new TextBlock { FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 10) }, "TextPrimary");
+            _lblOnbTitle = ResFg(new TextBlock { FontSize = 20, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 10) }, "TextPrimary");
             _lblOnbBody = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, LineHeight = 21, MinHeight = 84 }, "TextSecondary");
             sp.Children.Add(_lblOnbKicker);
             sp.Children.Add(_lblOnbTitle);
@@ -72,7 +72,7 @@ namespace WinCrashDoctor
             foot.Children.Add(_onbDots);
 
             StackPanel btns = new StackPanel { Orientation = Orientation.Horizontal };
-            _btnOnbSkip = CreateFlatButton("", "BgCard", "TextSecondary", "BgCard", new Thickness(12, 7, 12, 7), 13);
+            _btnOnbSkip = CreateFlatButton("", "Clear", "TextSecondary", "Clear", new Thickness(12, 7, 12, 7), 13);
             _btnOnbSkip.BorderThickness = new Thickness(0);
             _btnOnbSkip.Click += (s, e) => EndOnboarding();
             _btnOnbBack = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(14, 7, 14, 7), 13);
@@ -202,8 +202,7 @@ namespace WinCrashDoctor
             foreach (var g in glyphs)
             {
                 Border tile = MakeIconTile(g, "AccentSoftBg", "AccentText", 56);
-                tile.CornerRadius = new CornerRadius(16);
-                ((TextBlock)tile.Child).FontSize = 22;
+                ((TextBlock)tile.Child).HorizontalAlignment = HorizontalAlignment.Left;
                 tile.Margin = new Thickness(0, 0, 12, 0);
                 sp.Children.Add(tile);
             }
@@ -212,12 +211,12 @@ namespace WinCrashDoctor
 
         private UIElement IllustrationScore()
         {
-            Grid g = new Grid { Width = 84, Height = 84, HorizontalAlignment = HorizontalAlignment.Left };
-            ScoreRing ring = new ScoreRing { Value = 86, StrokeWidth = 8 };
-            ring.SetResourceReference(ScoreRing.TrackBrushProperty, "BgSubtle");
-            ring.SetResourceReference(ScoreRing.FillBrushProperty, "SuccessFg");
-            g.Children.Add(ring);
-            g.Children.Add(ResFg(new TextBlock { Text = "86", FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary"));
+            // The home page's 30-day strip, in small
+            StackPanel g = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
+            int[] score = { 100, 100, 100, 100, 62, 70, 77, 84, 91, 97, 100, 100, 74, 82, 89, 95, 100, 100, 100, 100 };
+            for (int i = 0; i < score.Length; i++)
+                g.Children.Add(ResBg(new Border { Width = 6, Height = 72 * score[i] / 100.0, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Bottom },
+                    i == 4 ? "DangerFg" : i == 12 ? "WarnFg" : "BorderStrong"));
             return g;
         }
 

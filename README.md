@@ -18,7 +18,7 @@ Byeblue was called **Dump Finder** up to version 6.
 
 ## What it does
 
-- **Explains crashes.** It reads the Windows event logs and crash dumps, names the driver or component involved and lists its common causes.
+- **Explains crashes.** It reads the Windows event logs and crash dumps, explains the crash in plain words and names the driver involved when the dump shows it. Otherwise it says so, or gives a lead marked as such.
 - **Checks the hardware.** BIOS, memory, graphics card, SSDs and drivers known to cause problems.
 - **Applies fixes.** Well-known Windows settings that stabilise a PC, all reversible.
 
@@ -67,7 +67,7 @@ Windows releases are not signed yet; an application to SignPath Foundation is be
 
 ## Features in detail
 
-- **Crashes**: reads the Windows event logs and crash dumps (minidumps), identifies the driver or component involved and explains its common causes.
+- **Crashes**: reads the Windows event logs and crash dumps (minidumps), and explains them in plain words. The faulting driver is named only when the dump shows it; otherwise it is marked as a possible lead, or as not identified. If WinDbg is installed, its analysis can be run from the crash details and takes precedence over Byeblue's own reading.
 - **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Byeblue never writes the curve.
 - **System**: the components of the PC on one page, ready to copy: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
 - **Fixes**: well-known Windows settings that stabilise a PC (TDR, MPO, NVMe SSD HMB…), all reversible.

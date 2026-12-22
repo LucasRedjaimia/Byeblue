@@ -62,85 +62,120 @@ namespace WinCrashDoctor
                 ApplyTitleBarTheme(win, IsDark);
                 return;
             }
+            // Windows 11 palette: neutral greys, translucent layers over the acrylic window, one accent.
+            // BgShell is the solid window colour when Windows gives no transparency; ToastBg is for opaque flyouts.
             if (dark)
             {
-                // Dark palette: cool blue-greys, blue brand, coral reserved for faults.
-                r["BgShell"]       = Hex("#0E1118"); // window backdrop when Mica is unavailable
-                r["BgWindow"]      = Hex("#0A0C12"); // content canvas
-                r["BgSidebar"]     = Hex("#0E1118");
-                r["BgCard"]        = Hex("#141821");
-                r["BgSubtle"]      = Hex("#1C212D");
-                r["BgInput"]       = Hex("#10131B");
-                r["BorderCard"]    = Hex("#222836");
-                r["BorderStrong"]  = Hex("#323A4D");
-
-                r["TextPrimary"]   = Hex("#F0F3F9");
-                r["TextSecondary"] = Hex("#A3ABBC");
-                r["TextMuted"]     = Hex("#8A93A8"); // ≥ 4.5:1 on every dark surface (BgSubtle included)
-
-                r["Accent"]        = Hex("#2A66F0"); // white button text 5:1
-                r["AccentSoftBg"]  = Hex("#14264D");
-                r["AccentText"]    = Hex("#86ADFF");
-                r["OnAccent"]      = Hex("#FFFFFF");
-
-                r["SuccessFg"]     = Hex("#3DD68C");
-                r["SuccessSoftBg"] = Hex("#0E2A1E");
-                r["SuccessBorder"] = Hex("#1A5A3D");
-
-                r["WarnFg"]        = Hex("#F5B544");
-                r["WarnSoftBg"]    = Hex("#2C2210");
-                r["WarnBorder"]    = Hex("#6B4E14");
-
-                r["DangerFg"]      = Hex("#FF7A6E");
-                r["DangerSoftBg"]  = Hex("#33161A");
-                r["DangerBorder"]  = Hex("#7A2A30");
-
+                r["BgShell"]       = Hex("#202020");
+                r["BgLayer"]       = Hex("#263A3A3A");
+                r["BgCard"]        = Hex("#0DFFFFFF");
+                r["BgSubtle"]      = Hex("#0FFFFFFF");
+                r["BgInput"]       = Hex("#0FFFFFFF");
+                r["BorderCard"]    = Hex("#17FFFFFF");
+                r["BorderStrong"]  = Hex("#33FFFFFF");
+                r["TextPrimary"]   = Hex("#FFFFFF");
+                r["TextSecondary"] = Hex("#D2D2D2");
+                r["TextMuted"]     = Hex("#BDBDBD");
+                r["Accent"]        = Hex("#60CDFF");
+                r["AccentSoftBg"]  = Hex("#14FFFFFF");
+                r["AccentText"]    = Hex("#99EBFF");
+                r["OnAccent"]      = Hex("#000000");
+                r["SuccessFg"]     = Hex("#6CCB5F");
+                r["SuccessSoftBg"] = Hex("#393D1B");
+                r["SuccessBorder"] = Hex("#17FFFFFF");
+                r["WarnFg"]        = Hex("#FCD15B");
+                r["WarnSoftBg"]    = Hex("#433519");
+                r["WarnBorder"]    = Hex("#17FFFFFF");
+                r["DangerFg"]      = Hex("#FF99A4");
+                r["DangerSoftBg"]  = Hex("#442726");
+                r["DangerBorder"]  = Hex("#17FFFFFF");
                 r["HoverOverlay"]  = Hex("#0FFFFFFF");
-                r["PressOverlay"]  = Hex("#1AFFFFFF");
-                r["FocusRing"]     = Hex("#86ADFF");
-                r["ToastBg"]       = Hex("#1C212D");
-                r["ScrimBg"]       = Hex("#9904060A");
+                r["PressOverlay"]  = Hex("#0AFFFFFF");
+                r["FocusRing"]     = Hex("#FFFFFF");
+                r["ToastBg"]       = Hex("#2C2C2C");
+                r["ScrimBg"]       = Hex("#66000000");
             }
             else
             {
-                r["BgShell"]       = Hex("#ECF0F7");
-                r["BgWindow"]      = Hex("#F7F9FC");
-                r["BgSidebar"]     = Hex("#ECF0F7");
-                r["BgCard"]        = Hex("#FFFFFF");
-                r["BgSubtle"]      = Hex("#EEF2F9");
-                r["BgInput"]       = Hex("#FAFBFD");
-                r["BorderCard"]    = Hex("#DFE5EF");
-                r["BorderStrong"]  = Hex("#C5CEDF");
-
-                r["TextPrimary"]   = Hex("#10151F");
-                r["TextSecondary"] = Hex("#4C566A");
-                r["TextMuted"]     = Hex("#5C667B"); // ≥ 4.5:1 on BgShell / BgSubtle
-
-                r["Accent"]        = Hex("#1F5AE8");
-                r["AccentSoftBg"]  = Hex("#E4EDFF");
-                r["AccentText"]    = Hex("#1548C4");
+                r["BgShell"]       = Hex("#F3F3F3");
+                r["BgLayer"]       = Hex("#40FFFFFF");
+                r["BgCard"]        = Hex("#B3FFFFFF");
+                r["BgSubtle"]      = Hex("#0A000000");
+                r["BgInput"]       = Hex("#B3FFFFFF");
+                r["BorderCard"]    = Hex("#12000000");
+                r["BorderStrong"]  = Hex("#2B000000");
+                r["TextPrimary"]   = Hex("#1B1B1B");
+                r["TextSecondary"] = Hex("#545454");
+                r["TextMuted"]     = Hex("#5A5A5A");
+                r["Accent"]        = Hex("#005FB8");
+                r["AccentSoftBg"]  = Hex("#0F000000");
+                r["AccentText"]    = Hex("#003E92");
                 r["OnAccent"]      = Hex("#FFFFFF");
-
-                r["SuccessFg"]     = Hex("#0B7A4C");
-                r["SuccessSoftBg"] = Hex("#E9F8F0");
-                r["SuccessBorder"] = Hex("#B5E6CD");
-
-                r["WarnFg"]        = Hex("#955800");
-                r["WarnSoftBg"]    = Hex("#FFF6E5");
-                r["WarnBorder"]    = Hex("#F2D08A");
-
-                r["DangerFg"]      = Hex("#C0302A");
-                r["DangerSoftBg"]  = Hex("#FDEEEC");
-                r["DangerBorder"]  = Hex("#F5C4BF");
-
-                r["HoverOverlay"]  = Hex("#0A10151F");
-                r["PressOverlay"]  = Hex("#1410151F");
-                r["FocusRing"]     = Hex("#1F5AE8");
-                r["ToastBg"]       = Hex("#FFFFFF");
-                r["ScrimBg"]       = Hex("#6610151F");
+                r["SuccessFg"]     = Hex("#0F6B0F");
+                r["SuccessSoftBg"] = Hex("#DFF6DD");
+                r["SuccessBorder"] = Hex("#12000000");
+                r["WarnFg"]        = Hex("#8A5000");
+                r["WarnSoftBg"]    = Hex("#FFF4CE");
+                r["WarnBorder"]    = Hex("#12000000");
+                r["DangerFg"]      = Hex("#B3261A");
+                r["DangerSoftBg"]  = Hex("#FDE7E9");
+                r["DangerBorder"]  = Hex("#12000000");
+                r["HoverOverlay"]  = Hex("#0A000000");
+                r["PressOverlay"]  = Hex("#12000000");
+                r["FocusRing"]     = Hex("#1B1B1B");
+                r["ToastBg"]       = Hex("#F9F9F9");
+                r["ScrimBg"]       = Hex("#4D000000");
             }
+            UseWindowsAccent(r, dark);
+            r["Clear"] = Brushes.Transparent;
+            r["Grain"] = MakeGrain(dark, VisualTreeHelper.GetDpi(win).DpiScaleX);
 
             ApplyTitleBarTheme(win, dark);
+        }
+
+        /// <summary>
+        /// Accent colour chosen in Windows (Settings › Personalisation › Colours), in the shades Windows itself uses:
+        /// the app's blue stays when it cannot be read, or when a shade would make text hard to read.
+        /// </summary>
+        private static void UseWindowsAccent(ResourceDictionary r, bool dark)
+        {
+            try
+            {
+                byte[] p;
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent"))
+                    p = key == null ? null : key.GetValue("AccentPalette") as byte[];
+                if (p == null || p.Length < 28) return; // light 3, 2, 1, base, dark 1, 2, 3: 4 bytes each
+                Func<int, Color> shade = i => Color.FromRgb(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]);
+                Color fill = shade(dark ? 1 : 4), text = shade(dark ? 0 : 5);
+                Color onFill = ((SolidColorBrush)r["OnAccent"]).Color, window = ((SolidColorBrush)r["BgShell"]).Color;
+                if (MainWindow.Contrast(onFill, fill) < 4.5 || MainWindow.Contrast(text, window) < 5.5) return;
+                r["Accent"] = Frozen(new SolidColorBrush(fill));
+                r["AccentText"] = Frozen(new SolidColorBrush(text));
+            }
+            catch (Exception ex) { Log.Warn(ex); }
+        }
+
+        /// <summary>
+        /// Fine film grain laid over the window material, behind the content. Generated (same tile every time) rather
+        /// than shipped as an image, one grain per physical pixel whatever the display scaling.
+        /// </summary>
+        private static Brush MakeGrain(bool dark, double scale)
+        {
+            const int n = 256;
+            var px = new byte[n * n * 4];
+            var rnd = new Random(8);
+            for (int i = 0; i < px.Length; i += 4)
+            {
+                bool white = rnd.Next(2) == 0;
+                px[i] = px[i + 1] = px[i + 2] = (byte)(white ? 255 : 0);
+                px[i + 3] = (byte)rnd.Next(dark == white ? 6 : 13); // the tone close to the background needs more to show
+            }
+            var tile = System.Windows.Media.Imaging.BitmapSource.Create(n, n, 96, 96, PixelFormats.Bgra32, null, px, n * 4);
+            tile.Freeze();
+            double side = n / Math.Max(1, scale);
+            var b = new ImageBrush(tile) { TileMode = TileMode.Tile, Viewport = new Rect(0, 0, side, side), ViewportUnits = BrushMappingMode.Absolute, Stretch = Stretch.Fill };
+            b.Freeze();
+            return b;
         }
 
         /// <summary>Capture harness only (--high-contrast): use the contrast palette with the current system colours.</summary>
@@ -160,7 +195,7 @@ namespace WinCrashDoctor
             Brush highlight = SystemColors.HighlightBrush, onHighlight = SystemColors.HighlightTextBrush;
             Brush link = SystemColors.HotTrackBrush, button = SystemColors.ControlBrush;
 
-            r["BgShell"] = window; r["BgWindow"] = window; r["BgSidebar"] = window; r["BgCard"] = window;
+            r["BgShell"] = window; r["BgLayer"] = window; r["Grain"] = Brushes.Transparent; r["Clear"] = window; r["BgCard"] = window;
             r["BgSubtle"] = button; r["BgInput"] = window;
             r["BorderCard"] = text; r["BorderStrong"] = text;
 
@@ -192,7 +227,7 @@ namespace WinCrashDoctor
         {
             try
             {
-                // Dark caption attribute + Mica / solid backdrop (no-op until the HWND exists).
+                // Dark caption attribute + acrylic / solid backdrop (no-op until the HWND exists).
                 WindowShell.ApplyBackdrop(win);
             }
             catch (Exception ex) { Log.Warn(ex); }

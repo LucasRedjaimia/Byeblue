@@ -87,6 +87,7 @@ nav .go{min-height:44px;padding:0 18px;font-size:16px}
 .step p{color:var(--soft);margin:8px 0 28px}
 .step div{margin-top:auto;aspect-ratio:1340/540;overflow:hidden;border-radius:14px 14px 0 0;background:#0A0C12;box-shadow:0 0 0 1px #323A4D}
 .step img{width:100%}
+.step:last-child{grid-column:1/-1}
 
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
 dl{margin:40px 0 0}

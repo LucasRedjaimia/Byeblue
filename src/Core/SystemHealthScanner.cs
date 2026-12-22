@@ -128,13 +128,14 @@ namespace WinCrashDoctor
                 {
                     CategoryTag = ramCat,
                     Title = ramTitle,
-                    ValueSummary = string.Format("{0} GB ({1}x) @ {2} MT/s  •  {3} {4}", gb, sticks, cfgSpeed, vendor, partNum).Trim(),
+                    ValueSummary = string.Format("{0} GB ({1}x){2}  •  {3} {4}", gb, sticks, cfgSpeed > 0 ? " @ " + cfgSpeed + " MT/s" : "", vendor, partNum).Trim(),
                     Detail = xmpDisabled
                         ? (hw.HasAmdCpu
                             ? Localizer.F("system_health_scanner.your_memory_sticks_are_running_at", partNum, cfgSpeed, ratedSpeed)
                             : Localizer.F("system_health_scanner.your_memory_sticks_are_running_at_2", partNum, cfgSpeed, ratedSpeed))
-                        : Localizer.F("system_health_scanner.memory_frequency_is_optimal_mt_s", cfgSpeed),
-                    Level = xmpDisabled ? HealthLevel.Warning : HealthLevel.Good,
+                        : cfgSpeed > 0 ? Localizer.F("system_health_scanner.memory_frequency_is_optimal_mt_s", cfgSpeed)
+                                       : Localizer.S("system_health_scanner.memory_speed_not_reported"),
+                    Level = xmpDisabled ? HealthLevel.Warning : cfgSpeed > 0 ? HealthLevel.Good : HealthLevel.Info,
                     GuideTitle = ramGuideTitle,
                     GuideSteps = ramGuideSteps,
                     QuickActionLabel = Localizer.S("win_tools.windows_memory_diagnostic_mdsched"),

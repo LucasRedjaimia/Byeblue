@@ -91,7 +91,7 @@ namespace WinCrashDoctor
             ScanResult res = Scan();
             var crashes = CrashCatalog.Build(res);
             DateTime now = DateTime.Now;
-            var window = res.Events.Where(ev => (now - ev.Timestamp).TotalDays <= Stability.WindowDays).ToList();
+            var window = res.EventsAndLoneDumps().Where(ev => (now - ev.Timestamp).TotalDays <= Stability.WindowDays).ToList();
             int own = Stability.Score(window, now);
             double? win = Reliability.Latest(res.Reliability);
             var data = new ReportData

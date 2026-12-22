@@ -34,7 +34,7 @@ namespace WinCrashDoctor
             StackPanel ts = new StackPanel();
             _lblHistTrendTitle = MakeSectionTitle();
             ts.Children.Add(_lblHistTrendTitle);
-            _lblHistTrendSummary = ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) }, "TextSecondary");
+            _lblHistTrendSummary = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) }, "TextSecondary");
             ts.Children.Add(_lblHistTrendSummary);
             _histSpark = new Canvas { Height = 56, ClipToBounds = true, Margin = new Thickness(0, 0, 0, 8) };
             _histSpark.SizeChanged += (s, e) => DrawHistorySpark();
@@ -49,7 +49,7 @@ namespace WinCrashDoctor
             StackPanel js = new StackPanel();
             _lblHistJournalTitle = MakeSectionTitle();
             js.Children.Add(_lblHistJournalTitle);
-            _lblHistJournalHint = ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8) }, "TextSecondary");
+            _lblHistJournalHint = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8) }, "TextSecondary");
             js.Children.Add(_lblHistJournalHint);
             _journalList = new StackPanel();
             js.Children.Add(_journalList);
@@ -72,6 +72,7 @@ namespace WinCrashDoctor
             if (fixesBar != null)
             {
                 Button journal = CreateFlatButton(Localizer.S("history.journal"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(12, 6, 12, 6), 12);
+                journal.Height = 32;
                 journal.Margin = new Thickness(0, 0, 8, 0);
                 journal.VerticalAlignment = VerticalAlignment.Center;
                 journal.ToolTip = Localizer.S("history.every_change_dump_finder_made_undoable");
@@ -105,7 +106,7 @@ namespace WinCrashDoctor
                 RenderCrashList();
             }
 
-            var window = (res.Events ?? new List<CrashEventItem>()).Where(e => (now - e.Timestamp).TotalDays <= Stability.WindowDays).ToList();
+            var window = res.EventsAndLoneDumps().Where(e => (now - e.Timestamp).TotalDays <= Stability.WindowDays).ToList();
             if (res.EventLogUnreadable) { RenderHistoryTrend(); return; } // a score without the event logs means nothing
             History.AddScan(new ScanRecord
             {
@@ -222,13 +223,13 @@ namespace WinCrashDoctor
                 !j.Ok ? "DangerFg" : reverted ? "TextSecondary" : "SuccessFg"));
 
             StackPanel t = new StackPanel { Margin = new Thickness(12, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-            t.Children.Add(ResFg(new TextBlock { Text = j.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
+            t.Children.Add(ResFg(new TextBlock { Text = j.Title, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
             int n = j.Changes != null ? j.Changes.Count : 0;
             string sub = j.Time.ToString("g", CultureInfo.CurrentUICulture) + "  ·  "
                 + (j.Ok ? Localizer.F("history.value_s_changed", n) : Localizer.Render(j.Message));
             if (reverted)
                 sub += "  ·  " + Localizer.S("history.undone_on") + j.RevertedAt.Value.ToString("g", CultureInfo.CurrentUICulture);
-            t.Children.Add(ResFg(new TextBlock { Text = sub, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
+            t.Children.Add(ResFg(new TextBlock { Text = sub, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
             if (n > 0)
             {
                 t.ToolTip = string.Join("\n", j.Changes.Select(c => "• " + c.Describe()));

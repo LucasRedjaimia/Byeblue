@@ -9,7 +9,7 @@ using Microsoft.Win32;
 namespace WinCrashDoctor
 {
     /// <summary>
-    /// Custom window chrome: content extends into the title bar, Windows 11 Mica backdrop
+    /// Custom window chrome: content extends into the title bar, Windows 11 acrylic backdrop
     /// when available (22H2+), rounded corners, and a solid fallback everywhere else.
     /// Caption buttons are drawn by the app (see TitleBar).
     /// </summary>
@@ -46,12 +46,30 @@ namespace WinCrashDoctor
         public static bool IsWindows11 { get { return WindowsBuild >= 22000; } }
 
         /// <summary>DWMWA_SYSTEMBACKDROP_TYPE is official from 22H2 (22621).</summary>
-        public static bool MicaSupported
+        public static bool AcrylicSupported
         {
-            get { return !ForceSolidBackground && WindowsBuild >= 22621 && SystemParameters.HighContrast == false; }
+            get { return !ForceSolidBackground && WindowsBuild >= 22621 && !SystemParameters.HighContrast && TransparencyOn; }
         }
 
-        public static bool UsingMica { get; private set; }
+        /// <summary>
+        /// "Transparency effects" of the Windows settings, on a PC with graphics acceleration. Without either, Windows
+        /// replaces the acrylic with a flat mid-grey: the app's own window colour looks better.
+        /// </summary>
+        private static bool TransparencyOn
+        {
+            get
+            {
+                if (System.Windows.Media.RenderCapability.Tier >> 16 == 0) return false;
+                try
+                {
+                    using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                        return k == null || Convert.ToInt32(k.GetValue("EnableTransparency", 1)) != 0;
+                }
+                catch (Exception ex) { Log.Warn(ex); return true; }
+            }
+        }
+
+        public static bool UsingAcrylic { get; private set; }
 
         /// <summary>
         /// With an extended glass frame DWM always paints the real caption buttons (which also gives
@@ -63,7 +81,7 @@ namespace WinCrashDoctor
         /// <summary>Installs WindowChrome. Call before the window is shown.</summary>
         public static void Install(Window win)
         {
-            NativeCaptionButtons = MicaSupported;
+            NativeCaptionButtons = AcrylicSupported;
             var chrome = new WindowChrome
             {
                 CaptionHeight = TitleBarHeight,
@@ -95,7 +113,7 @@ namespace WinCrashDoctor
             UpdateMaximizedPadding(win);
         }
 
-        /// <summary>(Re)applies Mica or the solid fallback, e.g. after a theme switch.</summary>
+        /// <summary>(Re)applies the acrylic or the solid fallback, e.g. after a theme switch.</summary>
         public static void ApplyBackdrop(Window win)
         {
             IntPtr hwnd = new WindowInteropHelper(win).Handle;
@@ -108,8 +126,8 @@ namespace WinCrashDoctor
                     DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, ref useDark, sizeof(int));
             }
 
-            bool mica = false;
-            if (MicaSupported && hwnd != IntPtr.Zero)
+            bool acrylic = false;
+            if (AcrylicSupported && hwnd != IntPtr.Zero)
             {
                 try
                 {
@@ -120,18 +138,18 @@ namespace WinCrashDoctor
                     var margins = new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
                     DwmExtendFrameIntoClientArea(hwnd, ref margins);
 
-                    int backdrop = DWMSBT_MAINWINDOW;
-                    mica = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int)) == 0;
+                    int backdrop = DWMSBT_TRANSIENTWINDOW;
+                    acrylic = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int)) == 0;
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn(ex, "Mica");
-                    mica = false;
+                    Log.Warn(ex, "Acrylic");
+                    acrylic = false;
                 }
             }
 
-            UsingMica = mica;
-            if (mica)
+            UsingAcrylic = acrylic;
+            if (acrylic)
                 win.Background = Brushes.Transparent;
             else
                 win.SetResourceReference(Window.BackgroundProperty, "BgShell");
@@ -162,7 +180,7 @@ namespace WinCrashDoctor
             try
             {
                 // Hide the native title text and icon only: the system menu (Alt+Space) and,
-                // in Mica mode, the native caption buttons stay.
+                // in acrylic mode, the native caption buttons stay.
                 var opts = new WTA_OPTIONS
                 {
                     dwFlags = WTNCA_NODRAWCAPTION | WTNCA_NODRAWICON,
@@ -179,7 +197,7 @@ namespace WinCrashDoctor
         private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
         private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
         private const int DWMWCP_ROUND = 2;
-        private const int DWMSBT_MAINWINDOW = 2; // Mica
+        private const int DWMSBT_TRANSIENTWINDOW = 3; // Acrylic: what is behind the window shows through, blurred
         private const int SM_CXSIZEFRAME = 32;
         private const int SM_CXPADDEDBORDER = 92;
         private const uint WTNCA_NODRAWCAPTION = 0x1;

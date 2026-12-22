@@ -44,15 +44,13 @@ namespace WinCrashDoctor
         public static readonly FontFamily IconFont = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
         public static readonly FontFamily MonoFont = new FontFamily("Cascadia Mono, Consolas");
 
-        /// <summary>Snaps any legacy font size onto the 7-step scale: 11 / 12 / 13 / 15 / 18 / 24 / 28.</summary>
+        /// <summary>Windows 11 type ramp: caption 12, body 14, large 18, subtitle 20, title 28.</summary>
         public static double Type(double size)
         {
-            if (size < 11.5) return 11;
-            if (size < 12.4) return 12;
-            if (size < 14) return 13;
-            if (size < 17) return 15;
+            if (size < 13) return 12;
+            if (size < 17) return 14;
             if (size < 20) return 18;
-            if (size < 26) return 24;
+            if (size < 26) return 20;
             return 28;
         }
 

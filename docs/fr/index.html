@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Byeblue : comprendre pourquoi ton PC Windows plante</title>
-<meta name="description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, nomme le pilote ou le composant en cause dans un écran bleu et l’explique simplement.">
+<meta name="description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, explique les écrans bleus simplement et dit ce que le dump prouve et ce qui n’est qu’une piste.">
 <link rel="canonical" href="https://byeblue.app/fr/">
 <link rel="alternate" hreflang="en" href="https://byeblue.app/">
 <link rel="alternate" hreflang="fr" href="https://byeblue.app/fr/">
 <link rel="alternate" hreflang="x-default" href="https://byeblue.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Byeblue : comprendre pourquoi ton PC Windows plante">
-<meta property="og:description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, nomme le pilote ou le composant en cause dans un écran bleu et l’explique simplement.">
+<meta property="og:description" content="Application Windows gratuite et open source qui lit les fichiers de crash et les journaux, explique les écrans bleus simplement et dit ce que le dump prouve et ce qui n’est qu’une piste.">
 <meta property="og:url" content="https://byeblue.app/fr/">
 <meta property="og:image" content="https://byeblue.app/img/fr-app.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,13 +36,13 @@
 <header class="first">
   <div>
     <h1>Ton PC plante. <span>Voilà pourquoi.</span></h1>
-    <p class="lead">Byeblue lit ce que Windows laisse derrière lui après un écran bleu, nomme la cause la plus probable et te l’explique simplement.</p>
+    <p class="lead">Byeblue lit ce que Windows laisse derrière lui après un écran bleu, te l’explique simplement et te dit ce qui est sûr et ce qui n’est qu’une piste.</p>
     <div class="acts"><a class="go" href="https://github.com/LucasRedjaimia/Byeblue/releases/latest"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 2v9M5 7.5 9 11.5 13 7.5M2.5 15.5h13"/></svg>Télécharger pour Windows</a></div>
     <small>Gratuit et open source. Windows 10 et 11, 64 bits. Rien à installer.</small>
     <a href="https://github.com/LucasRedjaimia/Byeblue">Voir le code sur GitHub →</a>
   </div>
   <figure class="film">
-    <video muted loop playsinline preload="none" width="864" height="1184" data-src="../video/loop-fr-" aria-label="Animation : un écran bleu se défait en pixels, puis Byeblue montre cinq écrans bleus en 30 jours, désigne le pilote graphique comme cause probable, active des correctifs et réussit un test de stabilité en 7 étapes."></video>
+    <video muted loop playsinline preload="none" width="864" height="1184" data-src="../video/loop-fr-" aria-label="Animation : un écran bleu se défait en pixels, puis Byeblue montre cinq écrans bleus en 30 jours, désigne le pilote graphique comme cause probable et active des correctifs."></video>
     <button type="button" aria-pressed="false" aria-label="Mettre l’animation en pause"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="pause" d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/><path class="play" d="M5 2.5v13L15.5 9z"/></svg></button>
   </figure>
 </header>
@@ -52,9 +52,8 @@
   <h2>De l’écran bleu à l’explication.</h2>
   <div class="steps">
     <article class="step"><em>1</em><h3>Ouvre Byeblue</h3><p>Il parcourt les 30 derniers jours et donne un score de stabilité à ton PC. Il n’y a rien à régler.</p><div><img src="../img/fr-score.png" width="1340" height="558" alt="Score de stabilité de 51 sur 100 et graphique des 30 derniers jours" loading="lazy"></div></article>
-    <article class="step"><em>2</em><h3>Choisis un crash</h3><p>Écrans bleus, redémarrages soudains, jeux figés : chacun a sa date et le pilote en cause.</p><div><img src="../img/fr-list.png" width="748" height="546" alt="Liste de cinq écrans bleus avec leur date et leur pilote" loading="lazy"></div></article>
-    <article class="step"><em>3</em><h3>Teste ton matériel</h3><p>Processeur, mémoire, carte graphique et disque tournent sous charge, et les résultats sont contrôlés.</p><div><img src="../img/fr-test.png" width="934" height="487" alt="Résultat d’un test rapide : aucune erreur, sept étapes réussies" loading="lazy"></div></article>
-    <article class="step"><em>4</em><h3>Applique un correctif</h3><p>Des réglages Windows connus, triés selon ton matériel. Les réglages modifiés s’annulent depuis l’historique.</p><div><img src="../img/fr-fixes.png" width="1314" height="540" alt="Liste de correctifs, chacun avec son état et un bouton" loading="lazy"></div></article>
+    <article class="step"><em>2</em><h3>Choisis un crash</h3><p>Écrans bleus, redémarrages soudains, jeux figés : chacun a sa date, son code et, quand le dump le montre, le pilote en cause.</p><div><img src="../img/fr-list.png" width="748" height="546" alt="Liste de cinq écrans bleus avec leur date et leur pilote" loading="lazy"></div></article>
+    <article class="step"><em>3</em><h3>Applique un correctif</h3><p>Des réglages Windows connus, triés selon ton matériel. Les réglages modifiés s’annulent depuis l’historique.</p><div><img src="../img/fr-fixes.png" width="1314" height="540" alt="Liste de correctifs, chacun avec son état et un bouton" loading="lazy"></div></article>
   </div>
   <p class="note">Captures réelles, prises sur le PC où Byeblue est développé.</p>
 </section>
@@ -81,7 +80,7 @@
       <div class="chat">
         <div class="me">Pourquoi mon PC plante tout le temps ?</div>
         <div class="tool"><img src="../icon.svg" width="34" height="34" alt=""><div><b>Byeblue</b><span>Lecture de tes crashs</span></div></div>
-        <div>Cinq écrans bleus en un mois, tous liés au pilote graphique. Commence par le réinstaller, puis retire ton undervolt et relance le test de stabilité.</div>
+        <div>Cinq écrans bleus en un mois, tous liés au pilote graphique. Commence par le réinstaller, puis retire ton undervolt et regarde s’ils reviennent.</div>
       </div>
       <p class="note">Exemple de conversation.</p>
     </div>
@@ -90,7 +89,7 @@
 <section class="band" id="privacy">
   <h2>Gratuit. Pas de version payante.</h2>
   <div class="two">
-    <div class="box"><h3>Ce que tu as</h3><ul><li>Les écrans bleus expliqués</li><li>Les tests de stabilité et les capteurs en direct</li><li>Des correctifs annulables</li><li>Le nettoyage et les programmes au démarrage</li><li>14 langues, clavier et lecteur d’écran</li></ul></div>
+    <div class="box"><h3>Ce que tu as</h3><ul><li>Les écrans bleus expliqués</li><li>Un contrôle du BIOS, de la mémoire, des disques et des pilotes</li><li>L’analyse WinDbg de Microsoft dans l’app, si WinDbg est installé</li><li>Des correctifs annulables</li><li>14 langues, clavier et lecteur d’écran</li></ul></div>
     <div class="box"><h3>Ce qu’il ne fait pas</h3><ul><li>Pas de compte</li><li>Pas de pub, pas de télémétrie</li><li>Aucun changement sans ton accord</li><li>Aucun pilote installé par l’app</li></ul><p>Au lancement, il demande à GitHub s’il existe une nouvelle version ; tu peux désactiver cette vérification. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Toutes ses connexions possibles</a> (en anglais)</p></div>
   </div>
 </section>

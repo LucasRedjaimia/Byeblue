@@ -11,7 +11,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "AMD RADEON",
-                    BadgeColorHex = "#EF4444",
                     HardwareTarget = "AMD_GPU",
                     Title = Localizer.S("knowledge_base.amd_driver_timeout_driver_timeout_has"),
                     Symptoms = Localizer.S("knowledge_base.3_10s_black_screen_amd_bug"),
@@ -21,7 +20,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "RADEON RX 7000 • RDNA 3",
-                    BadgeColorHex = "#F43F5E",
                     HardwareTarget = "AMD_GPU",
                     Title = Localizer.S("knowledge_base.boot_grey_screen_in_game_adrenalin"),
                     Symptoms = Localizer.S("knowledge_base.solid_grey_screen_when_booting_into"),
@@ -31,7 +29,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "NVIDIA • 0x116",
-                    BadgeColorHex = "#10B981",
                     HardwareTarget = "NVIDIA_GPU",
                     Title = Localizer.S("knowledge_base.black_screen_100_gpu_fans_reboot"),
                     Symptoms = Localizer.S("knowledge_base.sudden_loss_of_display_signal_gpu"),
@@ -41,7 +38,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "SSD NVMe • WIN11",
-                    BadgeColorHex = "#3B82F6",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.total_system_freezes_nvme_ssd_dropouts"),
                     Symptoms = Localizer.S("knowledge_base.system_hangs_for_10_30_seconds"),
@@ -51,7 +47,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "AMD RYZEN • WHEA 18",
-                    BadgeColorHex = "#F59E0B",
                     HardwareTarget = "AMD_CPU",
                     Title = Localizer.S("knowledge_base.instant_idle_reboot_on_amd_ryzen"),
                     Symptoms = Localizer.S("knowledge_base.pc_reboots_abruptly_with_no_bsod"),
@@ -61,7 +56,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "INTEL 13/14 GEN",
-                    BadgeColorHex = "#8B5CF6",
                     HardwareTarget = "INTEL_CPU",
                     Title = Localizer.S("knowledge_base.out_of_video_memory_shader_compilation"),
                     Symptoms = Localizer.S("knowledge_base.unreal_engine_5_games_crash_during"),
@@ -71,7 +65,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "ITX / RISER PCIe",
-                    BadgeColorHex = "#EC4899",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.stutters_usb_audio_crackles_pcie_drops"),
                     Symptoms = Localizer.S("knowledge_base.floods_of_whea_event_17_warnings"),
@@ -81,7 +74,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "RAM & PAGEFILE",
-                    BadgeColorHex = "#06B6D4",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.random_crashes_to_desktop_memory_bsods"),
                     Symptoms = Localizer.S("knowledge_base.games_closing_silently_after_20_40"),
@@ -91,7 +83,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "PSU • KERNEL-POWER 41",
-                    BadgeColorHex = "#F97316",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.instant_power_off_under_heavy_3d"),
                     Symptoms = Localizer.S("knowledge_base.pc_clicks_off_like_a_power"),
@@ -101,7 +92,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "INTEL ARC • ReBAR",
-                    BadgeColorHex = "#0EA5E9",
                     HardwareTarget = "INTEL_ARC",
                     Title = Localizer.S("knowledge_base.idle_black_screens_severe_stutters_on"),
                     Symptoms = Localizer.S("knowledge_base.black_screen_when_waking_displays_igdkmd"),
@@ -111,7 +101,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "AM5 DDR5 • MCR",
-                    BadgeColorHex = "#EAB308",
                     HardwareTarget = "AMD_CPU",
                     Title = Localizer.S("knowledge_base.login_bsod_memory_management_0x1a_on"),
                     Symptoms = Localizer.S("knowledge_base.0x1a_or_0x0a_bsod_within_60"),
@@ -121,7 +110,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "LAN / WIFI • ANTI-CHEAT",
-                    BadgeColorHex = "#14B8A6",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.realtek_2_5gbe_mediatek_rz616_freezes"),
                     Symptoms = Localizer.S("knowledge_base.micro_freezes_with_ethernet_bluetooth_dr"),
@@ -133,7 +121,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "RGB • INPOUTX64",
-                    BadgeColorHex = "#F59E0B",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.games_freezing_closing_or_rebooting_the"),
                     Symptoms = Localizer.S("knowledge_base.since_the_august_2026_update_kb5121003"),
@@ -143,7 +130,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "RTX 50 • BLACKWELL",
-                    BadgeColorHex = "#76B900",
                     HardwareTarget = "NVIDIA_GPU",
                     Title = Localizer.S("knowledge_base.rtx_50_black_screens_pulled_drivers"),
                     Symptoms = Localizer.S("knowledge_base.black_screen_with_fans_ramping_up"),
@@ -153,7 +139,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "RYZEN 9000 • AM5",
-                    BadgeColorHex = "#EF4444",
                     HardwareTarget = "AMD_CPU",
                     Title = Localizer.S("knowledge_base.ryzen_9000_9800x3d_instability_expo_and"),
                     Symptoms = Localizer.S("knowledge_base.pc_that_no_longer_boots_or"),
@@ -163,7 +148,6 @@ namespace WinCrashDoctor
                 new KnowledgeEntry
                 {
                     Tag = "DUMPS",
-                    BadgeColorHex = "#6366F1",
                     HardwareTarget = "ALL",
                     Title = Localizer.S("knowledge_base.blue_screen_with_no_minidump_kernel"),
                     Symptoms = Localizer.S("knowledge_base.the_pc_restarts_or_shows_a"),

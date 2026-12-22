@@ -38,7 +38,7 @@ namespace WinCrashDoctor
 
             _svHealthDrivers = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Visibility = Visibility.Collapsed };
             StackPanel wrap = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
-            _lblDriversSummary = ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 4) }, "TextSecondary");
+            _lblDriversSummary = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 4) }, "TextSecondary");
             wrap.Children.Add(_lblDriversSummary);
 
             Grid wuLine = new Grid { Margin = new Thickness(2, 0, 0, 12) };
@@ -46,7 +46,7 @@ namespace WinCrashDoctor
             wuLine.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             _lblDriversWu = ResFg(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, "TextMuted");
             wuLine.Children.Add(_lblDriversWu);
-            _btnDriversWuRecheck = CreateFlatButton("", "BgCard", "AccentText", "BorderCard", new Thickness(10, 3, 10, 3), 12);
+            _btnDriversWuRecheck = CreateFlatButton("", "BgCard", "TextPrimary", "BorderCard", new Thickness(10, 3, 10, 3), 12);
             _btnDriversWuRecheck.Margin = new Thickness(10, 0, 0, 0);
             _btnDriversWuRecheck.VerticalAlignment = VerticalAlignment.Center;
             _btnDriversWuRecheck.Click += (s, e) => StartDriverUpdateCheck(true);
@@ -168,10 +168,10 @@ namespace WinCrashDoctor
             row.Children.Add(MakeIconTile(DriverClassGlyph(d.DeviceClass), crashes > 0 ? "DangerSoftBg" : "BgSubtle", crashes > 0 ? "DangerFg" : "TextSecondary"));
 
             StackPanel t = new StackPanel { Margin = new Thickness(12, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-            t.Children.Add(ResFg(new TextBlock { Text = d.DeviceName, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
+            t.Children.Add(ResFg(new TextBlock { Text = d.DeviceName, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
             string meta = d.Provider + "  ·  " + d.Version + (d.Date.HasValue ? "  ·  " + Localizer.DayMonthYear(d.Date.Value) : "")
                           + (string.IsNullOrEmpty(d.ImageName) ? "" : "  ·  " + d.ImageName);
-            t.Children.Add(ResFg(new TextBlock { Text = meta, FontSize = 11, FontFamily = Ds.MonoFont, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
+            t.Children.Add(ResFg(new TextBlock { Text = meta, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
             Grid.SetColumn(t, 1);
             row.Children.Add(t);
 
@@ -205,7 +205,7 @@ namespace WinCrashDoctor
             Grid.SetColumn(badges, 2);
             row.Children.Add(badges);
 
-            Button upd = CreateFlatButton(Localizer.S("crashes.update"), "BgCard", "AccentText", "BorderCard", new Thickness(10, 4, 10, 4), 12);
+            Button upd = CreateFlatButton(Localizer.S("crashes.update"), "BgCard", "TextPrimary", "BorderCard", new Thickness(10, 4, 10, 4), 12);
             upd.VerticalAlignment = VerticalAlignment.Center;
             if (newer != null)
             {

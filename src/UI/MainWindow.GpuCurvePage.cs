@@ -204,7 +204,7 @@ namespace WinCrashDoctor
 
         private TextBlock CurveTitle(string text)
         {
-            return ResFg(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 8) }, "TextPrimary");
+            return ResFg(new TextBlock { Text = text, FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 8) }, "TextPrimary");
         }
 
         private TextBlock CurveNote(string text)
@@ -262,16 +262,16 @@ namespace WinCrashDoctor
             icon.VerticalAlignment = VerticalAlignment.Top;
             icon.Margin = new Thickness(0, 2, 10, 0);
             row.Children.Add(icon);
-            var text = ResFg(new TextBlock { Text = t.Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, LineHeight = 18 }, t.Kind == CurveTipKind.Info ? "TextPrimary" : fg);
+            var text = ResFg(new TextBlock { Text = t.Text, FontSize = 12, TextWrapping = TextWrapping.Wrap, LineHeight = 18 }, t.Kind == CurveTipKind.Info ? "TextPrimary" : fg);
             Grid.SetColumn(text, 1);
             row.Children.Add(text);
-            Border card = ResBorder(ResBg(new Border { CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Child = row }, bg), "BorderCard");
+            Border card = ResBorder(ResBg(new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Child = row }, bg), "BorderCard");
             return card;
         }
 
         private void AddCell(Grid g, int row, int col, string text, string fgKey, bool bold)
         {
-            var t = ResFg(new TextBlock { Text = text, FontSize = 12.5, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, Margin = new Thickness(0, 2, 12, 2) }, fgKey);
+            var t = ResFg(new TextBlock { Text = text, FontSize = 12, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, Margin = new Thickness(0, 2, 12, 2) }, fgKey);
             Grid.SetRow(t, row);
             Grid.SetColumn(t, col);
             g.Children.Add(t);

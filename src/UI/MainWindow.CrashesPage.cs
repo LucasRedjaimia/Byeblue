@@ -45,8 +45,8 @@ namespace WinCrashDoctor
             hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel titles = new StackPanel();
-            _lblCrashesTitle = ResFg(new TextBlock { FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
-            _lblCrashesSub = ResFg(new TextBlock { FontSize = 13, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
+            _lblCrashesTitle = ResFg(new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
+            _lblCrashesSub = ResFg(new TextBlock { FontSize = 14, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
             titles.Children.Add(_lblCrashesTitle);
             titles.Children.Add(_lblCrashesSub);
             hdr.Children.Add(titles);
@@ -88,7 +88,7 @@ namespace WinCrashDoctor
             _btnOpenDmpFile.Margin = new Thickness(0, 0, 8, 0);
             _btnOpenDmpFile.Click += OnOpenDumpFileClick;
             _crashFilterBar.Children.Add(_btnOpenDmpFile);
-            _btnAdminScanDumps = CreateFlatButton("", "AccentSoftBg", "AccentText", "AccentSoftBg", new Thickness(12, 6, 12, 6), 12);
+            _btnAdminScanDumps = CreateFlatButton("", "BgCard", "TextPrimary", "BorderCard", new Thickness(12, 6, 12, 6), 12);
             _btnAdminScanDumps.Click += OnRunAdminDeepScanClick;
             _crashFilterBar.Children.Add(_btnAdminScanDumps);
             Grid.SetRow(_crashFilterBar, 1);
@@ -100,14 +100,14 @@ namespace WinCrashDoctor
             _crashDrawerColumn = new ColumnDefinition { Width = new GridLength(0) };
             _crashListView.ColumnDefinitions.Add(_crashDrawerColumn);
 
-            Border listCard = MakeCard(new Thickness(6), new Thickness(0));
+            Border listCard = new Border();
             ScrollViewer svList = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             _crashListPanel = new StackPanel();
             svList.Content = _crashListPanel;
             listCard.Child = svList;
             _crashListView.Children.Add(listCard);
 
-            _crashDrawer = MakeCard(new Thickness(0), new Thickness(16, 0, 0, 0));
+            _crashDrawer = MakeCard(new Thickness(0), new Thickness(24, 0, 0, 0));
             _crashDrawer.Visibility = Visibility.Collapsed;
             Grid.SetColumn(_crashDrawer, 1);
             _crashListView.Children.Add(_crashDrawer);
@@ -228,7 +228,7 @@ namespace WinCrashDoctor
 
             StackPanel t = new StackPanel { Margin = new Thickness(12, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
             StackPanel line1 = new StackPanel { Orientation = Orientation.Horizontal };
-            line1.Children.Add(ResFg(new TextBlock { Text = Localizer.CategoryName(c.Category), FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }, fg));
+            line1.Children.Add(ResFg(new TextBlock { Text = Localizer.CategoryName(c.Category), FontSize = 12, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }, fg));
             if (_newCrashKeys.Contains(c.Key))
             {
                 Border nw = MakePill(Localizer.S("crashes.new"), "DangerSoftBg", "DangerFg");
@@ -243,9 +243,9 @@ namespace WinCrashDoctor
                 line1.Children.Add(dmp);
             }
             t.Children.Add(line1);
-            t.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextPrimary"));
+            t.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextPrimary"));
             if (!string.IsNullOrEmpty(c.TechLine))
-                t.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 11, FontFamily = Ds.MonoFont, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
+                t.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
             Grid.SetColumn(t, 1);
             row.Children.Add(t);
 
@@ -255,9 +255,9 @@ namespace WinCrashDoctor
 
             var wrap = new ClickableCard
             {
-                CornerRadius = new CornerRadius(10),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
-                Padding = new Thickness(10, 9, 12, 9),
+                Padding = new Thickness(12, 11, 14, 11),
                 Margin = new Thickness(0, 0, 0, 2),
                 Cursor = Cursors.Hand,
                 Focusable = true,
@@ -266,7 +266,9 @@ namespace WinCrashDoctor
             if (selected)
             {
                 wrap.SetResourceReference(Border.BackgroundProperty, "AccentSoftBg");
-                wrap.SetResourceReference(Border.BorderBrushProperty, "Accent");
+                wrap.BorderBrush = Brushes.Transparent;
+                // Accent mark on the left, like a selected row in Windows 11
+                row.Children.Add(ResBg(new Border { Width = 3, Height = 16, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-13, 0, 0, 0) }, "Accent"));
             }
             else
             {
@@ -373,20 +375,16 @@ namespace WinCrashDoctor
             p.Children.Add(top);
 
             p.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 18, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 4) }, "TextPrimary"));
-            p.Children.Add(ResFg(new TextBlock { Text = (c.TechLine.Length > 0 ? c.TechLine + "  ·  " : "") + c.Time.ToString("f", Localizer.Culture), FontSize = 12, FontFamily = Ds.MonoFont, TextWrapping = TextWrapping.Wrap }, "TextMuted"));
+            if (c.TechLine.Length > 0)
+                p.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 12, TextWrapping = TextWrapping.Wrap }, "TextMuted"));
+            p.Children.Add(ResFg(new TextBlock { Text = c.Time.ToString("f", Localizer.Culture), FontSize = 12, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
 
             // Plain explanation
             string plain = CrashCatalog.PlainExplanation(c);
             if (!string.IsNullOrWhiteSpace(plain))
             {
-                Border box = ResBorder(ResBg(new Border
-                {
-                    CornerRadius = new CornerRadius(12),
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(14, 11, 14, 12),
-                    Margin = new Thickness(0, 16, 0, 0)
-                }, "BgSubtle"), "BorderCard");
-                TextBlock tb = ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, LineHeight = 19 }, "TextSecondary");
+                Border box = new Border { Margin = new Thickness(0, 16, 0, 0) };
+                TextBlock tb = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, LineHeight = 21 }, "TextPrimary");
                 var lead = new System.Windows.Documents.Run(Localizer.S("crashes.in_plain_words")) { FontWeight = FontWeights.SemiBold };
                 lead.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "TextPrimary");
                 tb.Inlines.Add(lead);
@@ -433,16 +431,16 @@ namespace WinCrashDoctor
                 if (drv != null)
                 {
                     p.Children.Add(DrawerLabel(Localizer.S("crashes.installed_driver")));
-                    Border db = ResBorder(new Border { CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Padding = new Thickness(12, 9, 10, 9) }, "BorderCard");
+                    Border db = ResBorder(new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(12, 9, 10, 9) }, "BorderCard");
                     Grid dg = new Grid();
                     dg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                     dg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                     StackPanel dt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
                     dt.Children.Add(ResFg(new TextBlock { Text = drv.DeviceName, FontSize = 12, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap }, "TextPrimary"));
                     string ver = drv.Provider + " " + drv.Version + (drv.Date.HasValue ? " · " + Localizer.DayMonthYear(drv.Date.Value) : "");
-                    dt.Children.Add(ResFg(new TextBlock { Text = ver, FontSize = 11, FontFamily = Ds.MonoFont, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) }, drv.IsOld ? "WarnFg" : "TextMuted"));
+                    dt.Children.Add(ResFg(new TextBlock { Text = ver, FontSize = 12, FontFamily = Ds.MonoFont, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) }, drv.IsOld ? "WarnFg" : "TextMuted"));
                     dg.Children.Add(dt);
-                    Button upd = CreateFlatButton(Localizer.S("crashes.update"), "BgCard", "AccentText", "BorderCard", new Thickness(10, 4, 10, 4), 12);
+                    Button upd = CreateFlatButton(Localizer.S("crashes.update"), "BgCard", "TextPrimary", "BorderCard", new Thickness(10, 4, 10, 4), 12);
                     upd.VerticalAlignment = VerticalAlignment.Center;
                     string q = drv.Provider + " " + drv.DeviceName + " driver download";
                     upd.Click += (s, e) => ExecuteQuickAction(null, q);
@@ -488,7 +486,7 @@ namespace WinCrashDoctor
                         Background = Brushes.Transparent,
                         BorderThickness = new Thickness(0),
                         FontFamily = Ds.MonoFont,
-                        FontSize = 11,
+                        FontSize = 12,
                         Margin = new Thickness(0, 8, 0, 0)
                     }, "TextSecondary");
                     ex.Content = rawBox;
@@ -520,7 +518,7 @@ namespace WinCrashDoctor
                 TextWrapping = TextWrapping.Wrap,
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
-                FontSize = 13,
+                FontSize = 14,
                 Text = AiHintText()
             }, "TextSecondary");
             p.Children.Add(_drawerAiOutput);
@@ -572,7 +570,7 @@ namespace WinCrashDoctor
             host.Children.Add(DrawerLabel(Localizer.S("crashes.asking_for_help")));
             Border box = ResBorder(new Border
             {
-                CornerRadius = new CornerRadius(10),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(12, 10, 12, 11)
             }, "BorderCard");
@@ -598,7 +596,7 @@ namespace WinCrashDoctor
             inner.Children.Add(row);
             if (dumpPath != null)
             {
-                Button show = CreateFlatButton(Localizer.S("crashes.show_the_dmp_file"), "BgCard", "AccentText", "BorderCard", new Thickness(10, 4, 10, 4), 12);
+                Button show = CreateFlatButton(Localizer.S("crashes.show_the_dmp_file"), "BgCard", "TextPrimary", "BorderCard", new Thickness(10, 4, 10, 4), 12);
                 show.HorizontalAlignment = HorizontalAlignment.Left;
                 show.Margin = new Thickness(19, 8, 0, 0);
                 show.Click += (s, e) =>
@@ -681,7 +679,7 @@ namespace WinCrashDoctor
                         Background = Brushes.Transparent,
                         BorderThickness = new Thickness(0),
                         FontFamily = Ds.MonoFont,
-                        FontSize = 11,
+                        FontSize = 12,
                         Margin = new Thickness(0, 6, 0, 0)
                     }, "TextSecondary");
                     host.Children.Add(ex);
@@ -701,7 +699,7 @@ namespace WinCrashDoctor
             if (!DeepAnalyzer.IsAvailable)
             {
                 status.Text = Localizer.S("crashes.microsoft_s_debugger_windbg_gives_the");
-                Button install = CreateFlatButton(Localizer.S("crashes.install_windbg"), "BgCard", "AccentText", "BorderCard", new Thickness(12, 6, 12, 6), 12);
+                Button install = CreateFlatButton(Localizer.S("crashes.install_windbg"), "BgCard", "TextPrimary", "BorderCard", new Thickness(12, 6, 12, 6), 12);
                 install.HorizontalAlignment = HorizontalAlignment.Left;
                 install.Click += (s, e) =>
                 {
@@ -718,7 +716,7 @@ namespace WinCrashDoctor
                 : (cached != null && !cached.Ok
                     ? Localizer.S("crashes.the_last_analysis_failed") + cached.Error
                     : Localizer.S("crashes.windbg_is_installed_run_analyze_v"));
-            Button run = CreateFlatButton(Localizer.S("crashes.run_windbg_analysis"), "AccentSoftBg", "AccentText", "AccentSoftBg", new Thickness(12, 6, 12, 6), 12);
+            Button run = CreateFlatButton(Localizer.S("crashes.run_windbg_analysis"), "BgCard", "TextPrimary", "BorderCard", new Thickness(12, 6, 12, 6), 12);
             run.HorizontalAlignment = HorizontalAlignment.Left;
             run.IsEnabled = !running;
             string key = c.Key;
@@ -750,11 +748,11 @@ namespace WinCrashDoctor
         {
             return ResFg(new TextBlock
             {
-                Text = text.ToUpperInvariant(),
-                FontSize = 11,
+                Text = text,
+                FontSize = 14,
                 FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, 20, 0, 8)
-            }, "TextMuted");
+                Margin = new Thickness(0, 24, 0, 8)
+            }, "TextPrimary");
         }
 
         private void AddKv(Grid kv, string key, string value, string valueBrush)
@@ -775,7 +773,7 @@ namespace WinCrashDoctor
         {
             Border b = ResBorder(new Border
             {
-                CornerRadius = new CornerRadius(10),
+                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(12, 9, 10, 9),
                 Margin = new Thickness(0, 0, 0, 6)
@@ -785,7 +783,7 @@ namespace WinCrashDoctor
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel t = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             t.Children.Add(ResFg(new TextBlock { Text = f.Title, FontSize = 12, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap }, "TextPrimary"));
-            t.Children.Add(ResFg(new TextBlock { Text = f.CurrentValue, FontSize = 11, FontFamily = Ds.MonoFont, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
+            t.Children.Add(ResFg(new TextBlock { Text = f.CurrentValue, FontSize = 12, FontFamily = Ds.MonoFont, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
             g.Children.Add(t);
 
             UIElement right;
@@ -950,7 +948,7 @@ namespace WinCrashDoctor
             StackPanel p = new StackPanel { Margin = new Thickness(20, 18, 20, 16) };
             p.Children.Add(MakePill(Localizer.S("crashes.full_check_up"), "AccentSoftBg", "AccentText"));
             p.Children.Add(ResFg(new TextBlock { Text = Localizer.S("crashes.ai_system_check_up"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 12) }, "TextPrimary"));
-            _drawerAiOutput = ResFg(new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Background = Brushes.Transparent, BorderThickness = new Thickness(0), FontSize = 13, Text = AiHintText() }, "TextSecondary");
+            _drawerAiOutput = ResFg(new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Background = Brushes.Transparent, BorderThickness = new Thickness(0), FontSize = 14, Text = AiHintText() }, "TextSecondary");
             p.Children.Add(_drawerAiOutput);
             _btnDrawerAi = CreatePrimaryButton(Localizer.S("crashes.run_check_up"), "Accent", "OnAccent", new Thickness(14, 7, 14, 7), 13);
             _btnDrawerAi.HorizontalAlignment = HorizontalAlignment.Left;
@@ -964,10 +962,10 @@ namespace WinCrashDoctor
         private UIElement MakeEmptyState(string glyph, string fgKey, string title, string body)
         {
             StackPanel sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(32, 48, 32, 48), MaxWidth = 460 };
-            Border ic = ResBg(new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(16), HorizontalAlignment = HorizontalAlignment.Center, Child = ResFg(Ds.Icon(glyph, 22), fgKey) }, "BgSubtle");
+            Border ic = ResBg(new Border { Height = 40, HorizontalAlignment = HorizontalAlignment.Center, Child = ResFg(Ds.Icon(glyph, 32), fgKey) }, "Clear");
             sp.Children.Add(ic);
-            sp.Children.Add(ResFg(new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 6) }, "TextPrimary"));
-            sp.Children.Add(ResFg(new TextBlock { Text = body, FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, LineHeight = 19 }, "TextSecondary"));
+            sp.Children.Add(ResFg(new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 6) }, "TextPrimary"));
+            sp.Children.Add(ResFg(new TextBlock { Text = body, FontSize = 14, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, LineHeight = 19 }, "TextSecondary"));
             return sp;
         }
     }

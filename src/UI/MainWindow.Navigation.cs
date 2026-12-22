@@ -25,6 +25,8 @@ namespace WinCrashDoctor
 
         /// <summary>Fix requested before the first scan result: focused once the fix cards are rendered.</summary>
         private string _pendingFixFocusId;
+        /// <summary>Crash of a clicked notification, opened once the scan that finds it is done.</summary>
+        private string _pendingCrashKey;
         private Border _highlightedFixCard;
         private RegistryFixItem _highlightedFix;
         private Thickness _highlightedFixPadding;
@@ -82,14 +84,18 @@ namespace WinCrashDoctor
         }
 
         /// <summary>Tray notification click: brings the window back, then navigates (UI thread).</summary>
-        private void NavigateFromTray(string cmd)
+        internal void NavigateFromTray(string cmd)
         {
             Action go = () =>
             {
-                Show();
-                if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-                Activate();
+                bool wasLoaded = _loadedOnce;
+                BringBack();
                 TryNavigate(cmd);
+                // The crash just happened: it is not in the last scan. (A window shown for the first time scans by itself.)
+                string key = cmd.StartsWith("nav:crash:", StringComparison.Ordinal) ? cmd.Substring("nav:crash:".Length) : null;
+                if (key == null || _crashEntries.Any(c => c.Key == key)) return;
+                _pendingCrashKey = key;
+                if (wasLoaded) RunScanAsync();
             };
             if (Dispatcher.CheckAccess()) go();
             else Dispatcher.BeginInvoke(go);

@@ -9,56 +9,6 @@ using System.Windows.Media;
 
 namespace WinCrashDoctor
 {
-    /// <summary>Circular score gauge (0–100) with rounded caps.</summary>
-    public class ScoreRing : FrameworkElement
-    {
-        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-            "Value", typeof(double), typeof(ScoreRing), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
-        public static readonly DependencyProperty StrokeWidthProperty = DependencyProperty.Register(
-            "StrokeWidth", typeof(double), typeof(ScoreRing), new FrameworkPropertyMetadata(10.0, FrameworkPropertyMetadataOptions.AffectsRender));
-        public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(
-            "TrackBrush", typeof(Brush), typeof(ScoreRing), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
-        public static readonly DependencyProperty FillBrushProperty = DependencyProperty.Register(
-            "FillBrush", typeof(Brush), typeof(ScoreRing), new FrameworkPropertyMetadata(Brushes.SlateBlue, FrameworkPropertyMetadataOptions.AffectsRender));
-
-        public double Value { get { return (double)GetValue(ValueProperty); } set { SetValue(ValueProperty, value); } }
-        public double StrokeWidth { get { return (double)GetValue(StrokeWidthProperty); } set { SetValue(StrokeWidthProperty, value); } }
-        public Brush TrackBrush { get { return (Brush)GetValue(TrackBrushProperty); } set { SetValue(TrackBrushProperty, value); } }
-        public Brush FillBrush { get { return (Brush)GetValue(FillBrushProperty); } set { SetValue(FillBrushProperty, value); } }
-
-        protected override void OnRender(DrawingContext dc)
-        {
-            double size = Math.Min(ActualWidth, ActualHeight);
-            if (size <= 0) return;
-            double r = (size - StrokeWidth) / 2;
-            var c = new Point(ActualWidth / 2, ActualHeight / 2);
-
-            var track = new Pen(TrackBrush, StrokeWidth);
-            dc.DrawEllipse(null, track, c, r, r);
-
-            double v = Math.Max(0, Math.Min(100, Value)) / 100.0;
-            if (v <= 0) return;
-            var pen = new Pen(FillBrush, StrokeWidth) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            if (v >= 0.999)
-            {
-                dc.DrawEllipse(null, pen, c, r, r);
-                return;
-            }
-            double a0 = -Math.PI / 2;
-            double a1 = a0 + v * 2 * Math.PI;
-            var p0 = new Point(c.X + r * Math.Cos(a0), c.Y + r * Math.Sin(a0));
-            var p1 = new Point(c.X + r * Math.Cos(a1), c.Y + r * Math.Sin(a1));
-            var g = new StreamGeometry();
-            using (var ctx = g.Open())
-            {
-                ctx.BeginFigure(p0, false, false);
-                ctx.ArcTo(p1, new Size(r, r), 0, v > 0.5, SweepDirection.Clockwise, true, true);
-            }
-            g.Freeze();
-            dc.DrawGeometry(null, pen, g);
-        }
-    }
-
     /// <summary>
     /// 30-day stability timeline: area + line of the daily value, one dot per crash day
     /// (red = severe, amber = other), weekly date labels, hover tooltip.
@@ -160,44 +110,17 @@ namespace WinCrashDoctor
             dc.DrawRectangle(Background, null, new Rect(0, 0, w, h));
             if (w <= 20 || h <= 40 || _days.Count == 0) return;
 
-            var grid = new Pen(GridBrush, 1);
-            grid.Freeze();
-            foreach (double s in new[] { 100.0, 75.0, 50.0 })
+            // One column per day, as high as that day's score: quiet when nothing happened, coloured when it crashed
+            double baseY = h - LabelBand, step = (w - 12) / Math.Max(1, _days.Count - 1), bar = Math.Max(3, Math.Min(12, step * 0.36));
+            for (int i = 0; i < _days.Count; i++)
             {
-                double y = Math.Round(Y(s, h)) + 0.5;
-                dc.DrawLine(grid, new Point(0, y), new Point(w, y));
+                Brush b = LineBrush;
+                if (_days[i].Events != null && _days[i].Events.Any(e => Stability.IsMarkerWorthy(e.Category)))
+                    b = _days[i].Events.Any(e => Stability.IsSevere(e.Category)) ? SevereBrush : WarnBrush;
+                else if (i == _hover) b = LabelBrush;
+                double top = Y(_days[i].Score, h);
+                dc.DrawRoundedRectangle(b, null, new Rect(X(i, w) - bar / 2, top, bar, Math.Max(3, baseY - top - 4)), bar / 2, bar / 2);
             }
-
-            // Area + line
-            var line = new StreamGeometry();
-            var area = new StreamGeometry();
-            using (var lc = line.Open())
-            using (var ac = area.Open())
-            {
-                double baseY = h - LabelBand;
-                lc.BeginFigure(new Point(X(0, w), Y(_days[0].Score, h)), false, false);
-                ac.BeginFigure(new Point(X(0, w), baseY), true, true);
-                ac.LineTo(new Point(X(0, w), Y(_days[0].Score, h)), false, false);
-                for (int i = 1; i < _days.Count; i++)
-                {
-                    var p = new Point(X(i, w), Y(_days[i].Score, h));
-                    lc.LineTo(p, true, true);
-                    ac.LineTo(p, false, false);
-                }
-                ac.LineTo(new Point(X(_days.Count - 1, w), baseY), false, false);
-            }
-            line.Freeze();
-            area.Freeze();
-
-            Color lineColor = (LineBrush as SolidColorBrush) != null ? ((SolidColorBrush)LineBrush).Color : Colors.SlateBlue;
-            var fill = new LinearGradientBrush(
-                Color.FromArgb(70, lineColor.R, lineColor.G, lineColor.B),
-                Color.FromArgb(0, lineColor.R, lineColor.G, lineColor.B), 90);
-            fill.Freeze();
-            dc.DrawGeometry(fill, null, area);
-            var lp = new Pen(LineBrush, 2) { LineJoin = PenLineJoin.Round };
-            lp.Freeze();
-            dc.DrawGeometry(null, lp, line);
 
             // Windows Reliability Monitor index (1–10, drawn on the same 0–100 scale), dashed
             if (_reliability.Count > 1)
@@ -216,38 +139,9 @@ namespace WinCrashDoctor
                     }
                 }
                 rel.Freeze();
-                var rp = new Pen(ReliabilityBrush, 1.5) { DashStyle = new DashStyle(new double[] { 3, 3 }, 0), LineJoin = PenLineJoin.Round };
+                var rp = new Pen(ReliabilityBrush, 1) { DashStyle = new DashStyle(new double[] { 3, 3 }, 0), LineJoin = PenLineJoin.Round };
                 rp.Freeze();
                 dc.DrawGeometry(null, rp, rel);
-            }
-
-            // Crash markers
-            for (int i = 0; i < _days.Count; i++)
-            {
-                var evs = _days[i].Events == null ? null : _days[i].Events.Where(e => Stability.IsMarkerWorthy(e.Category)).ToList();
-                if (evs == null || evs.Count == 0) continue;
-                bool severe = evs.Any(e => Stability.IsSevere(e.Category));
-                Brush b = severe ? SevereBrush : WarnBrush;
-                var p = new Point(X(i, w), Y(_days[i].Score, h));
-                double r = severe ? 5.5 : 4.5;
-                Color bc = (b as SolidColorBrush) != null ? ((SolidColorBrush)b).Color : Colors.OrangeRed;
-                var halo = new SolidColorBrush(Color.FromArgb(55, bc.R, bc.G, bc.B));
-                halo.Freeze();
-                dc.DrawEllipse(halo, null, p, r + 4, r + 4);
-                dc.DrawEllipse(b, null, p, r, r);
-            }
-
-            // Hovered day: a guide line down to the axis and a ring on its point, so the tooltip clearly belongs to it
-            if (_hover >= 0 && _hover < _days.Count)
-            {
-                var hp = new Point(X(_hover, w), Y(_days[_hover].Score, h));
-                var guide = new Pen(LabelBrush, 1) { DashStyle = new DashStyle(new double[] { 2, 3 }, 0) };
-                guide.Freeze();
-                double gx = Math.Round(hp.X) + 0.5;
-                dc.DrawLine(guide, new Point(gx, TopPad), new Point(gx, h - LabelBand));
-                var ring = new Pen(LineBrush, 1.5);
-                ring.Freeze();
-                dc.DrawEllipse(null, ring, hp, 12, 12);   // around the crash marker too, without hiding its colour
             }
 
             // Date labels (every 7 days + today)

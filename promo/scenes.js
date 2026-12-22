@@ -4,7 +4,7 @@
 const query = new URLSearchParams(location.search);
 /** Loop for the website (?web=1): no end card, background of the page, one version per theme, cropped to CROP. */
 export const WEB = query.get('web') === '1', DARK = WEB && query.get('theme') === 'dark';
-export const W = 1080, H = 1920, FPS = WEB ? 30 : 60, DURATION = WEB ? 24.5 : 31;
+export const W = 1080, H = 1920, FPS = WEB ? 30 : 60, DURATION = WEB ? 20.5 : 27;
 export const CROP = { y: 170, h: 1480, w: 864, out: 1184 };
 const D = (light, dark) => DARK ? dark : light;
 
@@ -29,13 +29,11 @@ const spring = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.exp(-6.5 * k) * Math.cos(
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 // ---------- timeline
-export const CUT = { bsod: 0, title: 3, app: 4.5, history: 8, decode: 11, cause: 15, fixes: 17, test: 20.5, free: 24.5, end: 27 };
-const ORDER = [['bsod', 3], ['title', 4.5], ['app', 8], ['history', 11], ['decode', 15], ['cause', 17], ['fixes', 20.5], ['test', 24.5], ['free', 27], ['end', 99]];
+export const CUT = { bsod: 0, title: 3, app: 4.5, history: 8, decode: 11, cause: 15, fixes: 17, free: 20.5, end: 23 };
+const ORDER = [['bsod', 3], ['title', 4.5], ['app', 8], ['history', 11], ['decode', 15], ['cause', 17], ['fixes', 20.5], ['free', 23], ['end', 99]];
 const CHART = [[40,367],[83,411],[127,402],[170,394],[213,423],[257,411],[300,402],[344,395],[387,425],[431,413],[474,403],[518,396],[561,390],[604,385],[648,421],[691,413],[735,407],[778,414],[821,406],[865,398],[908,394],[951,389],[995,386],[1038,424],[1082,415],[1125,405],[1168,397],[1212,394],[1255,390],[1298,385]];
 const CRASH = [[1, L('17/11', 'Nov 17')], [4, L('20/11', 'Nov 20')], [8, L('24/11', 'Nov 24')], [14, L('30/11', 'Nov 30')], [23, L('09/12', 'Dec 9')]];
 const crashTime = i => .45 + 1.35 * CRASH[i][0] / 29;
-const STAGES = [[L('Processeur · tous les cœurs', 'CPU · all cores'), 4], [L('Processeur · cœur par cœur', 'CPU · core by core'), 4], [L('Mémoire vive', 'System memory (RAM)'), 5], [L('Carte graphique', 'GPU · verified compute'), 3], [L('Mémoire vidéo', 'Video memory (VRAM)'), 3], [L('Pics de charge CPU + GPU', 'CPU + GPU load spikes'), 2], [L('SSD · écriture + relecture', 'SSD · write + read back'), 2]];
-const stageTime = i => .6 + i * .24;
 const FIXES = [L('Désactiver le MPO', 'Disable MPO'), L('Délai GPU étendu à 10 s', 'GPU timeout extended to 10 s'), L('Pilote GPU verrouillé', 'GPU driver locked')];
 
 /** Sound cues, in absolute seconds. */
@@ -46,9 +44,8 @@ export const CUES = [
   ['whoosh', 11], ['count', 11.2, .75], ['pop', 12.0, 1], ['pop', 12.75, 2], ['count', 13.35, .7],
   ['whoosh', 15], ['sad', 15.35],
   ['whoosh', 17], ...[0, 1, 2].map(i => ['switch', 18 + i * .42, i]), ['pop', 19.35, 3],
-  ['whoosh', 20.5], ...STAGES.map((_, i) => ['tick', CUT.test + stageTime(i) + .12, i]), ['success', 22.95],
-  ['whoosh', 24.5], ...[0, 1, 2, 3, 4].map(i => ['pop', 24.75 + i * .13, i]),
-  ['whoosh', 27], ['assemble', 27.1], ['success', 28.15], ['pop', 28.75, 2], ['pop', 29, 4]
+  ['whoosh', 20.5], ...[0, 1, 2, 3, 4].map(i => ['pop', 20.75 + i * .13, i]),
+  ['whoosh', 23], ['assemble', 23.1], ['success', 24.15], ['pop', 24.75, 2], ['pop', 25, 4]
 ];
 
 // ---------- drawing helpers
@@ -98,7 +95,7 @@ function pill(c, s, x, y, color, t, when, { size = 40, align = 'left', fg = '#ff
   });
   return w;
 }
-const stepPill = (c, s, n, t) => pill(c, s, 80, 250, LABEL, t, .05, { size: 38, step: n + '/4' });
+const stepPill = (c, s, n, t) => pill(c, s, 80, 250, LABEL, t, .05, { size: 38, step: n + '/3' });
 
 /** Black caption with the current word highlighted, as short-form videos do (no voice here, so it carries the story). */
 function caption(c, t, words, when, each = .2, y = 1500) {
@@ -185,10 +182,6 @@ function crash(c, t) {
 }
 function sceneTitle(c, t) { title(c, t, [[L('Encore planté.', 'Crashed again.'), INK], [L('Mais pourquoi ?', 'But why?'), BLUE]], 880, 146, .12); }
 
-function ring(c, x, y, r, w, k, color, track = TRACK) {
-  c.lineWidth = w; c.lineCap = 'round'; c.strokeStyle = track; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
-  if (k > .002) { c.strokeStyle = color; c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); c.stroke(); }
-}
 function sceneApp(c, t) {
   const k = spring(prog(t, 0, .85)), zoom = 1 + t * .018, iw = 1500, ih = iw * 1290 / 1800;
   at(c, { x: 130, y: lerp(H + 260, 840, k), r: lerp(.2, -.05, k) + Math.sin(t * 1.3) * .004, s: zoom }, c => {
@@ -265,33 +258,6 @@ function sceneFixes(c, t) {
   caption(c, t, L('Rien ne change sans ton accord', 'Nothing changes without your OK'), .75, .4);
 }
 
-function confetti(c, t, x, y, n, seed) {
-  if (t < 0 || t > 2.4) return; const cols = ['#1F5CF0', '#5A90FC', '#A9C5FF', '#0F8F57', '#5FD6A0', '#FFB648'];
-  for (let i = 0; i < n; i++) {
-    const a = rnd(i + seed) * Math.PI * 2, v = 500 + rnd(i * 3 + seed) * 1300, d = (1 - Math.exp(-2.6 * t)) / 2.6, s = (12 + rnd(i * 7) * 22) * (1 - prog(t, 1, 1.3));
-    c.save(); c.globalAlpha *= 1 - prog(t, 1.3, 1); c.translate(x + Math.cos(a) * v * d, y + Math.sin(a) * v * d + 420 * t * t); c.rotate(a + t * (rnd(i * 5) - .5) * 12); c.fillStyle = cols[i % 6]; c.fillRect(-s / 2, -s / 2, s, s); c.restore();
-  }
-}
-function sceneTest(c, t) {
-  stepPill(c, L('Le test de stabilité', 'Stability test'), 4, t);
-  const done = STAGES.filter((_, i) => t >= stageTime(i) + .12).length, k = inOut(prog(t, .5, 1.85)), ok = prog(t, 2.45, .5), col = ok > 0 ? GREEN : BLUE, r = rise(t, .05, 150, .65);
-  at(c, { x: 80, y: 365 + r.y, a: r.a, blur: r.blur }, c => {
-    box(c, 0, 0, 920, 350, 48, CARD, true); ring(c, 190, 175, 112, 24, k, col); at(c, { x: 190, y: 196, s: 1 + .12 * Math.exp(-Math.max(0, t - 2.45) * 8) * (ok > 0) }, c => text(c, done + '/7', 0, 8, 88, { align: 'center', color: col, ls: -.05 }));
-    metric(c, String(Math.round(24 * k)), L('min sous charge', 'min under load'), 356, 160, 128, INK);
-    if (!ok) text(c, L('Test rapide en cours…', 'Quick test running…'), 360, 240, 44, { color: SOFT, weight: 600, ls: -.02 }); else at(c, { x: 360, y: 226, s: lerp(.9, 1, spring(ok)), a: ok * 4 }, c => { check(c, 26, 0, 28, 1); text(c, L('Aucune erreur détectée', 'No errors found'), 70, 16, 46, { color: GREEN, ls: -.025, max: 455 }); });
-  });
-  STAGES.forEach(([s, m], i) => {
-    const e = rise(t, .2 + i * .05, 100, .5), d = prog(t, stageTime(i) + .12, .4), y = 752 + i * 93;
-    at(c, { x: 80, y: y + e.y, a: e.a, blur: e.blur }, c => {
-      box(c, 0, 0, 920, 80, 26, CARD, D('rgba(28,58,130,.1)', 'rgba(0,0,0,.3)')); const run = prog(t, stageTime(i) - .12, .24); if (run > 0 && d < 1) { c.save(); c.globalAlpha *= 1 - d; c.beginPath(); c.roundRect(0, 0, 920, 80, 26); c.clip(); c.fillStyle = D('#DCE8FF', '#1B2A4A'); c.fillRect(0, 0, 920 * run, 80); c.restore(); }
-      c.lineWidth = 5; c.strokeStyle = TRACK; c.beginPath(); c.arc(52, 40, 20, 0, 7); c.stroke(); check(c, 52, 40, 24, d);
-      text(c, s, 98, 54, 40, { weight: 600, ls: -.02 }); text(c, m + ' min', 884, 53, 36, { align: 'right', color: SOFT, weight: 600, font: MONO, ls: -.03 });
-    });
-  });
-  caption(c, t, L('Il vérifie que ton matériel tient', 'It checks your hardware holds up'), .6, .3);
-  confetti(c, t - 2.45, 270, 540, 90, 5); confetti(c, t - 2.5, 860, 560, 70, 90);
-}
-
 function sceneFree(c, t) {
   title(c, t, [[L('Gratuit.', 'Free.'), INK], ['Open source.', BLUE]], 480, 140, .03);
   const cards = [[L('€', 'cents'), L('à payer', 'to pay'), 9], [L('compte', 'accounts'), L('à créer', 'to create'), 8], [L('pub', 'ads'), L('dans l’app', 'in the app'), 7], [L('télémétrie', 'telemetry'), L('envoyée', 'sent'), 9]];
@@ -322,7 +288,7 @@ function sceneEnd(c, t) {
   const m = spring(prog(t, 1.9, .9)); at(c, { x: 530, y: lerp(H + 420, 1660, m), r: Math.sin(t * 2.4) * .025 }, c => mascot(c, 0, 0, 3.5, t, 1));
 }
 
-const SCENES = { bsod: sceneBsod, title: sceneTitle, app: sceneApp, history: sceneHistory, decode: sceneDecode, cause: sceneCause, fixes: sceneFixes, test: sceneTest, free: sceneFree, end: sceneEnd };
+const SCENES = { bsod: sceneBsod, title: sceneTitle, app: sceneApp, history: sceneHistory, decode: sceneDecode, cause: sceneCause, fixes: sceneFixes, free: sceneFree, end: sceneEnd };
 function compose(c, t) {
   backdrop(c, t);
   ORDER.forEach(([name, end]) => {

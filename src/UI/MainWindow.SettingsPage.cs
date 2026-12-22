@@ -26,7 +26,7 @@ namespace WinCrashDoctor
             sv.Content = stack;
             _pageSettings.Children.Add(sv);
 
-            _lblSettingsTitle = ResFg(new TextBlock { FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, Margin = new Thickness(0, 0, 0, 18) }, "TextPrimary");
+            _lblSettingsTitle = ResFg(new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont, Margin = new Thickness(0, 0, 0, 18) }, "TextPrimary");
             stack.Children.Add(_lblSettingsTitle);
 
             // ---- General
@@ -48,7 +48,6 @@ namespace WinCrashDoctor
             Border mon = MakeCard(new Thickness(0), new Thickness(0, 0, 0, 18));
             DetachFromParent(_btnSentinelToggle);
             _btnSentinelToggle.Margin = new Thickness(0);
-            _btnSentinelToggle.MinWidth = 180;
             StackPanel monStack = new StackPanel();
             monStack.Children.Add(SettingRow(Glyph.Shield, out _lblSetSentinelTitle, out _lblSetSentinelDesc, _btnSentinelToggle, true));
             monStack.Children.Add(BuildAutostartRow());
@@ -57,7 +56,7 @@ namespace WinCrashDoctor
 
             // ---- AI assistant (provider card from the former AI page)
             _lblSetAi = SectionHeader(stack);
-            _lblSetAiDesc = ResFg(new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, -4, 0, 10) }, "TextSecondary");
+            _lblSetAiDesc = ResFg(new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, -4, 0, 10) }, "TextSecondary");
             stack.Children.Add(_lblSetAiDesc);
             _aiProviderCard.Margin = new Thickness(0, 0, 0, 18);
             stack.Children.Add(_aiProviderCard);
@@ -76,7 +75,7 @@ namespace WinCrashDoctor
             _btnTourGuide.HorizontalContentAlignment = HorizontalAlignment.Center;
             _btnTourGuide.MinWidth = 180;
             h.Children.Add(SettingRow(Glyph.Lightbulb, out _lblSetTourTitle, out _lblSetTourDesc, _btnTourGuide, true));
-            _btnSettingsElevate = CreateFlatButton("", "WarnSoftBg", "WarnFg", "WarnSoftBg", new Thickness(12, 6, 12, 6), 12);
+            _btnSettingsElevate = CreateFlatButton("", "BgCard", "TextPrimary", "BorderCard", new Thickness(12, 6, 12, 6), 12);
             _btnSettingsElevate.MinWidth = 180;
             _btnSettingsElevate.Click += OnElevateClick;
             _setAdminRow = SettingRow(Glyph.Shield, out _lblSetAdminTitle, out _lblSetAdminDesc, _btnSettingsElevate, false);
@@ -87,7 +86,7 @@ namespace WinCrashDoctor
 
         private TextBlock SectionHeader(StackPanel host)
         {
-            TextBlock t = ResFg(new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 0, 0, 8) }, "TextSecondary");
+            TextBlock t = ResFg(new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 8) }, "TextPrimary");
             host.Children.Add(t);
             return t;
         }
@@ -104,7 +103,7 @@ namespace WinCrashDoctor
             row.Children.Add(ic);
 
             StackPanel t = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
-            title = ResFg(new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold }, "TextPrimary");
+            title = ResFg(new TextBlock { FontSize = 14 }, "TextPrimary");
             desc = ResFg(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) }, "TextSecondary");
             t.Children.Add(title);
             t.Children.Add(desc);
@@ -112,8 +111,8 @@ namespace WinCrashDoctor
             row.Children.Add(t);
 
             control.VerticalAlignment = VerticalAlignment.Center;
-            // Drop-down lists read their row title to screen readers (a button has its own label).
-            if (control is System.Windows.Controls.Primitives.Selector) A11y.LabelFor(control, title);
+            // Drop-down lists read their row title to screen readers and so do switches (a button has its own label).
+            if (control is System.Windows.Controls.Primitives.Selector || control is System.Windows.Controls.Primitives.ToggleButton) A11y.LabelFor(control, title);
             Grid.SetColumn(control, 2);
             row.Children.Add(control);
 

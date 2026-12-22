@@ -79,6 +79,8 @@ namespace WinCrashDoctor
         public int Language { get; set; }
         public int Theme { get; set; }
         public bool TraySentinelEnabled { get; set; }
+        /// <summary>UTC ticks of the last "your PC crashed" notification: what happened before is not announced again.</summary>
+        public long LastCrashAlert { get; set; }
         public int AiProvider { get; set; }
         /// <summary>Plain key, in memory only (never serialized). Persisted encrypted in AiApiKeyProtected.</summary>
         [System.Web.Script.Serialization.ScriptIgnore]
@@ -276,7 +278,6 @@ namespace WinCrashDoctor
     public class KnowledgeEntry
     {
         public string Tag { get; set; }
-        public string BadgeColorHex { get; set; }
         public string HardwareTarget { get; set; } // "ALL", "AMD_GPU", "NVIDIA_GPU", "INTEL_ARC", "AMD_CPU", "INTEL_CPU"
         public string Title { get; set; }
         public string Symptoms { get; set; }
@@ -379,9 +380,19 @@ namespace WinCrashDoctor
         /// <summary>Third-party driver inventory (may be empty).</summary>
         public List<DriverInfo> Drivers { get; set; }
 
-        /// <summary>Fills the counters from <see cref="Events"/> (all but <see cref="GpuHangCount"/>, which has no event in the list).</summary>
+        /// <summary>
+        /// Everything that weighs on the stability score and the verdict: the Windows events, plus this PC's blue screen
+        /// dumps that no event reports (cleared log, error report never written).
+        /// </summary>
+        public List<CrashEventItem> EventsAndLoneDumps()
+        {
+            return (Events ?? new List<CrashEventItem>()).Concat(CrashCatalog.BlueScreensWithoutEvent(this)).ToList();
+        }
+
+        /// <summary>Fills the counters from <see cref="EventsAndLoneDumps"/> (all but <see cref="GpuHangCount"/>, which has no event in the list).</summary>
         public void CountEvents()
         {
+            var Events = EventsAndLoneDumps();
             BsodAndRebootCount = Events.Count(e => e.Category == CrashCategory.BSOD || e.Category == CrashCategory.UnexpectedReboot);
             GpuBsodCount = Events.Count(CrashCatalog.IsGpuBlueScreen);
             GpuTdrCount = Events.Count(e => e.Category == CrashCategory.GpuDriver);

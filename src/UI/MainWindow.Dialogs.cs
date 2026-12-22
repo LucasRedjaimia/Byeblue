@@ -73,11 +73,11 @@ namespace WinCrashDoctor
             {
                 Width = 460,
                 Margin = new Thickness(40),   // room for the shadow
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(24, 22, 24, 20),
-                Effect = new DropShadowEffect { BlurRadius = 36, ShadowDepth = 10, Direction = 270, Opacity = 0.4, Color = Colors.Black }
-            }, "BgCard"), "BorderStrong");
+                Effect = new DropShadowEffect { BlurRadius = 36, ShadowDepth = 10, Direction = 270, Opacity = 0.22, Color = Colors.Black }
+            }, "ToastBg"), "BorderCard");
             card.MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed) dlg.DragMove(); };
 
             var head = new Grid();
@@ -89,7 +89,7 @@ namespace WinCrashDoctor
             head.Children.Add(tile);
 
             var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            texts.Children.Add(ResFg(new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, LineHeight = 21 }, "TextPrimary"));
+            texts.Children.Add(ResFg(new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, LineHeight = 21 }, "TextPrimary"));
             if (body.Length > 0)
             {
                 texts.Children.Add(new ScrollViewer   // the list of apps to remove can be long
@@ -98,7 +98,7 @@ namespace WinCrashDoctor
                     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                     Focusable = false,
                     Margin = new Thickness(0, 8, 0, 0),
-                    Content = ResFg(new TextBlock { Text = body, FontSize = 13, TextWrapping = TextWrapping.Wrap, LineHeight = 19.5 }, "TextSecondary")
+                    Content = ResFg(new TextBlock { Text = body, FontSize = 14, TextWrapping = TextWrapping.Wrap, LineHeight = 19.5 }, "TextSecondary")
                 });
             }
             Grid.SetColumn(texts, 1);

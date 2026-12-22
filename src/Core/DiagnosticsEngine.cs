@@ -681,40 +681,9 @@ namespace WinCrashDoctor
                     {
                         using (rec)
                         {
-                            string prov = rec.ProviderName ?? "";
-                            if (prov.IndexOf("Application Error", StringComparison.OrdinalIgnoreCase) < 0 &&
-                                prov.IndexOf("Application Hang", StringComparison.OrdinalIgnoreCase) < 0)
-                                continue;
-
-                            DateTime ts = rec.TimeCreated.HasValue ? rec.TimeCreated.Value.ToLocalTime() : DateTime.MinValue;
-                            List<string> props = ExtractProps(rec);
-                            string appName = props.Count > 0 ? props[0] : "Application";
-                            string modName = props.Count > 3 ? props[3] : "-";
-                            bool isHang = rec.Id == 1002; // its 7th value is a report identifier, not an exception code
-                            string excCode = !isHang && props.Count > 6 ? props[6] : "";
-                            string msg = SafeFormatDescription(rec);
-
-                            string extraHint = "";
-                            if (excCode.IndexOf("c0000005", StringComparison.OrdinalIgnoreCase) >= 0)
-                                extraHint = Localizer.Ref(hw.IsIntel13Or14Gen ? "engine.diagnostics_engine.hint_c0000005_intel_13_14" : "engine.diagnostics_engine.hint_c0000005");
-
-                            // Deferred texts (rendered in the display language); the Windows message itself stays as Windows wrote it.
-                            string summary = isHang
-                                ? Localizer.Ref("engine.diagnostics_engine.app_freeze_title", appName)
-                                : Localizer.Ref("engine.diagnostics_engine.app_crash_title", appName, modName);
-                            string details = (string.IsNullOrEmpty(excCode) ? "" : Localizer.Ref("engine.diagnostics_engine.exception_code_line", excCode))
-                                             + msg + extraHint;
-                            list.Add(new CrashEventItem
-                            {
-                                Timestamp = ts,
-                                Category = CrashCategory.AppCrash,
-                                Source = appName,
-                                CodeOrId = isHang ? "Hang 1002" : ("Crash " + (string.IsNullOrEmpty(excCode) ? "1000" : excCode)),
-                                SummaryFr = summary,
-                                SummaryEn = summary,
-                                DetailsFr = details,
-                                DetailsEn = details
-                            });
+                            CrashEventItem item = ReadAppCrash(rec, hw.IsIntel13Or14Gen);
+                            if (item == null) continue;
+                            list.Add(item);
                             count++;
                         }
                     }
@@ -722,6 +691,48 @@ namespace WinCrashDoctor
             }
             catch (Exception ex) { Log.Warn(ex, "Application log"); return false; }
             return true;
+        }
+
+        /// <summary>What the Sentinel watches live in the Application log: the events the scan reads.</summary>
+        internal const string AppCrashQuery = "*[System[Provider[@Name='Application Error' or @Name='Application Hang'] and (EventID=1000 or EventID=1002)]]";
+
+        /// <summary>An "Application Error" / "Application Hang" event as a crash of the list; null for anything else.</summary>
+        internal static CrashEventItem ReadAppCrash(EventRecord rec, bool intel13Or14)
+        {
+            string prov = rec.ProviderName ?? "";
+            if (prov.IndexOf("Application Error", StringComparison.OrdinalIgnoreCase) < 0 &&
+                prov.IndexOf("Application Hang", StringComparison.OrdinalIgnoreCase) < 0)
+                return null;
+
+            DateTime ts = rec.TimeCreated.HasValue ? rec.TimeCreated.Value.ToLocalTime() : DateTime.MinValue;
+            List<string> props = ExtractProps(rec);
+            string appName = props.Count > 0 ? props[0] : "Application";
+            string modName = props.Count > 3 ? props[3] : "-";
+            bool isHang = rec.Id == 1002; // its 7th value is a report identifier, not an exception code
+            string excCode = !isHang && props.Count > 6 ? props[6] : "";
+            string msg = SafeFormatDescription(rec);
+
+            string extraHint = "";
+            if (excCode.IndexOf("c0000005", StringComparison.OrdinalIgnoreCase) >= 0)
+                extraHint = Localizer.Ref(intel13Or14 ? "engine.diagnostics_engine.hint_c0000005_intel_13_14" : "engine.diagnostics_engine.hint_c0000005");
+
+            // Deferred texts (rendered in the display language); the Windows message itself stays as Windows wrote it.
+            string summary = isHang
+                ? Localizer.Ref("engine.diagnostics_engine.app_freeze_title", appName)
+                : Localizer.Ref("engine.diagnostics_engine.app_crash_title", appName, modName);
+            string details = (string.IsNullOrEmpty(excCode) ? "" : Localizer.Ref("engine.diagnostics_engine.exception_code_line", excCode))
+                             + msg + extraHint;
+            return new CrashEventItem
+            {
+                Timestamp = ts,
+                Category = CrashCategory.AppCrash,
+                Source = appName,
+                CodeOrId = isHang ? "Hang 1002" : ("Crash " + (string.IsNullOrEmpty(excCode) ? "1000" : excCode)),
+                SummaryFr = summary,
+                SummaryEn = summary,
+                DetailsFr = details,
+                DetailsEn = details
+            };
         }
 
         /// <summary>
@@ -975,9 +986,7 @@ namespace WinCrashDoctor
             bool hasFatalWhea = res.Events.Any(e => e.Category == CrashCategory.HardwareWhea && e.Source == WheaSource
                                                     && e.CodeOrId != "WHEA 17" && e.CodeOrId != "WHEA 19" && e.CodeOrId != "WHEA 47");
             // This PC's own dumps only: a .dmp opened by hand may come from another computer.
-            bool hasKernelDump = res.Minidumps != null && res.Minidumps.Any(d => CrashCatalog.IsKernel(d)
-                && (d.FullPath ?? "").StartsWith(MinidumpAnalyzer.KernelDumpFolder + "\\", StringComparison.OrdinalIgnoreCase)
-                && (!startTime.HasValue || d.CrashTime >= startTime.Value));
+            bool hasKernelDump = res.Minidumps != null && res.Minidumps.Any(d => CrashCatalog.IsOwnBlueScreen(d, startTime));
             CrashCategory? main = null; // the family the title is about: the others are named after it
 
             if (res.BsodAndRebootCount == 0 && !hasGpu && !hasStorage && !hasKernelDump
@@ -2342,9 +2351,9 @@ namespace WinCrashDoctor
         private static string ExtractBugCheckCode(string msg, List<string> props)
         {
             Match m = Regex.Match(msg ?? "", @"0x[0-9a-fA-F]{8}");
+            // Without the message, the first value holds the same text: "0x00000116 (0x…, 0x…, 0x…, 0x…)".
+            if (!m.Success && props != null && props.Count > 0) m = Regex.Match(props[0] ?? "", @"^0x[0-9a-fA-F]{1,8}\b");
             if (m.Success) return m.Value;
-            if (props != null && props.Count > 0 && props[0].StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-                return props[0];
             return "BugCheck";
         }
 

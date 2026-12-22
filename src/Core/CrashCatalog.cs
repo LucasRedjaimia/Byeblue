@@ -34,6 +34,9 @@ namespace WinCrashDoctor
         {
             get
             {
+                // The Windows event names a module too: WinDbg's answer replaces it here as everywhere else.
+                if (Event != null && Event.Category == CrashCategory.AppCrash && Dump != null && Dump.FromWinDbg && Dump.ProvenModule().Length > 0)
+                    return Localizer.F("engine.diagnostics_engine.app_crash_title", Event.Source, Dump.ProvenModule());
                 if (Event != null) return Localizer.T(Event.SummaryFr, Event.SummaryEn);
                 if (Dump == null) return "";
                 string who = !string.IsNullOrEmpty(Dump.ProcessName) ? Dump.ProcessName : Dump.FileName;
@@ -115,6 +118,39 @@ namespace WinCrashDoctor
                 entries.Add(new CrashEntry { Dump = d });
 
             return entries.OrderByDescending(e => e.Time).ToList();
+        }
+
+        /// <summary>Blue screen dump written by this PC (a .dmp opened by hand may come from another one) in the scanned period.</summary>
+        public static bool IsOwnBlueScreen(MinidumpReportItem d, DateTime? since)
+        {
+            return IsKernel(d)
+                   && (d.FullPath ?? "").StartsWith(MinidumpAnalyzer.KernelDumpFolder + "\\", StringComparison.OrdinalIgnoreCase)
+                   && (!since.HasValue || d.CrashTime >= since.Value);
+        }
+
+        /// <summary>
+        /// One item per blue screen known only from its dump. Windows logs a blue screen at the next start, which can be
+        /// hours later: an event left without a dump that follows within a day is taken as the same crash, not a second one.
+        /// </summary>
+        public static List<CrashEventItem> BlueScreensWithoutEvent(ScanResult res)
+        {
+            var entries = Build(res);
+            var free = entries.Where(e => e.Event != null && e.Dump == null
+                && (e.Category == CrashCategory.BSOD || e.Category == CrashCategory.UnexpectedReboot)).Select(e => e.Event).ToList();
+            var list = new List<CrashEventItem>();
+            foreach (var d in entries.Where(e => e.Event == null && IsOwnBlueScreen(e.Dump, res.FilterStartTime)).Select(e => e.Dump).OrderBy(d => d.CrashTime))
+            {
+                var same = free.Where(ev => SameStop(ev, d) && ev.Timestamp >= d.CrashTime.AddMinutes(-5) && ev.Timestamp <= d.CrashTime.AddDays(1))
+                               .OrderBy(ev => ev.Timestamp).FirstOrDefault();
+                if (same != null) { free.Remove(same); continue; }
+                string code = !string.IsNullOrEmpty(d.BugCheckOrException) ? d.BugCheckOrException : "0x" + d.BugCheckCode.ToString("X8");
+                list.Add(new CrashEventItem
+                {
+                    Timestamp = d.CrashTime, Category = CrashCategory.BSOD, Source = d.FileName, CodeOrId = code,
+                    SummaryFr = code, SummaryEn = code, DetailsFr = "", DetailsEn = ""
+                });
+            }
+            return list;
         }
 
         private static bool SameStop(CrashEventItem ev, MinidumpReportItem d)

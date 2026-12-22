@@ -58,29 +58,18 @@ namespace WinCrashDoctor
             WindowChrome.SetIsHitTestVisibleInChrome(toggle, true);
             left.Children.Add(toggle);
 
-            Image logo = new Image { Width = 20, Height = 20, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
+            Image logo = new Image { Width = 16, Height = 16, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
             logo.SetResourceReference(Image.SourceProperty, "BrandLogoSmall");
             RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
             left.Children.Add(logo);
 
-            TextBlock word = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
-            word.Inlines.Add(new System.Windows.Documents.Run("Bye") { FontWeight = FontWeights.Bold });
-            var blue = new System.Windows.Documents.Run("blue") { FontWeight = FontWeights.Medium };
-            blue.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "AccentText");
-            word.Inlines.Add(blue);
+            TextBlock word = new TextBlock { Text = "Byeblue", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
             ResFg(word, "TextPrimary");
             left.Children.Add(word);
 
             // Full version (6.5.1, not 6.5): after a fix release the badge must show that the update happened.
             string versionText = UpdateChecker.CurrentVersionText;
-            Border ver = ResBg(new Border
-            {
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(6, 1, 6, 2),
-                Margin = new Thickness(9, 1, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = ResFg(new TextBlock { Text = versionText, FontSize = 11, FontWeight = FontWeights.SemiBold }, "TextMuted")
-            }, "BgSubtle");
+            TextBlock ver = ResFg(new TextBlock { Text = versionText, FontSize = 12, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }, "TextMuted");
             left.Children.Add(ver);
 
             Grid.SetColumn(left, 0);
@@ -198,6 +187,16 @@ namespace WinCrashDoctor
             if (_navFixesBadge != null) _navFixesBadge.Visibility = Visibility.Collapsed;
         }
 
+        /// <summary>The accent mark of the new section grows from its centre.</summary>
+        private static void GrowIndicator(Border mark)
+        {
+            if (!AnimationsEnabled) return;
+            mark.RenderTransformOrigin = new Point(0.5, 0.5);
+            var scale = new ScaleTransform(1, 1);
+            mark.RenderTransform = scale;
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(167)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } });
+        }
+
         // ==================== PAGE TRANSITIONS ====================
         private void AnimatePageIn(FrameworkElement page)
         {
@@ -208,10 +207,10 @@ namespace WinCrashDoctor
                 tt = new TranslateTransform();
                 page.RenderTransform = tt;
             }
-            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-            var dur = TimeSpan.FromMilliseconds(180);
-            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, dur) { EasingFunction = ease });
-            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, dur) { EasingFunction = ease });
+            var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
+            var dur = TimeSpan.FromMilliseconds(250);
+            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(83)));
+            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(24, 0, dur) { EasingFunction = ease });
         }
 
         // ==================== STATUS LINE ====================
@@ -259,24 +258,24 @@ namespace WinCrashDoctor
             while (_toastHost.Children.Count >= MaxToasts)
                 _toastHost.Children.RemoveAt(0);
 
-            string fg, soft, glyph;
+            string fg, glyph;
             switch (kind)
             {
-                case ToastKind.Success: fg = "SuccessFg"; soft = "SuccessSoftBg"; glyph = Glyph.Completed; break;
-                case ToastKind.Warning: fg = "WarnFg"; soft = "WarnSoftBg"; glyph = Glyph.Warning; break;
-                case ToastKind.Error: fg = "DangerFg"; soft = "DangerSoftBg"; glyph = Glyph.ErrorBadge; break;
-                default: fg = "AccentText"; soft = "AccentSoftBg"; glyph = Glyph.Lightbulb; break;
+                case ToastKind.Success: fg = "SuccessFg"; glyph = Glyph.Completed; break;
+                case ToastKind.Warning: fg = "WarnFg"; glyph = Glyph.Warning; break;
+                case ToastKind.Error: fg = "DangerFg"; glyph = Glyph.ErrorBadge; break;
+                default: fg = "TextSecondary"; glyph = Glyph.Lightbulb; break;
             }
 
             Border card = ResBorder(ResBg(new Border
             {
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(12, 11, 8, 11),
                 Margin = new Thickness(0, 8, 0, 0),
                 Tag = text,
-                Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 8, Direction = 270, Opacity = ThemeManager.IsDark ? 0.45 : 0.14, Color = Colors.Black }
-            }, "ToastBg"), "BorderStrong");
+                Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Direction = 270, Opacity = ThemeManager.IsDark ? 0.4 : 0.14, Color = Colors.Black }
+            }, "ToastBg"), "BorderCard");
             System.Windows.Automation.AutomationProperties.SetLiveSetting(card, System.Windows.Automation.AutomationLiveSetting.Polite);
             System.Windows.Automation.AutomationProperties.SetName(card, text);
 
@@ -285,21 +284,21 @@ namespace WinCrashDoctor
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            Border ic = ResBg(new Border
+            Border ic = new Border
             {
                 Width = 28,
                 Height = 28,
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(4),
                 VerticalAlignment = VerticalAlignment.Top,
-                Child = ResFg(Ds.Icon(glyph, 14), fg)
-            }, soft);
+                Child = ResFg(Ds.Icon(glyph, 16), fg)
+            };
             Grid.SetColumn(ic, 0);
             g.Children.Add(ic);
 
             TextBlock msg = ResFg(new TextBlock
             {
                 Text = text,
-                FontSize = 13,
+                FontSize = 14,
                 TextWrapping = TextWrapping.Wrap,
                 MaxHeight = 60,
                 TextTrimming = TextTrimming.CharacterEllipsis,
@@ -342,9 +341,9 @@ namespace WinCrashDoctor
             {
                 var tt = new TranslateTransform(0, 14);
                 card.RenderTransform = tt;
-                var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-                var dur = TimeSpan.FromMilliseconds(220);
-                card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, dur) { EasingFunction = ease });
+                var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
+                var dur = TimeSpan.FromMilliseconds(250);
+                card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(83)));
                 tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, dur) { EasingFunction = ease });
             }
         }
@@ -357,7 +356,7 @@ namespace WinCrashDoctor
                 _toastHost.Children.Remove(card);
                 return;
             }
-            var fade = new DoubleAnimation(card.Opacity, 0, TimeSpan.FromMilliseconds(160));
+            var fade = new DoubleAnimation(card.Opacity, 0, TimeSpan.FromMilliseconds(167));
             fade.Completed += (s, e) => _toastHost.Children.Remove(card);
             card.BeginAnimation(OpacityProperty, fade);
         }
