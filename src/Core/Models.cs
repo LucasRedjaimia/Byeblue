@@ -109,6 +109,8 @@ namespace WinCrashDoctor
         public string SummaryEn { get; set; }
         public string DetailsFr { get; set; }
         public string DetailsEn { get; set; }
+        /// <summary>Power was lost while entering or leaving sleep (Kernel-Power 41, SleepInProgress).</summary>
+        public bool DuringSleep { get; set; }
 
         public string DisplayTime { get { return Timestamp.ToString("g", Localizer.Culture); } } // follows the app language
     }
@@ -307,7 +309,6 @@ namespace WinCrashDoctor
         public bool HasAmdCpu { get; set; }
         public bool HasIntelCpu { get; set; }
         public bool HasAmdGpu { get; set; }
-        public bool IsAmdRx7000 { get; set; }
         public bool HasNvidiaGpu { get; set; }
         public bool HasIntelArcGpu { get; set; }
         public bool IsIntel13Or14Gen { get; set; }
