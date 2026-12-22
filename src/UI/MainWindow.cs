@@ -557,38 +557,32 @@ namespace WinCrashDoctor
             _pageFixes.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 2: Clean Group Pills
             _pageFixes.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Row 3: Cards
 
-            Grid hdr = new Grid { Margin = new Thickness(0, 0, 0, 14) };
-            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            StackPanel left = new StackPanel { Margin = new Thickness(0, 0, 16, 0) };
+            // The four buttons have their own line: next to the title, they cut it short in the longer languages.
+            StackPanel hdr = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
             _lblFixesTitle = ResFg(new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
             _lblFixesSub = ResFg(new TextBlock { FontSize = 14, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
-            left.Children.Add(_lblFixesTitle);
-            left.Children.Add(_lblFixesSub);
-            Grid.SetColumn(left, 0);
-            hdr.Children.Add(left);
+            hdr.Children.Add(_lblFixesTitle);
+            hdr.Children.Add(_lblFixesSub);
 
-            StackPanel actionsBar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            WrapPanel actionsBar = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
 
             _btnCreateRestorePt = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(14, 7, 14, 7), 12.0);
             _btnCreateRestorePt.Height = 32;
-            _btnCreateRestorePt.Margin = new Thickness(0, 0, 8, 0);
+            _btnCreateRestorePt.Margin = new Thickness(0, 0, 8, 8);
             _btnCreateRestorePt.Click += OnCreateRestorePointClick;
             actionsBar.Children.Add(_btnCreateRestorePt);
 
             _btnRestoreSnapshot = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(14, 7, 14, 7), 12.0);
             _btnRestoreSnapshot.Height = 32;
-            _btnRestoreSnapshot.Margin = new Thickness(0, 0, 8, 0);
+            _btnRestoreSnapshot.Margin = new Thickness(0, 0, 8, 8);
             _btnRestoreSnapshot.Click += OnRestoreSnapshotClick;
             actionsBar.Children.Add(_btnRestoreSnapshot);
 
             _btnApplyAllRec = CreatePrimaryButton("", "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 12.5);
             _btnApplyAllRec.Height = 32;
+            _btnApplyAllRec.Margin = new Thickness(0, 0, 0, 8);
             _btnApplyAllRec.Click += OnApplyAllRecommendedClick;
             actionsBar.Children.Add(_btnApplyAllRec);
-
-            Grid.SetColumn(actionsBar, 1);
             hdr.Children.Add(actionsBar);
 
             Grid.SetRow(hdr, 0);

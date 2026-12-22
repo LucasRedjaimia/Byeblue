@@ -73,8 +73,7 @@ namespace WinCrashDoctor
             {
                 Button journal = CreateFlatButton(Localizer.S("history.journal"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(12, 6, 12, 6), 12);
                 journal.Height = 32;
-                journal.Margin = new Thickness(0, 0, 8, 0);
-                journal.VerticalAlignment = VerticalAlignment.Center;
+                journal.Margin = new Thickness(0, 0, 8, 8);
                 journal.ToolTip = Localizer.S("history.every_change_dump_finder_made_undoable");
                 journal.Click += (s, e) => { SwitchTab(TabTools); SwitchToolsSubTab(2); };
                 fixesBar.Children.Insert(Math.Max(0, fixesBar.Children.IndexOf(_btnRestoreSnapshot)), journal);
