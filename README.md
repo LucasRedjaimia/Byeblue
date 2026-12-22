@@ -4,7 +4,7 @@
 
 Byeblue is a free, open-source Windows app that helps you understand why a PC crashes (blue screens, GPU timeouts, sudden reboots) and suggests fixes.
 
-![Byeblue's Crashes page: a list of five blue screens, and for the selected one the faulting driver (nvlddmkm.sys), an explanation in plain words and the values read from the dump file](docs/crash-diagnosis.png)
+![Byeblue's Crashes page: a list of four blue screens, and for the selected one the faulting driver (nvlddmkm.sys), an explanation in plain words and the values read from the dump file](docs/crash-diagnosis.png)
 
 *Blue screens recorded on the developer's own PC, as Byeblue shows them.*
 
@@ -69,6 +69,7 @@ Windows releases are not signed yet; an application to SignPath Foundation is be
 
 - **Crashes**: reads the Windows event logs and crash dumps (minidumps), and explains them in plain words. The faulting driver is named only when the dump shows it; otherwise it is marked as a possible lead, or as not identified. If WinDbg is installed, its analysis can be run from the crash details and takes precedence over Byeblue's own reading.
 - **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Byeblue never writes the curve.
+- **Sentinel** (optional): Byeblue stays in the notification area and sends a Windows notification when an app crashes or freezes, and after a blue screen or a sudden reboot once you are signed in again.
 - **System**: the components of the PC on one page, ready to copy: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
 - **Fixes**: well-known Windows settings that stabilise a PC (TDR, MPO, NVMe SSD HMB…), all reversible.
 - **AI assistant** (optional, with your own API key) and an MCP server.

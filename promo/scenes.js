@@ -1,5 +1,5 @@
 // Byeblue presentation video: every frame is a pure function of the time (seconds).
-// Figures come from the app: screenshots in docs/img (developer's PC), BugCheckCatalog.cs (387 codes),
+// Figures come from the app: screenshots in docs/img (developer's PC, 22 December 2026), BugCheckCatalog.cs (387 codes),
 // DiagnosticsEngine.cs (19 fixes), src/Locales (14 languages).
 const query = new URLSearchParams(location.search);
 /** Loop for the website (?web=1): no end card, background of the page, one version per theme, cropped to CROP. */
@@ -31,8 +31,9 @@ const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s 
 // ---------- timeline
 export const CUT = { bsod: 0, title: 3, app: 4.5, history: 8, decode: 11, cause: 15, fixes: 17, free: 20.5, end: 23 };
 const ORDER = [['bsod', 3], ['title', 4.5], ['app', 8], ['history', 11], ['decode', 15], ['cause', 17], ['fixes', 20.5], ['free', 23], ['end', 99]];
-const CHART = [[40,367],[83,411],[127,402],[170,394],[213,423],[257,411],[300,402],[344,395],[387,425],[431,413],[474,403],[518,396],[561,390],[604,385],[648,421],[691,413],[735,407],[778,414],[821,406],[865,398],[908,394],[951,389],[995,386],[1038,424],[1082,415],[1125,405],[1168,397],[1212,394],[1255,390],[1298,385]];
-const CRASH = [[1, L('17/11', 'Nov 17')], [4, L('20/11', 'Nov 20')], [8, L('24/11', 'Nov 24')], [14, L('30/11', 'Nov 30')], [23, L('09/12', 'Dec 9')]];
+/** Height of each day's column on the Home page (0-149), oldest first; OTHER: the day of another crash. */
+const CHART = [149, 101, 111, 118, 125, 130, 134, 92, 98, 105, 97, 105, 114, 117, 124, 127, 85, 94, 105, 115, 119, 123, 125, 94, 103, 112, 120, 126, 131, 135], OTHER = 10;
+const CRASH = [[1, L('24/11', 'Nov 24')], [7, L('30/11', 'Nov 30')], [16, L('09/12', 'Dec 9')], [23, L('16/12', 'Dec 16')]];
 const crashTime = i => .45 + 1.35 * CRASH[i][0] / 29;
 const FIXES = [L('Désactiver le MPO', 'Disable MPO'), L('Délai GPU étendu à 10 s', 'GPU timeout extended to 10 s'), L('Pilote GPU verrouillé', 'GPU driver locked')];
 
@@ -191,9 +192,9 @@ function sceneApp(c, t) {
   const p = pop(t, .22, .7), v = outCubic(prog(t, .3, 1));
   at(c, { x: 330, y: 440 + Math.sin(t * 2) * 5, ...p }, c => {
     box(c, -250, -165, 500, 330, 44, CARD, true); text(c, L('Score de stabilité', 'Stability score'), -206, -96, 36, { color: SOFT, weight: 600, ls: -.015 });
-    metric(c, String(Math.round(51 * v)), '/100', -212, 62, 178, INK); text(c, L('Instable', 'Unstable'), -206, 124, 42, { color: CORAL, ls: -.02 });
+    metric(c, String(Math.round(59 * v)), '/100', -212, 62, 178, INK); text(c, L('Instable', 'Unstable'), -206, 124, 42, { color: CORAL, ls: -.02 });
   });
-  [[L('5 écrans bleus', '5 blue screens'), CORAL_FILL], [L('14 crashs au total', '14 crashes in all'), AMBER], [L('30 derniers jours', 'Last 30 days'), BLUE_FILL]].forEach(([s, col], i) => pill(c, s, 610, 296 + i * 102, col, t, .85 + i * .16, { size: 41 }));
+  [[L('4 écrans bleus', '4 blue screens'), CORAL_FILL], [L('15 crashs au total', '15 crashes in all'), AMBER], [L('30 derniers jours', 'Last 30 days'), BLUE_FILL]].forEach(([s, col], i) => pill(c, s, 610, 296 + i * 102, col, t, .85 + i * .16, { size: 41 }));
   caption(c, t, L('Byeblue lit ce que Windows a noté', 'Byeblue reads what Windows logged'), .7, .27);
 }
 
@@ -204,20 +205,16 @@ function sceneHistory(c, t) {
     box(c, 0, 0, 920, 720, 48, CARD, true);
     text(c, L('Stabilité', 'Stability'), 52, 96, 52); text(c, L('sur 30 jours', 'over 30 days'), 52, 148, 38, { color: SOFT, weight: 600, ls: -.015 });
     at(c, { x: 868, y: 150, s: 1 + .14 * Math.exp(-last * 9) }, c => metric(c, String(n), n > 1 ? L('écrans bleus', 'blue screens') : L('écran bleu', 'blue screen'), 0, 0, 132, CORAL, 'right'));
-    const X = i => 52 + (CHART[i][0] - 40) / 1258 * 816, Y = i => 250 + (CHART[i][1] - 360) * 4.1, head = prog(t, .45, 1.35) * 29;
-    c.fillStyle = D('#EDF1F9', '#232A39'); for (const y of [260, 380, 500]) c.fillRect(52, y, 816, 3);
-    const path = new Path2D(); let hx = X(0), hy = Y(0); path.moveTo(hx, hy);
-    for (let i = 1; i < 30; i++) { if (head >= i) { hx = X(i); hy = Y(i); path.lineTo(hx, hy); } else { const f = head - i + 1; if (f > 0) { hx = lerp(X(i - 1), X(i), f); hy = lerp(Y(i - 1), Y(i), f); path.lineTo(hx, hy); } break; } }
-    const fill = new Path2D(path); fill.lineTo(hx, 610); fill.lineTo(X(0), 610); fill.closePath(); const g = c.createLinearGradient(0, 260, 0, 610); g.addColorStop(0, 'rgba(31,90,232,.24)'); g.addColorStop(1, 'rgba(31,90,232,0)'); c.fillStyle = g; c.fill(fill);
-    c.strokeStyle = BLUE; c.lineWidth = 8; c.lineJoin = c.lineCap = 'round'; c.stroke(path);
-    CRASH.forEach(([i], j) => { const e = t - crashTime(j); if (e < 0) return; const s = spring(clamp(e / .5)); c.fillStyle = `rgba(226,69,59,${.22 + .4 * Math.exp(-e * 5)})`; c.beginPath(); c.arc(X(i), Y(i), 30 * s + 60 * outCubic(clamp(e / .5)) * Math.exp(-e * 5), 0, 7); c.fill(); c.fillStyle = CORAL; c.beginPath(); c.arc(X(i), Y(i), 15 * s, 0, 7); c.fill(); });
-    [[L('16 nov.', 'Nov 16'), 0], [L('23 nov.', 'Nov 23'), 7], [L('30 nov.', 'Nov 30'), 14], [L('7 déc.', 'Dec 7'), 21]].forEach(([s, i]) => text(c, s, X(i), 665, 31, { color: SOFT, weight: 600, ls: -.01 }));
+    const X = i => 61 + i * 798 / 29, head = prog(t, .45, 1.35) * 29, col = (i, h, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(X(i) - 9, 610 - h, 18, h, 9); c.fill(); };
+    CHART.forEach((v, i) => { const h = v * 2.3 * outCubic(clamp((head - i + 1.5) / 1.5)); if (h > 18) col(i, h, i === OTHER ? AMBER : D('#C9D2E4', '#3A4460')); });
+    CRASH.forEach(([i], j) => { const e = t - crashTime(j); if (e < 0) return; const h = CHART[i] * 2.3, g = 34 * Math.exp(-e * 5); c.fillStyle = `rgba(226,69,59,${.4 * Math.exp(-e * 5)})`; c.beginPath(); c.roundRect(X(i) - 9 - g, 610 - h - g, 18 + 2 * g, h + 2 * g, 9 + g); c.fill(); col(i, h * lerp(.85, 1, spring(clamp(e / .5))), CORAL); });
+    [[L('23 nov.', 'Nov 23'), 0], [L('30 nov.', 'Nov 30'), 7], [L('7 déc.', 'Dec 7'), 14], [L('14 déc.', 'Dec 14'), 21]].forEach(([s, i]) => text(c, s, X(i) - 9, 665, 31, { color: SOFT, weight: 600, ls: -.01 }));
     text(c, L('Auj.', 'Today'), 868, 665, 31, { color: SOFT, weight: 600, ls: -.01, align: 'right' });
   });
-  CRASH.forEach(([, d], i) => at(c, { x: 80 + 84 + i * 188, y: 1200, ...pop(t, crashTime(i) + .05) }, c => {
-    box(c, -84, -66, 168, 132, 30, CARD, true); text(c, d, 0, -8, 40, { align: 'center' }); text(c, '0x116', 0, 40, 34, { align: 'center', color: CORAL, font: MONO, weight: 600, ls: -.02 });
+  CRASH.forEach(([, d], i) => at(c, { x: 80 + 106 + i * 236, y: 1200, ...pop(t, crashTime(i) + .05) }, c => {
+    box(c, -106, -66, 212, 132, 30, CARD, true); text(c, d, 0, -8, 40, { align: 'center' }); text(c, '0x116', 0, 40, 34, { align: 'center', color: CORAL, font: MONO, weight: 600, ls: -.02 });
   }));
-  caption(c, t, L('Cinq écrans bleus, un seul code', 'Five blue screens, one code'), 1.2, .25);
+  caption(c, t, L('Quatre écrans bleus, un seul code', 'Four blue screens, one code'), 1.2, .25);
 }
 
 function sceneDecode(c, t) {
@@ -227,7 +224,7 @@ function sceneDecode(c, t) {
   at(c, { x: 80, y: 370 + r.y, a: r.a, blur: r.blur }, c => { box(c, 0, 0, 920, 232, 44, CARD, true); text(c, L('Windows dit', 'Windows says'), 48, 78, 36, { color: SOFT, weight: 600, ls: -.015 }); text(c, s, 46, 172, 82, { color: CORAL, font: MONO, weight: 600, ls: -.02, max: 826 }); });
   at(c, { x: 540, y: 745, ...pop(t, 1) }, c => {
     box(c, -460, -115, 920, 230, 44, CARD, true); text(c, L('Module fautif', 'Faulting module'), -412, -38, 36, { color: SOFT, weight: 600, ls: -.015 }); text(c, 'nvlddmkm.sys', -414, 50, 70, { font: MONO, weight: 600, ls: -.03 });
-    const w = 236; box(c, 412 - w, -76, w, 62, 20, D('#FDE9E7', '#3A1A1C')); text(c, L('5 fois sur 5', '5 out of 5'), 412 - w / 2, -33, 36, { align: 'center', color: D('#C0302A', '#FF9A90'), ls: -.02 });
+    const w = 236; box(c, 412 - w, -76, w, 62, 20, D('#FDE9E7', '#3A1A1C')); text(c, L('4 fois sur 4', '4 out of 4'), 412 - w / 2, -33, 36, { align: 'center', color: D('#C0302A', '#FF9A90'), ls: -.02 });
     text(c, L('Le pilote NVIDIA', 'NVIDIA driver'), 412, 46, 36, { align: 'right', color: SOFT, weight: 600, ls: -.02 });
   });
   at(c, { x: 540, y: 1028, ...pop(t, 1.75) }, c => {
@@ -239,7 +236,7 @@ function sceneDecode(c, t) {
 }
 
 function sceneCause(c, t) {
-  title(c, t, [[L('Cause probable :', 'Likely cause:'), INK], [L('le pilote graphique', 'the graphics driver'), BLUE]], WEB ? 480 : 620, 132, .08);
+  title(c, t, [[L('Où chercher :', 'Where to look:'), INK], [L('le pilote graphique', 'the graphics driver'), BLUE]], WEB ? 480 : 620, 132, .08);
   const k = spring(prog(t, .28, .9)); at(c, { x: 530, y: lerp(H + 500, WEB ? 1130 : 1370, k), s: 1, r: Math.sin(t * 3) * .02 }, c => mascot(c, 0, 0, 5.6, t + .3, 0));
 }
 

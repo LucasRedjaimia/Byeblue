@@ -42,7 +42,7 @@
     <a href="https://github.com/LucasRedjaimia/Byeblue">See the code on GitHub →</a>
   </div>
   <figure class="film">
-    <video muted loop playsinline preload="none" width="864" height="1184" data-src="video/loop-en-" aria-label="Animation: a blue screen breaks up into pixels, then Byeblue shows five blue screens in 30 days, names the graphics driver as the likely cause and turns fixes on."></video>
+    <video muted loop playsinline preload="none" width="864" height="1184" data-src="video/loop-en-" aria-label="Animation: a blue screen breaks up into pixels, then Byeblue shows four blue screens in 30 days, says to look at the graphics driver and turns fixes on."></video>
     <button type="button" aria-pressed="false" aria-label="Pause the animation"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="pause" d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/><path class="play" d="M5 2.5v13L15.5 9z"/></svg></button>
   </figure>
 </header>
@@ -51,9 +51,9 @@
 <section class="band plain" id="steps">
   <h2>From blue screen to explanation.</h2>
   <div class="steps">
-    <article class="step"><em>1</em><h3>Open Byeblue</h3><p>It goes through the last 30 days and gives your PC a stability score. There is nothing to set up.</p><div><img src="img/en-score.png" width="1340" height="558" alt="Stability score of 51 out of 100 and a chart of the last 30 days" loading="lazy"></div></article>
-    <article class="step"><em>2</em><h3>Pick a crash</h3><p>Blue screens, sudden reboots, frozen games: each one has its date, its code and, when the dump shows it, the driver involved.</p><div><img src="img/en-list.png" width="748" height="546" alt="List of five blue screens with their date and driver" loading="lazy"></div></article>
-    <article class="step"><em>3</em><h3>Apply a fix</h3><p>Well-known Windows settings, sorted for your hardware. Setting changes can be undone from the history.</p><div><img src="img/en-fixes.png" width="1314" height="540" alt="List of fixes, each with its state and a button" loading="lazy"></div></article>
+    <article class="step"><em>1</em><h3>Open Byeblue</h3><p>It goes through the last 30 days and gives your PC a stability score. There is nothing to set up.</p><div><img src="img/en-score.png" width="1424" height="574" alt="Stability score of 59 out of 100 and a chart of the last 30 days" loading="lazy"></div></article>
+    <article class="step"><em>2</em><h3>Pick a crash</h3><p>Blue screens, sudden reboots, frozen games: each one has its date, its code and, when the dump shows it, the driver involved.</p><div><img src="img/en-list.png" width="772" height="500" alt="List of four blue screens with their date and driver" loading="lazy"></div></article>
+    <article class="step"><em>3</em><h3>Apply a fix</h3><p>Well-known Windows settings, sorted for your hardware. Setting changes can be undone from the history.</p><div><img src="img/en-fixes.png" width="1320" height="540" alt="List of fixes, each with its state and a button" loading="lazy"></div></article>
   </div>
   <p class="note">Real screenshots, taken on the PC Byeblue is developed on.</p>
 </section>
@@ -65,12 +65,12 @@
       <dl>
         <div><dt>Stop code<code>VIDEO_TDR_FAILURE</code></dt><dd>The graphics card stopped responding and Windows could not restart its driver.</dd></div>
         <div><dt>Module at fault<code>nvlddmkm.sys</code></dt><dd>The NVIDIA graphics driver.</dd></div>
-        <div><dt>Common causes</dt><dd>The driver itself, an undervolt or overclock that goes too far, the power supply, or a Windows display feature called MPO.</dd></div>
+        <div><dt>Possible causes</dt><dd>The driver itself, an undervolt or overclock that goes too far, the power supply, or a Windows display feature called MPO.</dd></div>
         <div><dt>Where it comes from<code>.dmp</code></dt><dd>The file Windows saved during the crash. Byeblue reads it on your PC.</dd></div>
       </dl>
-      <p class="note">Byeblue points to likely causes. It cannot prove that a part is faulty.</p>
+      <p class="note">When the dump points to no driver, Byeblue says so or gives you no more than a lead. It cannot prove that a part is faulty.</p>
     </div>
-    <div class="tall"><img src="img/en-detail.png" width="576" height="967" alt="Crash details in Byeblue: plain explanation, module at fault, code and drivers on the stack" loading="lazy"></div>
+    <div class="tall"><img src="img/en-detail.png" width="562" height="958" alt="Crash details in Byeblue: plain explanation, module at fault, code and drivers on the stack" loading="lazy"></div>
   </div>
 </section>
 <section class="band plain" id="ai">
@@ -80,7 +80,7 @@
       <div class="chat">
         <div class="me">Why does my PC keep crashing?</div>
         <div class="tool"><img src="icon.svg" width="34" height="34" alt=""><div><b>Byeblue</b><span>Reading your crashes</span></div></div>
-        <div>Five blue screens in a month, all from the graphics driver. Start by reinstalling it, then remove your undervolt and see if they come back.</div>
+        <div>Four blue screens in a month, with the same code and the same graphics driver. Start by reinstalling it, then remove your undervolt and see if they come back.</div>
       </div>
       <p class="note">Example conversation.</p>
     </div>
@@ -89,7 +89,7 @@
 <section class="band" id="privacy">
   <h2>Free. No paid version.</h2>
   <div class="two">
-    <div class="box"><h3>What you get</h3><ul><li>Blue screens explained</li><li>A check of the BIOS, memory, drives and drivers</li><li>Microsoft’s WinDbg analysis in the app, if WinDbg is installed</li><li>Fixes you can undo</li><li>14 languages, keyboard and screen reader support</li></ul></div>
+    <div class="box"><h3>What you get</h3><ul><li>Blue screens explained</li><li>A check of the BIOS, memory, drives and drivers</li><li>Microsoft’s WinDbg analysis in the app, if WinDbg is installed</li><li>Fixes you can undo</li><li>A notification after a crash, if you turn on Sentinel</li><li>14 languages, keyboard and screen reader support</li></ul></div>
     <div class="box"><h3>What it does not do</h3><ul><li>No account</li><li>No ads, no telemetry</li><li>No change without your approval</li><li>No driver installed by the app</li></ul><p>At launch, it asks GitHub if there is a newer version; you can turn that off. <a href="https://github.com/LucasRedjaimia/Byeblue/blob/main/PRIVACY.md">Every connection it can make</a></p></div>
   </div>
 </section>
