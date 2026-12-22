@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace WinCrashDoctor
@@ -61,15 +62,26 @@ namespace WinCrashDoctor
             }
         }
 
-        internal void Open()
+        [DllImport("kernel32.dll")] private static extern ulong GetTickCount64();
+
+        /// <summary>
+        /// Did the PC itself stop after this measurement? Not when Windows has been running since before it: then only
+        /// Byeblue was ended (task manager, update, its own crash), and that is not a crash of the PC. A measurement from the
+        /// future means the clock changed: nobody can tell, so the recording is kept.
+        /// </summary>
+        internal static bool PcStoppedAfter(DateTime lastUtc, DateTime bootUtc, DateTime nowUtc) { return lastUtc <= bootUtc || lastUtc > nowUtc; }
+
+        /// <param name="bootUtc">Start of Windows; only the self-tests give one.</param>
+        internal void Open(DateTime? bootUtc = null)
         {
+            DateTime now = DateTime.UtcNow, boot = bootUtc ?? now.AddMilliseconds(-(double)GetTickCount64());
             Directory.CreateDirectory(Dir);
             // Written through the Windows cache: a blue screen throws away what is still in memory.
             _live = new FileStream(LiveFile, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read, 4096, FileOptions.WriteThrough);
             var old = new byte[Math.Min(_live.Length, Recording.HeaderSize + Slots * Recording.RecordSize)];
             for (int n = 0, got; n < old.Length && (got = _live.Read(old, n, old.Length - n)) > 0; n += got) { }
             var last = Recording.Parse(old);
-            if (last != null && last.Kind == RecordingKind.Live && last.Samples.Count >= 3) Store(RecordingKind.Cut, last.Samples);
+            if (last != null && last.Kind == RecordingKind.Live && last.Samples.Count >= 3 && PcStoppedAfter(last.Samples[last.Samples.Count - 1].Utc, boot, now)) Store(RecordingKind.Cut, last.Samples);
 
             // Full size from the start: later writes only replace data, the file itself never changes.
             byte[] empty = new byte[Recording.HeaderSize + Slots * Recording.RecordSize];

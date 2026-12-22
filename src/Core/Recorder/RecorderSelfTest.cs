@@ -43,6 +43,10 @@ namespace WinCrashDoctor
             expect("enregistreur : une mesure abîmée est écartée, les autres restent", parsed != null && parsed.Samples.Count == 29);
             expect("enregistreur : autre fichier refusé", Recording.Parse(new byte[4096]) == null && Recording.Parse(new byte[3]) == null && Recording.Parse(null) == null);
 
+            DateTime t = End.ToUniversalTime();
+            expect("enregistreur : arrêt du PC reconnu au redémarrage de Windows, gardé si l'horloge a reculé",
+                CrashRecorder.PcStoppedAfter(t, t.AddSeconds(20), t.AddMinutes(1)) && !CrashRecorder.PcStoppedAfter(t, t.AddHours(-3), t.AddMinutes(1)) && CrashRecorder.PcStoppedAfter(t, t.AddYears(-6), t.AddYears(-6).AddMinutes(1)));
+
             // ---- Which crash
             var cut = Rec(RecordingKind.Cut, End);
             DateTime boot = End.AddMinutes(1);
@@ -106,7 +110,7 @@ namespace WinCrashDoctor
                     p.WaitForExit(5000);
                 }
                 CrashRecorder.Dir = dir;
-                using (var r = new CrashRecorder()) r.Open();
+                using (var r = new CrashRecorder()) r.Open(DateTime.UtcNow); // as if Windows had just restarted
                 var cut = CrashRecorder.All().FirstOrDefault(x => x.Kind == RecordingKind.Cut);
                 expect("recording saved after a sudden stop, one sample every two seconds", cut != null && cut.Samples.Count >= 6 && cut.Samples.Count <= 11);
                 if (cut != null)
@@ -159,9 +163,13 @@ namespace WinCrashDoctor
                 expect("enregistreur : fermeture normale, rien de plus", CrashRecorder.All().Count == 1);
 
                 File.Copy(Path.Combine(dir, "copy"), Path.Combine(dir, "live.rec"), true);
+                using (var r = new CrashRecorder()) r.Open();
+                expect("enregistreur : Byeblue fermé de force sans redémarrage de Windows, pas un crash", CrashRecorder.All().Count == 1);
+
+                File.Copy(Path.Combine(dir, "copy"), Path.Combine(dir, "live.rec"), true);
                 using (var r = new CrashRecorder())
                 {
-                    r.Open();
+                    r.Open(DateTime.UtcNow);
                     var cut = CrashRecorder.All().FirstOrDefault(x => x.Kind == RecordingKind.Cut);
                     expect("enregistreur : arrêt brutal, les dix dernières minutes sauvées dans l'ordre", cut != null && cut.Samples.Count == CrashRecorder.Slots
                         && Math.Abs((cut.End - now).TotalSeconds) < 1 && Math.Abs((cut.Start - now).TotalSeconds + 598) < 1);
