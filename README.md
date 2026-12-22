@@ -2,31 +2,58 @@
 
 [![CI](https://github.com/LucasRedjaimia/Byeblue/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRedjaimia/Byeblue/actions/workflows/ci.yml)
 
-Byeblue is a free, open-source Windows app that helps you understand why a PC crashes (blue screens, GPU timeouts, sudden reboots) and suggests fixes.
+Byeblue is a free, open-source Windows app that does one thing: it helps you understand why your PC crashes, and find which fix stops it.
 
-![Byeblue's Crashes page: a list of four blue screens, and for the selected one the faulting driver (nvlddmkm.sys), an explanation in plain words and the values read from the dump file](docs/crash-diagnosis.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en-home-dark.webp">
+  <img src="docs/img/en-home-light.webp" alt="Byeblue's Home page: a stability score of 68 out of 100, two leads to try and a chart of the last 30 days with six blue screens">
+</picture>
 
-*Blue screens recorded on the developer's own PC, as Byeblue shows them.*
-
-**[Download the latest version](https://github.com/LucasRedjaimia/Byeblue/releases/latest)**: a single `Byeblue-<version>.exe`, no installation needed (Windows 10 / 11, 64-bit).
+**[Download the latest version](https://github.com/LucasRedjaimia/Byeblue/releases/latest)**: a single `Byeblue-<version>.exe`, no installation needed (Windows 10 / 11, 64-bit). If Windows or your browser warns you, see [Windows warnings](#windows-warnings).
 
 **[See the presentation page](https://byeblue.app/)** (also [in French](https://byeblue.app/fr/)).
 
-If Windows or your browser warns you about the download, see [Windows warnings](#windows-warnings).
+## Back to basics
 
-Byeblue was called **Dump Finder** up to version 6.
+Since version 8, Byeblue is only about crashes. The stability test and the Optimise page are gone, and the window has been redrawn in the style of Windows 11, in light and dark. No "PC boost", no stress test, no live gauges.
 
-## What it does
+### It explains the crash
 
-- **Explains crashes.** It reads the Windows event logs and crash dumps, explains the crash in plain words and names the driver involved when the dump shows it. Otherwise it says so, or gives a lead marked as such.
-- **Checks the hardware.** BIOS, memory, graphics card, SSDs and drivers known to cause problems.
-- **Applies fixes.** Well-known Windows settings that stabilise a PC, all reversible.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en-crashes-dark.webp">
+  <img src="docs/img/en-crashes-light.webp" alt="Crashes page: six blue screens, and for the selected one the code 0x116, the driver nvlddmkm.sys and an explanation in plain words">
+</picture>
 
-An AI assistant is optional and needs your own API key; everything above works without it. The interface is available in 14 languages. See [Features in detail](#features-in-detail) for the full list.
+It reads the Windows event logs and crash dumps, explains the crash in plain words and names the driver involved when the dump shows it. Otherwise it says so, or gives a lead marked as such.
 
-![Hardware page: BIOS version, memory speed, Resizable BAR and PCIe link, each marked Healthy](docs/hardware.png)
+### New in 8.1: just before the crash
 
-*The hardware checks on the same PC.*
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en-before-dark.webp">
+  <img src="docs/img/en-before-light.webp" alt="Six curves of the ten minutes before a crash: graphics card load, memory and temperature, processor, Windows memory and drives. Graphics card memory is flagged as almost full, 99%">
+</picture>
+
+A dump shows the moment of the crash, not what led to it. If you turn on the Sentinel, Byeblue keeps the last ten minutes of your PC and shows them after a crash. What stands out is pointed out, as an observation, not as the cause. The recording stays on your PC.
+
+### New in 8.1: the Investigation
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en-investigation-dark.webp">
+  <img src="docs/img/en-investigation-light.webp" alt="Investigation page: 26 days without a crash since the second fix, and a day-by-day strip of crashes">
+</picture>
+
+For the crash that keeps coming back. You try one known Windows setting at a time and use your PC as usual. Byeblue counts the days without a crash and says whether the fix probably worked, or whether it is too early to tell.
+
+*Captures made with simulated crashes.*
+
+### And also
+
+- **Checks the hardware**: BIOS, memory, graphics card, SSDs and drivers known to cause problems.
+- **Applies fixes, only when you ask**: known Windows settings, matched to your hardware and to the crash. Changed settings can be undone from the history.
+- **Warns you after a crash**, if the Sentinel is on.
+- **14 languages.** An AI assistant is optional and needs your own API key; everything above works without it.
+
+The full list is in [Features in detail](#features-in-detail). Byeblue was called **Dump Finder** up to version 6.
 
 ## Was the diagnosis right?
 
@@ -52,14 +79,14 @@ Get-FileHash .\Byeblue-<version>.exe
 Byeblue is a single file, with no installer:
 
 1. Undo the changes you no longer want in **Tools › History**: deleting the app does not undo them. This includes the settings applied from the Optimise page of versions up to 7.1.
-2. Turn off its start with Windows in the settings, if you had turned it on, and remove it from any AI client you connected.
+2. In the settings, turn off the Sentinel and the start with Windows if you had turned them on (this removes what they added to Windows), and remove Byeblue from any AI client you connected.
 3. Close it, then delete the exe and the folder `%LOCALAPPDATA%\DumpFinder` (it keeps the app's former name, so settings and history carried over).
 
 ## Privacy
 
 No account, no telemetry. The [privacy policy](PRIVACY.md) lists every connection the app makes and what it sends.
 
-At launch, the app checks GitHub for a newer version and shows what's new with a download link. No update is downloaded or installed automatically. The same check refreshes the [detection data](#detection-data). It can be turned off in **Settings › Updates**.
+At launch, the app checks GitHub for a newer version and shows what's new with a download link. No update is downloaded or installed automatically. The same check refreshes the [detection data](CONTRIBUTING.md#detection-data). You can turn this check off in **Settings › Updates**.
 
 ## Code signing policy
 
@@ -67,94 +94,28 @@ Windows releases are not signed yet; an application to SignPath Foundation is be
 
 ## Features in detail
 
+- **Home**: a stability score out of 100 with a sentence that explains it, the crashes of the last 30 days on a chart, and what to do next.
+- **Investigation**: follows the kind of crash that weighs the most, over up to 120 days of logs.
+  - One lead at a time, in order. Adding a second setting during a trial asks for confirmation, because nobody could tell which one worked.
+  - A trial starts when the setting really takes effect: after a restart, for those Windows only reads at start-up.
+  - "Probably worked" appears only when such a long quiet period would happen by chance at most once in 20 at the earlier pace of crashes. With fewer than three crashes before the trial, Byeblue only counts the days.
+  - It also lists the updates, drivers and programs installed in the 30 days before the first crash. A close date is a lead, not proof.
 - **Crashes**: reads the Windows event logs and crash dumps (minidumps), and explains them in plain words. The faulting driver is named only when the dump shows it; otherwise it is marked as a possible lead, or as not identified. If WinDbg is installed, its analysis can be run from the crash details and takes precedence over Byeblue's own reading.
 - **Hardware**: BIOS, memory (EXPO/XMP), GPU, SSDs (SMART), risky drivers, Windows version, and the **GPU curve** (NVIDIA, with MSI Afterburner): the voltage/frequency curve of each saved profile and the one applied right now (read through Afterburner's documented control shared memory), over the stock curve, with a safer suggested version, tips (a point above the plateau, points pushed harder than the target, memory offset) and the values to set by hand. Read-only: Byeblue never writes the curve.
 - **Sentinel** (optional): Byeblue stays in the notification area and sends a Windows notification when an app crashes or freezes, and after a blue screen or a sudden reboot once you are signed in again.
+- **Just before the crash** (with the Sentinel; can be turned off on its own in Settings): every two seconds, the state of the PC is written over the oldest line of a small file that holds ten minutes.
+  - After a blue screen, a sudden reboot, an app crash or a graphics driver error, those minutes are kept and shown as curves in the crash details and in the Investigation.
+  - For a program that was in front during a crash, one average per minute of heavy use is also kept for 90 days. During a trial, the Investigation puts them next to the minutes before the crash.
+  - What a PC does not let an app read stays blank. Processor temperature and voltages are not read: that needs a kernel driver, which Byeblue does not install. The last seconds before a power cut can be missing.
 - **System**: the components of the PC on one page, ready to copy: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
-- **Fixes**: well-known Windows settings that stabilise a PC (TDR, MPO, NVMe SSD HMB…), all reversible.
+- **Fixes**: known Windows settings (TDR, MPO, NVMe SSD HMB…), sorted by your hardware. Changed settings can be undone in **Tools › History**; one-off actions such as clearing the shader cache or repairing Windows files cannot.
 - **AI assistant** (optional, with your own API key) and an MCP server.
 - Interface in 14 languages: English, French, Spanish, German, Italian, Portuguese, Polish, Dutch, Turkish, Russian, Ukrainian, Simplified Chinese, Japanese and Korean.
-- Keyboard and screen readers: every control has a name for Narrator / NVDA, **Ctrl+1…6** open the sections, **F5** runs a new scan, **Esc** closes the crash details; Windows contrast themes are followed.
+- Keyboard and screen readers: every control has a name for Narrator / NVDA, **Ctrl+1…7** open the sections, **F5** runs a new scan, **Esc** closes the crash details; Windows contrast themes are followed.
 
-## Build
+## Build and contribute
 
-Requirements: [.NET 8 SDK](https://dotnet.microsoft.com/download) (the project targets .NET Framework 4.8).
-
-```powershell
-.\build.ps1
-```
-
-The executable is written to the repository root: `Byeblue.exe`.
-
-## Tests
-
-The app has built-in self-tests. Each one writes a report and returns the number of failed checks as its exit code:
-
-| Command | Checks |
-|---|---|
-| `Byeblue.exe --parse-selftest out.txt` | crash dump parsers on truncated / corrupted files (no exception, no hang); Afterburner curve and control memory decoding, active profile, curve analysis |
-| `Byeblue.exe --detect-selftest out.txt` | detection rules (drivers, Windows versions, BIOS, NVMe), read-only |
-| `Byeblue.exe --update-selftest out.txt` | version parsing, release link safety, one request to GitHub |
-| `Byeblue.exe --undo-selftest out.txt` | changes made by an earlier version (former Optimise page) can still be undone; a forged journal is refused. Writes one harmless setting (Game Mode) and puts it back |
-| `Byeblue.exe --ui-selftest out.txt` | opens the window: text contrast of both themes (WCAG AA), a screen-reader name on every control, keyboard shortcuts |
-
-`dotnet run --project tools/I18nTool -- --check src src/Locales` checks the translations (missing keys, placeholders, plural forms).
-
-GitHub Actions runs the build, the translation check and the self-tests on every pull request and on `main`.
-
-## Translations
-
-All interface texts live in `src/Locales/`, one JSON file per language (embedded in the exe at build time):
-
-- `<code>.json`: interface texts, `"key": "text"`. `en.json` is the reference; a key missing in a language falls back to English.
-- `<code>.engine.json`: texts built by the diagnostic engine, keyed by their exact English sentence (`en.engine.json` lists them all).
-
-When translating:
-
-- Keep placeholders such as `{0}`, `{1:HH:mm}` (they may move inside the sentence), emoji, `\r\n` line breaks and technical names (BSOD, TDR, NVMe, XMP…).
-- Values written as `one: … | other: …` depend on a count. Use the plural forms of your language (`one`, `few`, `many`, `other` for Polish, Russian, Ukrainian; a single plain sentence for Chinese, Japanese, Korean).
-
-To add a language: add a value to `AppLang` (`src/Core/Models.cs`, append only), a row to the `Codes`, `Cultures` and `Natives` tables in `src/Infrastructure/Localizer.cs`, and the two JSON files.
-
-To check that longer texts fit, `Byeblue.exe --screenshot <folder> --lang qps` captures every page in a pseudo-language (English with accents, about 40% longer, each text in `[ ]`): a missing `]` shows a cut text.
-
-`tools/I18nTool` helps with this work: `--check` validates every language, `--split` / `--merge` cut a language file into chunks for translators and put them back together, `--add` merges new keys. Its usage is described at the top of `tools/I18nTool/Program.cs`.
-
-Several translations (Polish, Dutch, Turkish, Russian, Ukrainian, Chinese, Japanese, Korean) were machine-assisted: corrections from native speakers are welcome.
-
-## Detection data
-
-`data/detection.json` holds the detection tables: NVIDIA driver releases with a known problem (and minimum releases per GPU family), DRAM-less NVMe models and the Windows build affected by the HMB issue, Windows end-of-servicing dates per build and edition, and the catalog of risky kernel drivers.
-
-- It is **data only**: version numbers, model tokens, dates, driver file names, and Locales keys (`detection_checks.*`, `risky_drivers.*`) for every explanation, never free text. Every field is validated; a file that does not match the schema is ignored as a whole.
-- The copy in the repository is embedded in the exe as the default. When "check for updates at launch" is on (Settings › Updates), the app also downloads `https://raw.githubusercontent.com/LucasRedjaimia/Byeblue/main/data/detection.json` (10 s timeout, 256 KB max) and uses it only if it is valid and its `version` is higher; it is cached in `%LOCALAPPDATA%\DumpFinder\data`.
-- It cannot widen what the app acts on: only drivers of the **embedded** catalog can be disabled or reverted. A driver added by a downloaded copy is shown as a warning under Hardware › Conflicts, without a fix button.
-
-To update it: edit the file, increase `version` by one and set `updated` (`yyyy-MM-dd`), add any new explanation as a key in all `src/Locales/<code>.json` files (a key that does not exist in `en.json` makes the file invalid), run `--update-selftest`, then merge to `main`. Installed apps pick it up at their next launch; a new key or a new disableable driver needs a new release of the app.
-
-## Publish a new version
-
-Versions are tagged `v6.2.0` and released as "Byeblue 6.2.0". The newest release must stay the one marked **Latest** on GitHub: installed apps check `/releases/latest` for updates, and the release workflow passes `--latest`.
-
-Requirements: [GitHub CLI](https://cli.github.com/), signed in (`gh auth login`), on the `main` branch.
-
-1. Run `.\release.ps1 -Version 6.1.0`. The first time, the script creates `release-notes\v6.1.0.md` and stops.
-2. Write the new features and fixes in that file (Markdown).
-3. Run `.\release.ps1 -Version 6.1.0` again. The script bumps the version number, checks that the app builds, commits, tags and pushes, then starts the [Release (Windows)](.github/workflows/release.yml) workflow. Add `-Draft` to get a draft release.
-4. The workflow builds the exe from the tag and publishes the release, with the exe named after its version (`Byeblue-6.1.0.exe`) so downloaded updates never take an older version's file name. If it fails, start it again from the Actions page on the same tag.
-
-### Turn on signing
-
-Once SignPath has accepted the project:
-
-1. In SignPath, link the GitHub.com trusted build system to the project and enter the artifact configuration of [`.signpath/artifact-configuration.xml`](.signpath/artifact-configuration.xml).
-2. In GitHub (Settings › Secrets and variables › Actions), add the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`, and last `SIGNPATH_ORGANIZATION_ID`, which turns signing on.
-3. Try it without publishing: start the workflow on `main`. It stops after the signature.
-4. Update the status in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) and in the sections above.
-
-From then on, each release waits up to five hours for its signing request to be approved on SignPath, and is not published without a valid signature.
-
-Users see the new version the next time they open the app.
+See [CONTRIBUTING.md](CONTRIBUTING.md): build, self-tests, translations, detection data and publishing.
 
 ## License
 
