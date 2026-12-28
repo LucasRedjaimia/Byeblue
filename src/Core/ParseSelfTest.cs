@@ -16,6 +16,19 @@ namespace WinCrashDoctor
     {
         private const int Mutations = 400;
 
+        /// <summary>The context asked of Ollama always holds the prompt and an answer; its error bodies are read, never thrown on.</summary>
+        private static void OllamaChecks(Action<string, bool> expect)
+        {
+            expect("Ollama : contexte d'au moins 8192 tokens, même sans texte", AiAssistant.OllamaContextFor(null) == 8192 && AiAssistant.OllamaContextFor("Say OK.") == 8192);
+            // One token per 2 bytes is denser than any real report
+            expect("Ollama : texte de 9000 tokens, contexte suffisant pour lui et la réponse", AiAssistant.OllamaContextFor(new string('7', 18000)) >= 9000 + 4096);
+            expect("Ollama : le chinois (3 octets par signe) compte plus que le latin", AiAssistant.OllamaContextFor(new string('\u4E2D', 9000)) > AiAssistant.OllamaContextFor(new string('a', 9000)));
+            expect("Ollama : message d'erreur extrait du JSON", AiAssistant.OllamaError("{\"error\":\"model 'x' not found\"}") == "model 'x' not found");
+            expect("Ollama : erreur illisible montrée telle quelle, vide ignorée",
+                AiAssistant.OllamaError("<html>502</html>") == "<html>502</html>" && AiAssistant.OllamaError("{\"error\":") == "{\"error\":"
+                && AiAssistant.OllamaError("[1]") == "[1]" && AiAssistant.OllamaError("") == null && AiAssistant.OllamaError(null) == null);
+        }
+
         public static int Run(string outPath)
         {
             Localizer.ReadOnlySettings = true;
@@ -43,6 +56,7 @@ namespace WinCrashDoctor
 
                 CertaintyChecks(dir, expect);
                 WinDbgChecks(expect);
+                OllamaChecks(expect);
 
                 // ---- Hostile offsets (uint wrap-around used to pass the bounds checks)
                 byte[] wrap = UserMdmp(0xC0000005);

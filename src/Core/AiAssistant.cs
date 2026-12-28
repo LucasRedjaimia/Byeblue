@@ -135,14 +135,19 @@ namespace WinCrashDoctor
             {
                 return new AiReply { Ok = false, Text = Localizer.S("engine.ai_assistant.request_cancelled") };
             }
+            catch (Exception) when (ct.IsCancellationRequested)
+            {
+                // Aborting the request surfaces as a WebException or an IOException, not as a cancellation.
+                return new AiReply { Ok = false, Text = Localizer.S("engine.ai_assistant.request_cancelled") };
+            }
             catch (WebException wex) when (provider == AiProviderType.OllamaLocal)
             {
                 Log.Warn(wex, "Ollama");
-                return new AiReply
-                {
-                    Ok = false,
-                    Text = Localizer.F("engine.ai_assistant.could_not_reach_ollama", model ?? "llama3.2")
-                };
+                // "Could not reach" only when nothing answered: Ollama explains its refusals (unknown model, prompt too long).
+                string text = wex.Status == WebExceptionStatus.ConnectFailure
+                    ? Localizer.F("engine.ai_assistant.could_not_reach_ollama", string.IsNullOrWhiteSpace(model) ? "llama3.2" : model.Trim())
+                    : "Ollama : " + (OllamaError(ReadWebExceptionBody(wex)) ?? wex.Message);
+                return new AiReply { Ok = false, Text = text };
             }
             catch (WebException wex)
             {
@@ -275,6 +280,33 @@ namespace WinCrashDoctor
         }
 
         // ==================== Ollama (local, NDJSON stream) ====================
+        private const int OllamaAnswerTokens = 4096;
+        private const int OllamaContextStep = 8192;
+
+        /// <summary>
+        /// Context to ask for: Ollama's default (4096 tokens on many PCs) is shorter than our prompt, which it then refuses
+        /// or cuts. Two UTF-8 bytes per token overestimates on purpose; steps avoid reloading the model at every question.
+        /// </summary>
+        internal static int OllamaContextFor(string prompt)
+        {
+            int needed = Encoding.UTF8.GetByteCount(prompt ?? "") / 2 + OllamaAnswerTokens;
+            return (needed + OllamaContextStep - 1) / OllamaContextStep * OllamaContextStep;
+        }
+
+        /// <summary>The message in an Ollama error body ({"error":"..."}), the raw body if it is something else, null if empty.</summary>
+        internal static string OllamaError(string body)
+        {
+            if (string.IsNullOrWhiteSpace(body)) return null;
+            try
+            {
+                var obj = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(body);
+                object error;
+                if (obj != null && obj.TryGetValue("error", out error) && error is string && ((string)error).Length > 0) return (string)error;
+            }
+            catch (Exception) { }   // not JSON: shown as is
+            return body.Trim();
+        }
+
         private static AiReply StreamOllama(string modelName, string prompt, Action<string> onDelta, CancellationToken ct)
         {
             string model = string.IsNullOrWhiteSpace(modelName) ? "llama3.2" : modelName.Trim();
@@ -282,9 +314,13 @@ namespace WinCrashDoctor
             var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:11434/api/generate");
             req.Method = "POST";
             req.ContentType = "application/json; charset=utf-8";
-            req.Timeout = 30000;
+            req.Timeout = 300000;   // the first byte comes after the model is loaded, which can take over 30 s
             req.ReadWriteTimeout = 300000;
-            byte[] payload = Encoding.UTF8.GetBytes(ser.Serialize(new Dictionary<string, object> { { "model", model }, { "prompt", prompt }, { "stream", true } }));
+            byte[] payload = Encoding.UTF8.GetBytes(ser.Serialize(new Dictionary<string, object>
+            {
+                { "model", model }, { "prompt", prompt }, { "stream", true },
+                { "options", new Dictionary<string, object> { { "num_ctx", OllamaContextFor(prompt) } } }
+            }));
             using (Stream rs = req.GetRequestStream()) rs.Write(payload, 0, payload.Length);
 
             var text = new StringBuilder();
@@ -308,7 +344,7 @@ namespace WinCrashDoctor
                     }
                 }
             }
-            return new AiReply { Ok = text.Length > 0, Text = text.ToString().Trim() };
+            return new AiReply { Ok = text.Length > 0, Text = text.Length > 0 ? text.ToString().Trim() : "Ollama (" + model + ") : réponse vide / empty answer." };
         }
 
         private static string ReadWebExceptionBody(WebException wex)
