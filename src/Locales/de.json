@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Aktiver Filter ({0}): {1} passende Korrektur(en) ({2} ausgeblendet).",
   "main_window.show_all": "Alle anzeigen ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Alle {0} Korrekturen anzeigen (alle Hersteller).",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Nach meiner Hardware filtern ({0})",
   "main_window.apply_recommended_2": "⚡ Empfohlene anwenden ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Personalisierter Ratgeber ({0}): {1} passende(r) Artikel ({2} ausgeblendet).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Vollständiger Ratgeber: {0} Artikel (alle Plattformen).",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "Nach 6 bis 12 Monaten kann die Thunderbolt-Firmware USB-C, Laden, Dockingstationen und HDMI ausfallen lassen oder den PC vor dem Windows-Start einfrieren. Lenovo stuft das Update als kritisch ein.",
   "known_issues.thinkpad_thunderbolt.fix": "Installiere mit Lenovo Vantage zuerst den Thunderbolt-Treiber, dann die Thunderbolt-Firmware. Tu es auch, wenn noch alles funktioniert.",
   "known_issues.intel_xe_async_compute.title": "Laptops mit Intel 11. Gen: Grafik friert in Spielen ein",
-  "known_issues.intel_xe_async_compute.what": "Ein Fehler der integrierten Grafik kann sie in anspruchsvollen Spielen und Benchmarks zum Hängen bringen. Laut Intel können die Treiber das ab der unten genannten Version vermeiden."
+  "known_issues.intel_xe_async_compute.what": "Ein Fehler der integrierten Grafik kann sie in anspruchsvollen Spielen und Benchmarks zum Hängen bringen. Laut Intel können die Treiber das ab der unten genannten Version vermeiden.",
+  "crashes.times": "one: {0}-mal | other: {0}-mal",
+  "crashes.stopped_responding": "Reagierte nicht mehr",
+  "main_window.my_hardware_only": "Nur meine Hardware"
 }

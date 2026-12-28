@@ -64,31 +64,31 @@ namespace WinCrashDoctor
             }
             // Windows 11 palette: neutral greys, translucent layers over the acrylic window, one accent.
             // BgShell is the solid window colour when Windows gives no transparency; ToastBg is for opaque flyouts.
-            // BgVeil, over the whole window, then BgLayer, behind the pages, keep only a hint of what is behind: text stays readable.
+            // Like the Windows Settings, every layer lets the window material through: pages, then cards. Veil (see below) is
+            // as thin as readable text allows over the brightest desktop; the contrast self-test checks it.
             if (dark)
             {
                 r["BgShell"]       = Hex("#202020");
-                r["BgVeil"]        = Hex("#B3202020");
-                r["BgLayer"]       = Hex("#A6282828");
-                r["BgCard"]        = Hex("#12FFFFFF");
+                r["BgLayer"]       = Hex("#03FFFFFF");
+                r["BgCard"]        = Hex("#0DFFFFFF");
                 r["BgSubtle"]      = Hex("#0FFFFFFF");
                 r["BgInput"]       = Hex("#0FFFFFFF");
                 r["BorderCard"]    = Hex("#17FFFFFF");
                 r["BorderStrong"]  = Hex("#33FFFFFF");
                 r["TextPrimary"]   = Hex("#FFFFFF");
-                r["TextSecondary"] = Hex("#D2D2D2");
-                r["TextMuted"]     = Hex("#BDBDBD");
+                r["TextSecondary"] = Hex("#D9D9D9");
+                r["TextMuted"]     = Hex("#D0D0D0");
                 r["Accent"]        = Hex("#60CDFF");
                 r["AccentSoftBg"]  = Hex("#14FFFFFF");
                 r["AccentText"]    = Hex("#99EBFF");
                 r["OnAccent"]      = Hex("#000000");
-                r["SuccessFg"]     = Hex("#6CCB5F");
+                r["SuccessFg"]     = Hex("#7ED672");
                 r["SuccessSoftBg"] = Hex("#393D1B");
                 r["SuccessBorder"] = Hex("#17FFFFFF");
                 r["WarnFg"]        = Hex("#FCD15B");
                 r["WarnSoftBg"]    = Hex("#433519");
                 r["WarnBorder"]    = Hex("#17FFFFFF");
-                r["DangerFg"]      = Hex("#FF99A4");
+                r["DangerFg"]      = Hex("#FFB3BB");
                 r["DangerSoftBg"]  = Hex("#442726");
                 r["DangerBorder"]  = Hex("#17FFFFFF");
                 r["HoverOverlay"]  = Hex("#0FFFFFFF");
@@ -100,16 +100,15 @@ namespace WinCrashDoctor
             else
             {
                 r["BgShell"]       = Hex("#F3F3F3");
-                r["BgVeil"]        = Hex("#B3F3F3F3");
-                r["BgLayer"]       = Hex("#A6F9F9F9");
-                r["BgCard"]        = Hex("#B3FFFFFF");
+                r["BgLayer"]       = Hex("#33FFFFFF");
+                r["BgCard"]        = Hex("#80FFFFFF");
                 r["BgSubtle"]      = Hex("#0A000000");
                 r["BgInput"]       = Hex("#B3FFFFFF");
                 r["BorderCard"]    = Hex("#12000000");
                 r["BorderStrong"]  = Hex("#2B000000");
                 r["TextPrimary"]   = Hex("#1B1B1B");
-                r["TextSecondary"] = Hex("#545454");
-                r["TextMuted"]     = Hex("#5A5A5A");
+                r["TextSecondary"] = Hex("#4A4A4A");
+                r["TextMuted"]     = Hex("#505050");
                 r["Accent"]        = Hex("#005FB8");
                 r["AccentSoftBg"]  = Hex("#0F000000");
                 r["AccentText"]    = Hex("#003E92");
@@ -135,6 +134,9 @@ namespace WinCrashDoctor
 
             ApplyTitleBarTheme(win, dark);
         }
+
+        /// <summary>Laid over the acrylic only: over the solid window colour there is nothing to calm down.</summary>
+        internal static SolidColorBrush Veil(bool dark) { return Hex(dark ? "#9E0C0C0C" : "#80FFFFFF"); }
 
         /// <summary>
         /// Accent colour chosen in Windows (Settings › Personalisation › Colours), in the shades Windows itself uses:
@@ -198,7 +200,7 @@ namespace WinCrashDoctor
             Brush highlight = SystemColors.HighlightBrush, onHighlight = SystemColors.HighlightTextBrush;
             Brush link = SystemColors.HotTrackBrush, button = SystemColors.ControlBrush;
 
-            r["BgShell"] = window; r["BgVeil"] = window; r["BgLayer"] = window; r["Grain"] = Brushes.Transparent; r["Clear"] = window; r["BgCard"] = window;
+            r["BgShell"] = window; r["BgLayer"] = window; r["Grain"] = Brushes.Transparent; r["Clear"] = window; r["BgCard"] = window;
             r["BgSubtle"] = button; r["BgInput"] = window;
             r["BorderCard"] = text; r["BorderStrong"] = text;
 

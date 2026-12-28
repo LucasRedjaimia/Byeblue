@@ -110,6 +110,8 @@ namespace WinCrashDoctor
         public CrashCategory Category { get; set; }
         public string Source { get; set; }
         public string CodeOrId { get; set; }
+        /// <summary>Module Windows names in an application crash ("" when it names none).</summary>
+        public string Module { get; set; }
         public string SummaryFr { get; set; }
         public string SummaryEn { get; set; }
         public string DetailsFr { get; set; }

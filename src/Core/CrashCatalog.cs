@@ -59,6 +59,52 @@ namespace WinCrashDoctor
             }
         }
 
+        internal const string HangCode = "Hang 1002";
+
+        /// <summary>Title that reads at a glance: the program's name for an application crash, else <see cref="Title"/>.</summary>
+        public string ShortTitle
+        {
+            get
+            {
+                if (Category != CrashCategory.AppCrash) return Title;
+                if (Event != null && !string.IsNullOrEmpty(Event.Source)) return Event.Source;
+                if (Dump == null) return Title;
+                return !string.IsNullOrEmpty(Dump.ProcessName) ? Dump.ProcessName : Dump.FileName;
+            }
+        }
+
+        /// <summary>What goes under <see cref="ShortTitle"/>: module · code, or "stopped responding" for a freeze.</summary>
+        public string ShortDetail
+        {
+            get
+            {
+                if (Category != CrashCategory.AppCrash) return TechLine;
+                if (Event != null && Event.CodeOrId == HangCode) return Localizer.S("crashes.stopped_responding");
+                var parts = new List<string>();
+                string module = Dump != null && Dump.ProvenModule().Length > 0 ? Dump.ProvenModule() : Event != null ? Event.Module : "";
+                if (!string.IsNullOrEmpty(module)) parts.Add(module);
+                string code = Event != null ? ExceptionCode(Event.CodeOrId) : Dump != null ? Dump.BugCheckOrException : "";
+                if (!string.IsNullOrEmpty(code)) parts.Add(code);
+                return string.Join(" · ", parts);
+            }
+        }
+
+        /// <summary>"Crash c0000005" (Windows event) → "0xC0000005", as the dump analysis writes it.</summary>
+        private static string ExceptionCode(string codeOrId)
+        {
+            string s = (codeOrId ?? "").Replace("Crash ", "").Trim();
+            if (s == "1000") return ""; // the event's own number: Windows gave no exception code
+            if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) s = s.Substring(2);
+            uint n;
+            return uint.TryParse(s, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out n) ? "0x" + n.ToString("X8") : s;
+        }
+
+        /// <summary>The same for crashes that read the same: the list shows them as one row with a count.</summary>
+        public string GroupKey
+        {
+            get { return (Category + "|" + ShortTitle + "|" + ShortDetail).ToLowerInvariant(); }
+        }
+
         public string Key
         {
             get

@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Активный фильтр ({0}): исправлений для вашего оборудования: {1} (скрыто: {2}).",
   "main_window.show_all": "Показать все ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Показаны все исправления для всех платформ (AMD, Intel, NVIDIA): {0}.",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Под моё оборудование ({0})",
   "main_window.apply_recommended_2": "⚡ Применить рекомендуемые ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Целевое руководство ({0}): статей для вашего оборудования: {1} (скрыто: {2}).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Универсальное руководство: статей для всех архитектур: {0}.",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "Через 6-12 месяцев из-за прошивки Thunderbolt могут отказать USB-C, зарядка, док-станции и HDMI, или ПК может зависать до запуска Windows. Lenovo называет это обновление критическим.",
   "known_issues.thinkpad_thunderbolt.fix": "Через Lenovo Vantage установите сначала драйвер Thunderbolt, затем прошивку Thunderbolt. Сделайте это, даже если всё пока работает.",
   "known_issues.intel_xe_async_compute.title": "Ноутбуки с Intel 11-го поколения: зависание графики в играх",
-  "known_issues.intel_xe_async_compute.what": "Из-за дефекта встроенная графика может зависать в требовательных играх и тестах. По данным Intel, драйверы могут этого избежать начиная с версии, указанной ниже."
+  "known_issues.intel_xe_async_compute.what": "Из-за дефекта встроенная графика может зависать в требовательных играх и тестах. По данным Intel, драйверы могут этого избежать начиная с версии, указанной ниже.",
+  "crashes.times": "one: {0} раз | few: {0} раза | many: {0} раз | other: {0} раза",
+  "crashes.stopped_responding": "Не отвечало",
+  "main_window.my_hardware_only": "Только моё оборудование"
 }

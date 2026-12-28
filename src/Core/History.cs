@@ -122,6 +122,19 @@ namespace WinCrashDoctor
             }
         }
 
+        /// <summary>
+        /// The change to undo for a fix that is on: Byeblue's last undoable application of it, unless it was undone or
+        /// restored since. Null when Byeblue did not turn the fix on, so there is no former value to go back to.
+        /// </summary>
+        public static JournalEntry UndoableApply(string fixId, List<JournalEntry> log)
+        {
+            var last = log.Where(j => j.Ok && ((j.FixId == fixId && (j.Op == fixId + "_apply" || j.Op == fixId + "_restore")) || j.Op == "restore_snapshot"))
+                          .OrderByDescending(j => j.Time).FirstOrDefault();
+            bool undoable = last != null && last.Op == fixId + "_apply" && last.Reversible && !last.RevertedAt.HasValue
+                            && last.Changes != null && last.Changes.Count > 0;
+            return undoable ? last : null;
+        }
+
         public static void MarkReverted(string id)
         {
             using (HistoryLock.Take())

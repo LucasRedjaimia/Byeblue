@@ -104,6 +104,7 @@ namespace WinCrashDoctor
             _onboardingActive = true;
             _onboardingStepIndex = 0;
             _onboardingOverlay.Visibility = Visibility.Visible;
+            Motion.Enter(_onboardingOverlay, 0, 0);
             ShowCurrentOnboardingStep();
             _btnOnbNext.Focus();
         }
@@ -186,7 +187,7 @@ namespace WinCrashDoctor
                 Border dot = ResBg(new Border { Height = 6, Width = d == i ? 20 : 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 6, 0) }, d == i ? "Accent" : "BorderStrong");
                 _onbDots.Children.Add(dot);
             }
-            AnimatePageIn(_onbIllustration);
+            Motion.Enter(_onbIllustration, PanelShift, 0);
         }
 
         private UIElement IllustrationLogo()

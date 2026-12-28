@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Filtro ativo ({0}): {1} correção(ões) para o seu hardware ({2} ocultas).",
   "main_window.show_all": "Mostrar tudo ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Mostrando todas as {0} correções de todas as plataformas.",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Filtrar pelo meu hardware ({0})",
   "main_window.apply_recommended_2": "⚡ Aplicar recomendadas ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Guia personalizado ({0}): {1} artigo(s) para o seu hardware ({2} ocultos).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Guia universal: {0} artigos de todas as plataformas.",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "Após 6 a 12 meses, o firmware Thunderbolt pode fazer falhar o USB-C, o carregamento, as docks e o HDMI, ou congelar o PC antes de o Windows iniciar. A Lenovo classifica a atualização como crítica.",
   "known_issues.thinkpad_thunderbolt.fix": "Com o Lenovo Vantage, instale primeiro o driver Thunderbolt e depois o firmware Thunderbolt. Faça isso mesmo que tudo ainda funcione.",
   "known_issues.intel_xe_async_compute.title": "Notebooks Intel 11ª geração: travamento gráfico em jogos",
-  "known_issues.intel_xe_async_compute.what": "Um defeito do vídeo integrado pode travá-lo em jogos e testes exigentes. Segundo a Intel, os drivers podem evitar isso a partir da versão abaixo."
+  "known_issues.intel_xe_async_compute.what": "Um defeito do vídeo integrado pode travá-lo em jogos e testes exigentes. Segundo a Intel, os drivers podem evitar isso a partir da versão abaixo.",
+  "crashes.times": "one: {0} vez | other: {0} vezes",
+  "crashes.stopped_responding": "Parou de responder",
+  "main_window.my_hardware_only": "Só o meu hardware"
 }

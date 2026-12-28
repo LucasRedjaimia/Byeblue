@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF 필터 적용 중({0}): 내 하드웨어에 맞춘 수정 {1}개(숨김 {2}개).",
   "main_window.show_all": "모두 표시({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ 모든 플랫폼(AMD, Intel, NVIDIA)의 수정 {0}개를 모두 표시 중이에요.",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF 내 하드웨어로 필터링({0})",
   "main_window.apply_recommended_2": "⚡ 권장 항목 적용({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF 맞춤 가이드({0}): 내 하드웨어용 문서 {1}개(숨김 {2}개).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ 전체 가이드: 모든 아키텍처의 문서 {0}개.",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "6~12개월이 지나면 Thunderbolt 펌웨어 때문에 USB-C, 충전, 도킹 스테이션, HDMI가 작동하지 않거나 Windows가 시작되기 전에 PC가 멈출 수 있어요. Lenovo는 이 업데이트를 중요 업데이트로 분류해요.",
   "known_issues.thinkpad_thunderbolt.fix": "Lenovo Vantage로 Thunderbolt 드라이버를 먼저 설치한 다음 Thunderbolt 펌웨어를 설치하세요. 아직 모두 잘 작동하더라도 설치하세요.",
   "known_issues.intel_xe_async_compute.title": "Intel 11세대 노트북: 게임 중 그래픽 멈춤",
-  "known_issues.intel_xe_async_compute.what": "내장 그래픽의 결함 때문에 사양이 높은 게임이나 벤치마크에서 멈출 수 있어요. Intel에 따르면 아래 버전부터는 드라이버가 이를 피할 수 있어요."
+  "known_issues.intel_xe_async_compute.what": "내장 그래픽의 결함 때문에 사양이 높은 게임이나 벤치마크에서 멈출 수 있어요. Intel에 따르면 아래 버전부터는 드라이버가 이를 피할 수 있어요.",
+  "crashes.times": "{0}회",
+  "crashes.stopped_responding": "응답 없음",
+  "main_window.my_hardware_only": "내 하드웨어만"
 }

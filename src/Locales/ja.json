@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF フィルター有効（{0}）: お使いのハードウェア向けの修正 {1} 件（{2} 件を非表示）。",
   "main_window.show_all": "すべて表示（{0}）",
   "main_window.showing_all_fix_es_across_all": "ℹ️ すべてのプラットフォーム（AMD、Intel、NVIDIA）の修正 {0} 件をすべて表示しています。",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF 自分のハードウェアで絞り込む（{0}）",
   "main_window.apply_recommended_2": "⚡ 推奨を適用（{0}）",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF 対象別ガイド（{0}）: お使いのハードウェア向けの記事 {1} 件（{2} 件を非表示）。",
   "main_window.universal_guide_article_s_across_all": "ℹ️ 総合ガイド: すべてのアーキテクチャの記事 {0} 件。",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "6～12 か月使用すると、Thunderbolt ファームウェアが原因で USB-C、充電、ドック、HDMI が使えなくなったり、Windows の起動前に PC がフリーズしたりすることがあります。Lenovo はこの更新を重要としています。",
   "known_issues.thinkpad_thunderbolt.fix": "Lenovo Vantage で、まず Thunderbolt ドライバー、次に Thunderbolt ファームウェアをインストールしてください。まだ問題がなくても実行してください。",
   "known_issues.intel_xe_async_compute.title": "Intel 第 11 世代のノート PC: ゲーム中にグラフィックスがフリーズ",
-  "known_issues.intel_xe_async_compute.what": "内蔵グラフィックスの不具合により、負荷の高いゲームやベンチマークで停止することがあります。Intel によると、下記のバージョン以降のドライバーで回避できます。"
+  "known_issues.intel_xe_async_compute.what": "内蔵グラフィックスの不具合により、負荷の高いゲームやベンチマークで停止することがあります。Intel によると、下記のバージョン以降のドライバーで回避できます。",
+  "crashes.times": "{0} 回",
+  "crashes.stopped_responding": "応答なし",
+  "main_window.my_hardware_only": "自分のハードウェアのみ"
 }

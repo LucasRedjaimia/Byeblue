@@ -34,6 +34,7 @@ namespace WinCrashDoctor
             }
             if (warning) SystemSounds.Exclamation.Play();
             _dialogScrim.Visibility = Visibility.Visible;
+            Motion.Enter(_dialogScrim, 0, 0);
             try { return dlg.ShowDialog() == true; }
             finally { _dialogScrim.Visibility = Visibility.Collapsed; }
         }
@@ -129,7 +130,7 @@ namespace WinCrashDoctor
             content.Children.Add(buttons);
             card.Child = content;
             dlg.Content = card;
-            dlg.Loaded += (s, e) => (defaultYes ? yes : no).Focus();
+            dlg.Loaded += (s, e) => { (defaultYes ? yes : no).Focus(); Motion.Enter(card, 0, 16); };
             return dlg;
         }
 
@@ -142,6 +143,7 @@ namespace WinCrashDoctor
             dlg.Owner = this;
             dlg.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             _dialogScrim.Visibility = Visibility.Visible;
+            Motion.Enter(_dialogScrim, 0, 0);
             dlg.Show();
             return dlg;
         }

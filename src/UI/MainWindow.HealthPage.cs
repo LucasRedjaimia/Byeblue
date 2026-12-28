@@ -224,6 +224,7 @@ namespace WinCrashDoctor
 
         public void SwitchHealthSubTab(int sub)
         {
+            int previous = _healthSubTab;
             _healthSubTab = sub;
             _svHealthHw.Visibility = (sub == 0) ? Visibility.Visible : Visibility.Collapsed;
             _svHealthConf.Visibility = (sub == 1) ? Visibility.Visible : Visibility.Collapsed;
@@ -234,7 +235,8 @@ namespace WinCrashDoctor
             if (_btnHealthSubCurve != null) StyleTogglePill(_btnHealthSubCurve, sub == HealthSubGpuCurve);
             if (sub == 2) EnsureSysInfo();
             FrameworkElement[] views = { _svHealthHw, _svHealthConf, _sysInfoView, _svHealthDrivers, _svHealthCurve };
-            AnimatePageIn(views[Math.Max(0, Math.Min(views.Length - 1, sub))] ?? _svHealthHw);
+            Button[] tabs = { _btnHealthSubHw, _btnHealthSubConf, _btnHealthSubSys, _btnHealthSubDrivers, _btnHealthSubCurve };
+            SwapPanels(views[previous], views[sub], tabs[previous], tabs[sub]);
 
             StyleTogglePill(_btnHealthSubHw, sub == 0);
             StyleTogglePill(_btnHealthSubConf, sub == 1);
@@ -415,7 +417,7 @@ namespace WinCrashDoctor
                     btnGuide.Click += (s, e) =>
                     {
                         isExpanded = !isExpanded;
-                        guideDrawer.Visibility = isExpanded ? Visibility.Visible : Visibility.Collapsed;
+                        Motion.Expand(guideDrawer, isExpanded);
                         btnGuide.Content = isExpanded
                             ? Localizer.S("health.hide_guide")
                             : Localizer.S("health.learn_more");

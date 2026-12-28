@@ -234,6 +234,13 @@ namespace WinCrashDoctor
             DeepAnalyzer.Apply(crash, read("clr.dll"));
             var shown = new CrashEntry { Dump = crash, Event = new CrashEventItem { Category = CrashCategory.AppCrash, Source = "jeu.exe", SummaryFr = "ntdll.dll", SummaryEn = "ntdll.dll" } };
             expect("WinDbg : titre du crash d'application avec son module", shown.Title.Contains("clr.dll") && shown.Title.Contains("jeu.exe") && !shown.Title.Contains("ntdll"));
+            expect("liste : programme en titre, module prouvé et code dessous (" + shown.ShortTitle + " / " + shown.ShortDetail + ")", shown.ShortTitle == "jeu.exe" && shown.ShortDetail.StartsWith("clr.dll", StringComparison.Ordinal));
+            Func<string, string, string, CrashEntry> app = (exe, module, code) => new CrashEntry { Event = new CrashEventItem { Category = CrashCategory.AppCrash, Source = exe, Module = module, CodeOrId = code, SummaryFr = exe, SummaryEn = exe } };
+            CrashEntry one = app("jeu.exe", "ntdll.dll", "Crash c0000005"), hang = app("jeu.exe", "", CrashEntry.HangCode);
+            expect("liste : module et code du journal Windows", one.ShortDetail == "ntdll.dll · 0xC0000005" && app("jeu.exe", "ntdll.dll", "Crash 1000").ShortDetail == "ntdll.dll");
+            expect("liste : un gel dit qu'il ne répondait plus", hang.ShortDetail == Localizer.S("crashes.stopped_responding"));
+            expect("liste : seuls les crashs qui se lisent pareil sont regroupés", one.GroupKey == app("jeu.exe", "NTDLL.dll", "Crash 0xc0000005").GroupKey
+                && one.GroupKey != hang.GroupKey && one.GroupKey != app("jeu.exe", "clr.dll", "Crash c0000005").GroupKey && one.GroupKey != app("autre.exe", "ntdll.dll", "Crash c0000005").GroupKey);
             expect("WinDbg : explication du crash d'application en clair", Localizer.RenderEn(crash.HumanExplanationEn).StartsWith("jeu.exe crashed in clr.dll. It tried to use memory", StringComparison.Ordinal));
             var failed = read("nvlddmkm.sys");
             failed.Ok = false;

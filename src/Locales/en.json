@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Active filter ({0}): {1} fix(es) tailored for your hardware ({2} hidden).",
   "main_window.show_all": "Show all ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Showing all {0} fix(es) across all platforms (AMD, Intel, NVIDIA).",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Filter by my hardware ({0})",
   "main_window.apply_recommended_2": "⚡ Apply recommended ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Targeted Guide ({0}): {1} article(s) for your hardware ({2} hidden).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Universal Guide: {0} article(s) across all architectures.",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "After 6 to 12 months, the Thunderbolt firmware can make USB-C, charging, docks and HDMI fail, or freeze the PC before Windows starts. Lenovo calls the update critical.",
   "known_issues.thinkpad_thunderbolt.fix": "With Lenovo Vantage, install the Thunderbolt driver first, then the Thunderbolt firmware. Do it even if everything still works.",
   "known_issues.intel_xe_async_compute.title": "Intel 11th gen laptops: graphics freeze in games",
-  "known_issues.intel_xe_async_compute.what": "A defect of the integrated graphics can hang them in demanding games and benchmarks. Intel says its drivers can avoid it from the version below."
+  "known_issues.intel_xe_async_compute.what": "A defect of the integrated graphics can hang them in demanding games and benchmarks. Intel says its drivers can avoid it from the version below.",
+  "crashes.times": "one: {0} time | other: {0} times",
+  "crashes.stopped_responding": "Stopped responding",
+  "main_window.my_hardware_only": "My hardware only"
 }

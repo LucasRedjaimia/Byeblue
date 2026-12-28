@@ -431,8 +431,8 @@ namespace WinCrashDoctor
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.Children.Add(MakeIconTile(CategoryGlyph(c.Category), bg, fg));
                 StackPanel t = new StackPanel { Margin = new Thickness(12, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-                t.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
-                t.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) }, "TextMuted"));
+                t.Children.Add(ResFg(new TextBlock { Text = c.ShortTitle, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
+                t.Children.Add(ResFg(new TextBlock { Text = c.ShortDetail, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) }, "TextMuted"));
                 Grid.SetColumn(t, 1);
                 row.Children.Add(t);
                 TextBlock when = ResFg(new TextBlock { Text = RelativeTime(c.Time, now), FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, "TextMuted");
@@ -448,7 +448,7 @@ namespace WinCrashDoctor
                 }, "BorderCard");
                 string key = c.Key;
                 wrap.Activated += () => OpenCrash(key);
-                System.Windows.Automation.AutomationProperties.SetName(wrap, c.Title + " — " + RelativeTime(c.Time, now));
+                System.Windows.Automation.AutomationProperties.SetName(wrap, c.ShortTitle + " — " + c.ShortDetail + " — " + RelativeTime(c.Time, now));
                 _homeRecentList.Children.Add(wrap);
             }
         }

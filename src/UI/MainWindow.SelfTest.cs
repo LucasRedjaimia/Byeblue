@@ -103,27 +103,42 @@ namespace WinCrashDoctor
             await Settle();
             var tip = _stabilityChart.ToolTip as ToolTip;
             var placed = new List<string>();
-            bool follows = tip != null && _stabilityChart.ActualWidth > 0;
-            if (follows)
+            bool follows = false, disturbed = true;
+            // Someone using the PC meanwhile (window moved, or another one clicked: Windows then closes tooltips) says nothing
+            // about the app: measured again, up to three times.
+            for (int attempt = 0; attempt < 3 && disturbed && tip != null && _stabilityChart.ActualWidth > 0; attempt++)
             {
+                placed.Clear();
+                Activate();
+                await Settle();
+                bool left = !IsActive;
+                EventHandler note = (s, e) => left = true;
+                Deactivated += note;
+                LocationChanged += note;
+                follows = true;
                 double lastX = double.NaN;
                 foreach (int day in new[] { 9, 20 })
                 {
                     _stabilityChart.SetHover(day);
                     tip.IsOpen = true;
                     await Settle();
+                    if (!tip.IsOpen || PresentationSource.FromVisual(tip) == null) { follows = false; placed.Add("jour " + day + " : fermée"); break; }
                     Point pt = _stabilityChart.PointToScreen(_stabilityChart.HoverPoint);
                     Point tipTop = tip.PointToScreen(new Point(tip.ActualWidth / 2, 0));
                     Point tipBottom = tip.PointToScreen(new Point(tip.ActualWidth / 2, tip.ActualHeight));
                     bool centred = Math.Abs(tipTop.X - pt.X) <= 2;
                     bool clear = tipBottom.Y <= pt.Y || tipTop.Y >= pt.Y;   // above the point, or below it near the top of the screen
-                    placed.Add("jour " + day + " : écart " + (tipTop.X - pt.X).ToString("0.#") + " px");
-                    follows &= tip.IsOpen && centred && clear && (double.IsNaN(lastX) || tipTop.X > lastX + 20);
+                    placed.Add("jour " + day + " : écart " + (tipTop.X - pt.X).ToString("0.#") + " px" + (clear ? "" : ", sur le point"));
+                    follows &= centred && clear && (double.IsNaN(lastX) || tipTop.X > lastX + 20);
                     lastX = tipTop.X;
                 }
                 tip.IsOpen = false;
+                Deactivated -= note;
+                LocationChanged -= note;
+                disturbed = left && !follows;
             }
-            expect("Graphe de stabilité : infobulle centrée sur le point survolé et qui le suit (" + string.Join(", ", placed) + ")", follows);
+            if (disturbed && tip != null) sb.AppendLine("[SKIP] Graphe de stabilité : fenêtre déplacée ou quittée pendant les trois mesures de l'infobulle");
+            else expect("Graphe de stabilité : infobulle centrée sur le point survolé et qui le suit (" + string.Join(", ", placed) + ")", follows);
 
             // ---- Stability chart: a day with a crash opens it, whatever its place in the list
             int crashDay = _stabilityChart.Days.FindIndex(d => d.Main != null);
@@ -306,6 +321,124 @@ namespace WinCrashDoctor
             else
                 sb.AppendLine("[SKIP] moins de 2 crashs sur ce PC : lignes de crash non testées");
 
+            // ---- Crashes that read the same: one row with a count, each one still reachable
+            var realCrashes = _crashEntries;
+            string realKey = _selectedCrashKey;
+            int realRange = _selectedRangeMode, realFilter = _eventFilterMode;
+            Func<string, int, CrashEntry> game = (exe, minutesAgo) => new CrashEntry
+            {
+                Event = new CrashEventItem { Category = CrashCategory.AppCrash, Source = exe, Module = "ntdll.dll", CodeOrId = "Crash c0000005", Timestamp = DateTime.Now.AddMinutes(-minutesAgo), SummaryFr = exe, SummaryEn = exe }
+            };
+            _crashEntries = new List<CrashEntry> { game("a.exe", 1), game("b.exe", 2), game("a.exe", 3), game("a.exe", 4) };
+            _selectedRangeMode = 2;
+            _eventFilterMode = 0;
+            string older = _crashEntries[3].Key;
+            SwitchTab(TabCrashes);
+            SelectCrash(older);
+            var grouped = _crashListPanel.Children.OfType<ClickableCard>().ToList();
+            expect("Crashs identiques : une ligne pour trois, l'autre programme à part", grouped.Count == 2
+                && AutomationProperties.GetName(grouped[0]).Contains(Localizer.P("crashes.times", 3)) && !AutomationProperties.GetName(grouped[1]).Contains(Localizer.P("crashes.times", 1)));
+            expect("Crashs identiques : un crash plus ancien reste ouvert et sa ligne le désigne", _selectedCrashKey == older && grouped.Count > 0 && (grouped[0].Tag as string) == older
+                && _cbOccurrence != null && _cbOccurrence.Items.Count == 3 && _cbOccurrence.SelectedIndex == 2);
+            if (_cbOccurrence != null) _cbOccurrence.SelectedIndex = 1;
+            await Settle();
+            expect("Crashs identiques : la liste des dates ouvre le crash choisi", _selectedCrashKey == _crashEntries[2].Key && _cbOccurrence != null && _cbOccurrence.SelectedIndex == 1);
+            _crashEntries = realCrashes;
+            _selectedRangeMode = realRange;
+            _eventFilterMode = realFilter;
+            _selectedCrashKey = realKey;
+            RenderCrashList();
+
+            // ---- Fix cards: a fix that is on shows its state as text, and "Undo" only when there is a value to go back to
+            Func<FixStatus, JournalEntry, List<string>> buttons = (status, undo) =>
+            {
+                var names = new List<string>();
+                var todo = new Stack<object>(new object[] { BuildFixCard(new RegistryFixItem { Id = "test", Title = "T", Explanation = "E", ApplyBtn = "Go", CurrentValue = "", Status = status }, (a, b, c) => { }, undo) });
+                while (todo.Count > 0)
+                {
+                    var el = todo.Pop() as DependencyObject;
+                    if (el == null) continue;
+                    var b = el as Button;
+                    if (b != null) names.Add(UIElementAutomationPeer.CreatePeerForElement(b).GetName());
+                    foreach (object child in LogicalTreeHelper.GetChildren(el)) todo.Push(child);
+                }
+                return names;
+            };
+            string undoName = WithoutIcon(Localizer.S("history.undo")), details = Localizer.S("main_window.details");
+            expect("Correctif actif : aucun bouton « Actif », seulement les détails", buttons(FixStatus.Applied, null).SequenceEqual(new[] { details }));
+            var withUndo = buttons(FixStatus.Applied, new JournalEntry());
+            expect("Correctif actif posé par Byeblue : bouton Annuler (" + string.Join(", ", withUndo) + ")", withUndo.Count == 2 && withUndo.Contains(details) && withUndo.Contains(undoName));
+            expect("Correctif à appliquer : son bouton", buttons(FixStatus.Recommended, null).Contains("Go"));
+            expect("Correctifs : le bouton « Appliquer » ou « Aucun correctif requis », jamais les deux", _btnApplyAllRec.Visibility != Visibility.Visible || _nothingToFix.Visibility != Visibility.Visible);
+
+            // ---- Movements: everything ends exactly in its place, even when clicked again before the end
+            SwitchTab(TabHome);
+            await Settle();
+            bool moves = Motion.Enabled;
+            SwitchTab(TabTools);
+            bool travels = _navMark.Visibility == Visibility.Visible && _pageHome.Visibility == Visibility.Visible;
+            SwitchTab(TabSettings);
+            SwitchTab(TabTools);
+            await Settle();
+            expect("Menu : la marque glisse, puis une seule reste, à sa place", (travels || !moves) && _navMark.Visibility != Visibility.Visible
+                && _navIndicators[TabTools].Opacity == 1 && _navIndicators.Count(m => m.Visibility == Visibility.Visible) == 1);
+            expect("Menu : une seule page affichée après trois clics rapides", new FrameworkElement[] { _pageHome, _pageInvestigation, _pageCrashes, _pageHealth, _pageFixes, _pageWinTools, _pageSettings }
+                .All(p => (p.Visibility == Visibility.Visible) == (p == _pageWinTools) && p.IsHitTestVisible && p.Opacity == 1));
+            SwitchToolsSubTab(0);
+            await Settle();
+            SwitchToolsSubTab(2);
+            await Task.Delay(60);
+            double shift = _svHistory.RenderTransform.Value.OffsetX, markLeft = Motion.Offset(_btnToolsSubHistory.Template.FindName("Mark", _btnToolsSubHistory) as FrameworkElement).X;
+            bool upwards = _svHistory.RenderTransform.Value.OffsetY != 0;
+            await Settle();
+            expect("Outils : le panneau vient du côté, sa marque suit (" + shift.ToString("0") + " / " + markLeft.ToString("0") + " px)", !moves || (shift > 1 && markLeft < -1 && !upwards));
+            SwitchToolsSubTab(1);
+            SwitchToolsSubTab(0);
+            await Settle();
+            expect("Outils : un seul panneau affiché après deux clics rapides", _svWinTools.IsVisible && !_reportSubPanel.IsVisible && !_svHistory.IsVisible
+                && _svWinTools.Opacity == 1 && _svWinTools.IsHitTestVisible && _svWinTools.RenderTransform.Value.IsIdentity);
+            var under = new Border { Height = 10 };
+            var fold = new Border { Margin = new Thickness(0, 8, 0, 2), Visibility = Visibility.Collapsed, Child = new Border { Height = 120 } };
+            var foldHost = new StackPanel { Children = { fold, under } };
+            _toastHost.Children.Add(foldHost);
+            _toastHost.UpdateLayout();
+            Motion.Expand(fold, true);
+            await Task.Delay(120);
+            double half = fold.ActualHeight;
+            await Settle();
+            bool full = fold.ActualHeight == 120 && double.IsNaN(fold.Height) && under.TranslatePoint(new Point(0, 0), foldHost).Y == 130;
+            Motion.Expand(fold, false);
+            Motion.Expand(fold, true);
+            await Settle();
+            bool still = fold.Visibility == Visibility.Visible && fold.ActualHeight == 120 && fold.Opacity == 1;
+            Motion.Expand(fold, false);
+            await Settle();
+            expect("Texte à dérouler : s'ouvre peu à peu (" + half.ToString("0") + " px sur 120), en entier, et se referme",
+                (!moves || (half > 0 && half < 120)) && full && still && fold.Visibility == Visibility.Collapsed && under.TranslatePoint(new Point(0, 0), foldHost).Y == 0);
+            _toastHost.Children.Remove(foldHost);
+
+            // The real buttons: "Learn more" (hardware) and the details of a fix
+            SwitchTab(TabHardware);
+            SwitchHealthSubTab(0);
+            await Settle();
+            await ExpectUnfolds("En savoir plus", _svHealthHw, b => HasText(b, WithoutIcon(Localizer.S("health.learn_more"))), moves, expect, sb);
+            SwitchTab(TabFixes);
+            await Settle();
+            await ExpectUnfolds("Détails d'un correctif", _fixesListPanel, b => (b.ToolTip as string) == Localizer.S("main_window.details"), moves, expect, sb);
+
+            // Menu folded and unfolded
+            bool folded = _sidebarCollapsed;
+            ApplySidebarCollapsed(!folded, false);
+            await Task.Delay(120);
+            double between = _sidebar.ActualWidth;
+            await Settle();
+            double there = _sidebar.ActualWidth;
+            ApplySidebarCollapsed(folded, false);
+            await Settle();
+            double wantThere = folded ? SidebarExpandedWidth : SidebarCollapsedWidth, wantBack = folded ? SidebarCollapsedWidth : SidebarExpandedWidth;
+            expect("Menu replié puis rouvert : largeur progressive (" + between.ToString("0") + " px), puis exacte (" + there.ToString("0") + " / " + _sidebar.ActualWidth.ToString("0") + ")",
+                (!moves || (between > SidebarCollapsedWidth && between < SidebarExpandedWidth)) && Math.Abs(there - wantThere) < 1 && Math.Abs(_sidebar.ActualWidth - wantBack) < 1);
+
             // ---- Knowledge-base cards: expandable for UI Automation
             RenderKnowledgeBase();
             var kb = _guideListPanel.Children.OfType<ClickableCard>().ToList();
@@ -335,21 +468,70 @@ namespace WinCrashDoctor
             return bad;
         }
 
+        /// <summary>Clicks the first matching button of a page: the page must grow little by little, and come back to its size.</summary>
+        private async Task ExpectUnfolds(string label, FrameworkElement page, Func<Button, bool> match, bool moves, Action<string, bool> expect, StringBuilder sb)
+        {
+            Button button = FindButton(page, match);
+            if (button == null) { sb.AppendLine("[SKIP] " + label + " : aucun bouton sur cette page"); return; }
+            var scroll = page as ScrollViewer;
+            FrameworkElement grows = scroll != null ? (FrameworkElement)scroll.Content : page;
+            Action click = () => button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            double closed = grows.ActualHeight;
+            click();
+            await Task.Delay(120);
+            double partly = grows.ActualHeight - closed;
+            await Settle();
+            double open = grows.ActualHeight - closed;
+            click();
+            await Settle();
+            double after = grows.ActualHeight - closed;
+            expect(label + " : le texte se déroule (" + partly.ToString("0") + " puis " + open.ToString("0") + " px) et se replie",
+                open > 20 && (!moves || (partly > 0 && partly < open)) && Math.Abs(after) < 1);
+        }
+
+        private static bool HasText(DependencyObject root, string text)
+        {
+            var t = root as TextBlock;
+            if (t != null && t.Text.Contains(text)) return true;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+                if (HasText(VisualTreeHelper.GetChild(root, i), text)) return true;
+            return false;
+        }
+
+        private static Button FindButton(DependencyObject root, Func<Button, bool> match)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(root, i);
+                var b = child as Button;
+                if (b != null && b.IsVisible && match(b)) return b;
+                b = FindButton(child, match);
+                if (b != null) return b;
+            }
+            return null;
+        }
+
         private void CheckPair(string fgKey, string bgKey, List<string> low)
         {
             var fg = Resources[fgKey] as SolidColorBrush;
             var bg = Resources[bgKey] as SolidColorBrush;
             if (fg == null || bg == null) { low.Add(fgKey + "/" + bgKey + " absent"); return; }
-            // Translucent layers: window, veil, content layer, card, then the surface itself. The window is the solid colour, or
-            // the acrylic at its worst: over a black desktop in light mode, over a white one in dark mode.
-            foreach (Color behind in new[] { ((SolidColorBrush)Resources["BgShell"]).Color, ThemeManager.IsDark ? Color.FromRgb(0x33, 0x33, 0x33) : Color.FromRgb(0xD6, 0xD6, 0xD6) })
+            // Translucent layers: window, content layer, card, then the surface itself. The window is the solid colour, or the
+            // veil over the acrylic at its worst: colours measured on screen with white, yellow, green, cyan, pink, red, blue and
+            // black behind the window.
+            Color veil = ThemeManager.Veil(ThemeManager.IsDark).Color;
+            string[] measured = ThemeManager.IsDark
+                ? new[] { "#929285", "#999605", "#07B304", "#06A59E", "#E11182", "#F7071B", "#3327F6", "#353544" }
+                : new[] { "#E4E4D7", "#F5F105", "#64FC62", "#4CFBF4", "#F982C3", "#FA7C85", "#8A83F6", "#868695" };
+            var windows = measured.Select(m => Over(veil, ThemeManager.Hex(m).Color)).ToList();
+            windows.Add(((SolidColorBrush)Resources["BgShell"]).Color);
+            foreach (Color window in windows)
             {
-                Color window = Over(((SolidColorBrush)Resources["BgVeil"]).Color, behind);
                 Color layer = Over(((SolidColorBrush)Resources["BgLayer"]).Color, window);
                 Color card = Over(((SolidColorBrush)Resources["BgCard"]).Color, layer);
                 Color back = bgKey == "BgShell" ? window : bgKey == "BgLayer" ? layer : bgKey == "BgCard" ? card : Over(bg.Color, card);
                 double r = Contrast(fg.Color, back);
-                if (r < 4.5) low.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}/{1} {2:0.00}", fgKey, bgKey, r));
+                if (r < 4.5) low.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}/{1} {2:0.00} ({3})", fgKey, bgKey, r, window));
             }
         }
 
@@ -449,7 +631,7 @@ namespace WinCrashDoctor
         private async Task Settle()
         {
             UpdateLayout();
-            await Task.Delay(250);
+            await Task.Delay(Motion.LongestMs);
             UpdateLayout();
         }
     }

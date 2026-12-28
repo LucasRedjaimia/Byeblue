@@ -33,6 +33,18 @@ namespace WinCrashDoctor
             string fr, en;
             expect("ancienne opération refusée", !DiagnosticsEngine.ExecuteFixOperationInProc("opt_game_mode_apply", out fr, out en));
 
+            // "Undo" on a fix card: only for what Byeblue itself turned on, and not twice
+            var now = DateTime.Now;
+            Func<string, int, JournalEntry> did = (op, minutesAgo) => new JournalEntry { Id = op + minutesAgo, FixId = "mpo", Op = op, Ok = true, Reversible = true, Time = now.AddMinutes(-minutesAgo), Changes = new System.Collections.Generic.List<ChangeRecord> { new ChangeRecord() } };
+            Func<JournalEntry[], JournalEntry> undoable = log => History.UndoableApply("mpo", log.ToList());
+            JournalEntry applied = did("mpo_apply", 10), reverted = did("mpo_apply", 10), failed = did("mpo_apply", 5);
+            reverted.RevertedAt = now;
+            failed.Ok = false;
+            expect("carte : dernière application proposée à l'annulation, échecs ignorés", undoable(new[] { did("mpo_apply", 90), failed, applied }) == applied);
+            expect("carte : rien à annuler sans trace de Byeblue", undoable(new JournalEntry[0]) == null && History.UndoableApply("hags", new[] { applied }.ToList()) == null);
+            expect("carte : rien à annuler si déjà annulé ou restauré depuis", undoable(new[] { reverted }) == null
+                && undoable(new[] { applied, did("mpo_restore", 5) }) == null && undoable(new[] { applied, did("restore_snapshot", 5) }) == null);
+
             // Registry: a value changed by an earlier version goes back to its exact previous state
             string before = ReadGameMode();
             try

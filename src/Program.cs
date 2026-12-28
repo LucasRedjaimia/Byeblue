@@ -195,6 +195,8 @@ namespace WinCrashDoctor
                             await shot(2, "v6_2_crashs.png");
                             sWin.CaptureSubView("crash-drawer-bottom");
                             await shot(-1, "v6_2b_crashs_detail_bas.png");
+                            sWin.CaptureSubView("crashes-same");
+                            await shot(-1, "v6_2c_crashs_identiques.png");
                             sWin.CaptureSubView("crashes-guide");
                             await shot(-1, "v6_3_crashs_pannes.png");
                             sWin.CaptureSubView("crashes-list");

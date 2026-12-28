@@ -33,11 +33,6 @@ namespace WinCrashDoctor
         private Border _statusDot;
         private const int MaxToasts = 4;
 
-        private static bool AnimationsEnabled
-        {
-            get { return SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast; }
-        }
-
         // ==================== TITLE BAR ====================
         private UIElement BuildTitleBar()
         {
@@ -159,7 +154,21 @@ namespace WinCrashDoctor
             _sidebarCollapsed = collapsed;
             if (_sidebarColumn == null) return;
 
-            _sidebarColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
+            double width = collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth, before = _sidebar.ActualWidth;
+            int turn = ++_sidebarTurn;
+            Action settle = () =>
+            {
+                if (turn != _sidebarTurn) return;
+                _sidebar.BeginAnimation(WidthProperty, null);
+                _sidebarColumn.Width = new GridLength(width);
+            };
+            if (IsLoaded && Motion.Enabled && Math.Abs(before - width) > 1)
+            {
+                _sidebarColumn.Width = GridLength.Auto; // follows the sidebar while it moves
+                Motion.Resize(_sidebar, before, width, settle);
+                if (!collapsed) Motion.Enter(_sidebarBottomStack, 0, 0);
+            }
+            else settle();
             _sidebar.Padding = collapsed ? new Thickness(10, 6, 10, 14) : new Thickness(12, 6, 12, 14);
             _sidebarBottomStack.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
 
@@ -187,30 +196,61 @@ namespace WinCrashDoctor
             if (_navFixesBadge != null) _navFixesBadge.Visibility = Visibility.Collapsed;
         }
 
-        /// <summary>The accent mark of the new section grows from its centre.</summary>
-        private static void GrowIndicator(Border mark)
+        private int _sidebarTurn;
+
+        /// <summary>
+        /// The mark that travels along the menu. Each entry keeps its own mark for when nothing moves: this one, above the
+        /// whole sidebar, replaces it on the way because the menu's scroll area would cut it off towards Settings.
+        /// </summary>
+        private Border _navMark;
+        private int _navMarkTurn;
+
+        private UIElement BuildNavMark()
         {
-            if (!AnimationsEnabled) return;
-            mark.RenderTransformOrigin = new Point(0.5, 0.5);
-            var scale = new ScaleTransform(1, 1);
-            mark.RenderTransform = scale;
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(167)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } });
+            _navMark = ResBg(new Border { Width = 3, Height = 16, CornerRadius = new CornerRadius(1.5), Visibility = Visibility.Collapsed }, "Accent");
+            var over = new Canvas { IsHitTestVisible = false };
+            over.Children.Add(_navMark);
+            return over;
+        }
+
+        private void SlideNavMark(Border from, Border to)
+        {
+            int turn = ++_navMarkTurn;
+            to.Opacity = 1;
+            if (from != null) from.Opacity = 1;
+            if (!Motion.Enabled || !IsLoaded || from == null || from == to || !to.IsVisible || to.ActualHeight <= 0) { _navMark.Visibility = Visibility.Collapsed; return; }
+            var over = (Canvas)_navMark.Parent;
+            Point start = _navMark.Visibility == Visibility.Visible   // clicked again before it arrived
+                ? new Point(Canvas.GetLeft(_navMark), Canvas.GetTop(_navMark)) + Motion.Offset(_navMark)
+                : from.TranslatePoint(new Point(0, 0), over);
+            Point end = to.TranslatePoint(new Point(0, 0), over);
+            Canvas.SetLeft(_navMark, end.X);
+            Canvas.SetTop(_navMark, end.Y);
+            _navMark.Visibility = Visibility.Visible;
+            to.Opacity = 0;
+            Motion.SlideMark(_navMark, start.X - end.X, start.Y - end.Y, () =>
+            {
+                if (turn != _navMarkTurn) return; // already on its way elsewhere
+                to.Opacity = 1;
+                _navMark.Visibility = Visibility.Collapsed;
+            });
         }
 
         // ==================== PAGE TRANSITIONS ====================
-        private void AnimatePageIn(FrameworkElement page)
+        private const double PanelShift = 72, PageShift = 32;
+
+        /// <summary>Tabs of a page: the new panel comes from the side its tab is on.</summary>
+        private static void SwapPanels(FrameworkElement old, FrameworkElement now, Button oldTab, Button nowTab)
         {
-            if (page == null || !AnimationsEnabled) return;
-            var tt = page.RenderTransform as TranslateTransform;
-            if (tt == null)
-            {
-                tt = new TranslateTransform();
-                page.RenderTransform = tt;
-            }
-            var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
-            var dur = TimeSpan.FromMilliseconds(250);
-            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(83)));
-            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(24, 0, dur) { EasingFunction = ease });
+            if (old == now) return;
+            Motion.Swap(old, now, TabSide(oldTab, nowTab) * PanelShift, 0);
+        }
+
+        /// <summary>1 when the second tab is on the right of the first one, -1 on its left.</summary>
+        private static int TabSide(Button from, Button to)
+        {
+            var strip = to == null ? null : to.Parent as Panel;
+            return strip == null || from == null ? 1 : Math.Sign(strip.Children.IndexOf(to) - strip.Children.IndexOf(from));
         }
 
         // ==================== STATUS LINE ====================
@@ -337,28 +377,13 @@ namespace WinCrashDoctor
             close.Click += (s, e) => { timer.Stop(); DismissToast(card); };
             timer.Start();
 
-            if (AnimationsEnabled)
-            {
-                var tt = new TranslateTransform(0, 14);
-                card.RenderTransform = tt;
-                var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
-                var dur = TimeSpan.FromMilliseconds(250);
-                card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(83)));
-                tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, dur) { EasingFunction = ease });
-            }
+            Motion.Enter(card, 0, 24);
         }
 
         private void DismissToast(FrameworkElement card)
         {
             if (card == null || !_toastHost.Children.Contains(card)) return;
-            if (!AnimationsEnabled)
-            {
-                _toastHost.Children.Remove(card);
-                return;
-            }
-            var fade = new DoubleAnimation(card.Opacity, 0, TimeSpan.FromMilliseconds(167));
-            fade.Completed += (s, e) => _toastHost.Children.Remove(card);
-            card.BeginAnimation(OpacityProperty, fade);
+            Motion.FadeOut(card, () => _toastHost.Children.Remove(card));
         }
     }
 }

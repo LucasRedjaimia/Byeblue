@@ -131,6 +131,7 @@ namespace WinCrashDoctor
             _btnUpdPage.Content = Localizer.S("updates.view_on_github");
 
             _updateOverlay.Visibility = Visibility.Visible;
+            Motion.Enter(_updateOverlay, 0, 0);
             _btnUpdDownload.Focus();
         }
 

@@ -102,6 +102,7 @@ namespace WinCrashDoctor
             if (hwnd == IntPtr.Zero) return;
 
             HideNativeCaption(hwnd);
+            HwndSource.FromHwnd(hwnd).AddHook(KeepBlurWhenInactive);
 
             if (IsWindows11)
             {
@@ -112,6 +113,22 @@ namespace WinCrashDoctor
             ApplyBackdrop(win);
             UpdateMaximizedPadding(win);
         }
+
+        /// <summary>
+        /// Windows swaps the acrylic for a flat mid-grey as soon as another window is active. Its frame is told it still
+        /// is, so the blur stays; keyboard focus and activation are not affected.
+        /// </summary>
+        private static IntPtr KeepBlurWhenInactive(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg != WM_NCACTIVATE || !UsingAcrylic || wParam != IntPtr.Zero) return IntPtr.Zero;
+            handled = true;
+            return DefWindowProc(hwnd, msg, new IntPtr(1), new IntPtr(-1));
+        }
+
+        private const int WM_NCACTIVATE = 0x0086;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr DefWindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
 
         /// <summary>(Re)applies the acrylic or the solid fallback, e.g. after a theme switch.</summary>
         public static void ApplyBackdrop(Window win)
@@ -149,6 +166,7 @@ namespace WinCrashDoctor
             }
 
             UsingAcrylic = acrylic;
+            win.Resources["BgVeil"] = acrylic ? ThemeManager.Veil(dark) : Brushes.Transparent;
             if (acrylic)
                 win.Background = Brushes.Transparent;
             else

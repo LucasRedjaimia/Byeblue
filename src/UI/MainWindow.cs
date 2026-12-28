@@ -55,8 +55,7 @@ namespace WinCrashDoctor
 
         // Hardware Adaptive Filtering
         private bool _onlyHardwareRelevantFixes = true;
-        private Border _bdHwFixesBanner;
-        private TextBlock _lblHwFixesStatus;
+        private StackPanel _nothingToFix;
         private Button _btnToggleHardwareFixesFilter;
 
         private bool _onlyHardwareRelevantGuide = true;
@@ -398,6 +397,10 @@ namespace WinCrashDoctor
             };
             Grid.SetRow(navScroll, 0);
             sideGrid.Children.Add(navScroll);
+            UIElement travelling = BuildNavMark();
+            Grid.SetRowSpan(travelling, 3);
+            Panel.SetZIndex(travelling, 1);
+            sideGrid.Children.Add(travelling);
 
             // Bottom Preferences, Tray Sentinel & Compact Hardware Info
             StackPanel bottomStack = new StackPanel();
@@ -525,13 +528,14 @@ namespace WinCrashDoctor
             Grid.SetRow(statusLine, 1);
             mainArea.Children.Add(statusLine);
 
+            canvas.ClipToBounds = true; // a panel sliding in stays off the menu
             canvas.Child = mainArea;
             Grid.SetRow(canvas, 1);
             Grid.SetColumn(canvas, 1);
             shell.Children.Add(canvas);
 
             _rootGrid = new Grid();
-            // Window material: the acrylic as Windows draws it, a veil that calms it down, and a very light grain.
+            // Window material: the acrylic as Windows draws it, a thin veil for the text, and a very light grain.
             _rootGrid.Children.Add(ResBg(new Border { IsHitTestVisible = false }, "BgVeil"));
             _rootGrid.Children.Add(ResBg(new Border { IsHitTestVisible = false }, "Grain"));
             _rootGrid.Children.Add(shell);
@@ -559,18 +563,31 @@ namespace WinCrashDoctor
         {
             _pageFixes = new Grid { Visibility = Visibility.Collapsed };
             _pageFixes.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 0: Header
-            _pageFixes.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 1: Hardware Filter Banner
-            _pageFixes.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 2: Clean Group Pills
-            _pageFixes.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Row 3: Cards
+            _pageFixes.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 1: Group tabs
+            _pageFixes.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Row 2: Cards
 
-            // The four buttons have their own line: next to the title, they cut it short in the longer languages.
+            // The buttons have their own line: next to the title, they cut it short in the longer languages.
             StackPanel hdr = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
             _lblFixesTitle = ResFg(new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, FontFamily = Ds.DisplayFont }, "TextPrimary");
             _lblFixesSub = ResFg(new TextBlock { FontSize = 14, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
             hdr.Children.Add(_lblFixesTitle);
             hdr.Children.Add(_lblFixesSub);
 
-            WrapPanel actionsBar = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+            Grid actionsRow = new Grid { Margin = new Thickness(0, 12, 0, 0) };
+            actionsRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            actionsRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            WrapPanel actionsBar = new WrapPanel();
+            actionsRow.Children.Add(actionsBar);
+
+            // Either the button (something to apply) or a line of text (nothing to do), see RenderFixesCards
+            _btnApplyAllRec = CreatePrimaryButton("", "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 12.5);
+            _btnApplyAllRec.Height = 32;
+            _btnApplyAllRec.Margin = new Thickness(0, 0, 8, 8);
+            _btnApplyAllRec.Visibility = Visibility.Collapsed;
+            _btnApplyAllRec.Click += OnApplyAllRecommendedClick;
+            actionsBar.Children.Add(_btnApplyAllRec);
+            _nothingToFix = new StackPanel { Orientation = Orientation.Horizontal, Height = 32, Margin = new Thickness(0, 0, 16, 8), Visibility = Visibility.Collapsed };
+            actionsBar.Children.Add(_nothingToFix);
 
             _btnCreateRestorePt = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(14, 7, 14, 7), 12.0);
             _btnCreateRestorePt.Height = 32;
@@ -584,43 +601,21 @@ namespace WinCrashDoctor
             _btnRestoreSnapshot.Click += OnRestoreSnapshotClick;
             actionsBar.Children.Add(_btnRestoreSnapshot);
 
-            _btnApplyAllRec = CreatePrimaryButton("", "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 12.5);
-            _btnApplyAllRec.Height = 32;
-            _btnApplyAllRec.Margin = new Thickness(0, 0, 0, 8);
-            _btnApplyAllRec.Click += OnApplyAllRecommendedClick;
-            actionsBar.Children.Add(_btnApplyAllRec);
-            hdr.Children.Add(actionsBar);
-
-            Grid.SetRow(hdr, 0);
-            _pageFixes.Children.Add(hdr);
-
-            // Hardware Adaptive Filter Banner
-            _bdHwFixesBanner = new Border { Margin = new Thickness(0, 0, 0, 10) };
-
-            Grid bannerGrid = new Grid();
-            bannerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            bannerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            _lblHwFixesStatus = ResFg(new TextBlock
-            {
-                FontSize = 12,
-                VerticalAlignment = VerticalAlignment.Center
-            }, "TextSecondary");
-            Grid.SetColumn(_lblHwFixesStatus, 0);
-            bannerGrid.Children.Add(_lblHwFixesStatus);
-
-            _btnToggleHardwareFixesFilter = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(11, 4, 11, 4), 11.5);
+            // Hardware filter, at the end of the same line
+            _btnToggleHardwareFixesFilter = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(12, 6, 12, 6), 12);
+            _btnToggleHardwareFixesFilter.Height = 32;
+            _btnToggleHardwareFixesFilter.VerticalAlignment = VerticalAlignment.Top;
             _btnToggleHardwareFixesFilter.Click += (s, e) =>
             {
                 _onlyHardwareRelevantFixes = !_onlyHardwareRelevantFixes;
                 if (_lastResult != null) RenderFixesCards(_lastResult.Fixes);
             };
             Grid.SetColumn(_btnToggleHardwareFixesFilter, 1);
-            bannerGrid.Children.Add(_btnToggleHardwareFixesFilter);
+            actionsRow.Children.Add(_btnToggleHardwareFixesFilter);
+            hdr.Children.Add(actionsRow);
 
-            _bdHwFixesBanner.Child = bannerGrid;
-            Grid.SetRow(_bdHwFixesBanner, 1);
-            _pageFixes.Children.Add(_bdHwFixesBanner);
+            Grid.SetRow(hdr, 0);
+            _pageFixes.Children.Add(hdr);
 
             // Segmented Filter Pills
             WrapPanel grpBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 14) };
@@ -632,20 +627,23 @@ namespace WinCrashDoctor
                 b.Margin = new Thickness(0, 0, 7, 4);
                 b.Click += (s, e) =>
                 {
+                    if (_fixGroupFilter == gVal) return;
+                    int side = Array.IndexOf(FixGroups, gVal) > Array.IndexOf(FixGroups, _fixGroupFilter) ? 1 : -1;
                     _fixGroupFilter = gVal;
                     UpdateFixGroupStyles();
                     if (_lastResult != null) RenderFixesCards(_lastResult.Fixes);
+                    Motion.Enter(_fixesListPanel, side * PanelShift, 0);
                 };
                 _fixGroupBtns[i] = b;
                 grpBar.Children.Add(b);
             }
-            Grid.SetRow(grpBar, 2);
+            Grid.SetRow(grpBar, 1);
             _pageFixes.Children.Add(grpBar);
 
             ScrollViewer svFixes = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             _fixesListPanel = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
             svFixes.Content = _fixesListPanel;
-            Grid.SetRow(svFixes, 3);
+            Grid.SetRow(svFixes, 2);
             _pageFixes.Children.Add(svFixes);
 
             UpdateFixGroupStyles();
@@ -823,6 +821,7 @@ namespace WinCrashDoctor
         public void SwitchTab(int idx)
         {
             if (idx < 0 || idx >= NavCount) idx = TabHome;
+            int previous = _activeTab;
             _activeTab = idx;
             FrameworkElement[] pages = { _pageHome, _pageInvestigation, _pageCrashes, _pageHealth, _pageFixes, _pageWinTools, _pageSettings };
             for (int p = 0; p < pages.Length; p++)
@@ -836,7 +835,6 @@ namespace WinCrashDoctor
                     _navButtons[i].SetResourceReference(Button.BackgroundProperty, "HoverOverlay");
                     _navLabels[i].SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
                     _navIcons[i].SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
-                    if (_navIndicators[i].Visibility != Visibility.Visible) GrowIndicator(_navIndicators[i]);
                     _navIndicators[i].Visibility = Visibility.Visible;
                 }
                 else
@@ -848,7 +846,11 @@ namespace WinCrashDoctor
                 }
             }
 
-            AnimatePageIn(pages[idx]);
+            if (previous != idx)
+            {
+                SlideNavMark(_navIndicators[previous], _navIndicators[idx]);
+                Motion.Swap(pages[previous], pages[idx], 0, idx > previous ? PageShift : -PageShift);
+            }
             OnUserSwitchedTab(idx);
         }
 
@@ -875,7 +877,22 @@ namespace WinCrashDoctor
             b.SetResourceReference(Button.BorderBrushProperty, active ? "Accent" : "Clear");
             b.Padding = new Thickness(12, 6, 12, 8);
             b.Margin = new Thickness(0);
+
+            // The line under the active tab slides from the former one
+            var strip = b.Parent as Panel;
+            if (!active || strip == null) return;
+            Button former;
+            if (_activeTabs.TryGetValue(strip, out former))
+            {
+                if (former == b) return;
+                _activeTabs.Remove(strip);
+                Motion.SlideTabMark(former, b);
+            }
+            _activeTabs.Add(strip, b);
         }
+
+        /// <summary>Active tab of each strip.</summary>
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Panel, Button> _activeTabs = new System.Runtime.CompilerServices.ConditionalWeakTable<Panel, Button>();
 
         private void UpdateFixGroupStyles()
         {
@@ -1194,35 +1211,31 @@ namespace WinCrashDoctor
             totalInGroup += VisibleIssues(false).Count;
             int shown = filtered.Count + issues.Count;
 
-            // Update banner text & toggle button
-            if (_lblHwFixesStatus != null && _btnToggleHardwareFixesFilter != null)
+            // Filter button: what it will show, and what is shown now in its tooltip
+            if (_btnToggleHardwareFixesFilter != null)
             {
                 string hwTag = (_lastResult != null && _lastResult.Hardware != null) ? _lastResult.Hardware.GetProfileBadge() : "PC";
                 int hiddenCount = totalInGroup - shown;
                 if (_onlyHardwareRelevantFixes)
                 {
-                    _lblHwFixesStatus.Text = WithoutIcon(Localizer.F("main_window.active_filter_fix_es_tailored_for", hwTag, shown, hiddenCount));
-
+                    _btnToggleHardwareFixesFilter.ToolTip = WithoutIcon(Localizer.F("main_window.active_filter_fix_es_tailored_for", hwTag, shown, hiddenCount));
                     _btnToggleHardwareFixesFilter.Content = Localizer.F("main_window.show_all", totalInGroup);
                 }
                 else
                 {
-                    _lblHwFixesStatus.Text = WithoutIcon(Localizer.F("main_window.showing_all_fix_es_across_all", shown));
-
-                    _btnToggleHardwareFixesFilter.Content = Localizer.F("main_window.filter_by_my_hardware", hwTag);
+                    _btnToggleHardwareFixesFilter.ToolTip = WithoutIcon(Localizer.F("main_window.showing_all_fix_es_across_all", shown));
+                    _btnToggleHardwareFixesFilter.Content = Localizer.S("main_window.my_hardware_only");
                 }
             }
 
-            int recCount = filtered.Count(f => f.Status == FixStatus.Recommended);
-            _btnApplyAllRec.IsEnabled = (recCount > 0);
-            if (recCount > 0)
-            {
-                _btnApplyAllRec.Content = Localizer.F("main_window.apply_recommended_2", recCount);
-            }
-            else
-            {
-                _btnApplyAllRec.Content = Localizer.S("main_window.no_fix_required");
-            }
+            // Counted over every group, like the button's action: a tab does not change what "all" applies.
+            int recCount = PendingRecommended(allFixes).Count;
+            _btnApplyAllRec.Visibility = recCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+            _btnApplyAllRec.Content = Localizer.F("main_window.apply_recommended_2", recCount);
+            bool affected = _lastResult != null && _lastResult.KnownIssues != null && _lastResult.KnownIssues.Any(r => r.State == Detection.IssueState.Affected);
+            _nothingToFix.Children.Clear();
+            _nothingToFix.Visibility = recCount == 0 && !affected ? Visibility.Visible : Visibility.Collapsed;
+            AddStateText(_nothingToFix, WithoutIcon(Localizer.S("main_window.no_fix_required")), 14);
 
             // First what this PC really has, then the one-click settings, then the rest of the catalogue.
             AddIssueSection("known_issues.section_affected", "known_issues.section_affected_sub", issues.Where(r => r.State == Detection.IssueState.Affected).ToList());
@@ -1234,9 +1247,10 @@ namespace WinCrashDoctor
                     FontWeight = FontWeights.SemiBold,
                     Margin = new Thickness(0, _fixesListPanel.Children.Count > 0 ? 18 : 0, 0, 8)
                 }, "TextPrimary"));
+            List<JournalEntry> journal = History.Journal();
             foreach (var fix in filtered)
             {
-                Border card = BuildFixCard(fix, ExecuteSingleFix);
+                Border card = BuildFixCard(fix, ExecuteSingleFix, History.UndoableApply(fix.Id, journal));
                 card.Tag = fix.Id; // OpenFix finds its card by id
                 _fixesListPanel.Children.Add(card);
             }
@@ -1246,15 +1260,38 @@ namespace WinCrashDoctor
             ApplyPendingFixFocus();
         }
 
+        /// <summary>The recommended fixes still to apply, on every tab (this PC's hardware only when that filter is on).</summary>
+        private List<RegistryFixItem> PendingRecommended(IEnumerable<RegistryFixItem> fixes)
+        {
+            return fixes.Where(f => f.Status == FixStatus.Recommended
+                    && (!_onlyHardwareRelevantFixes || _lastResult == null || _lastResult.Hardware == null || f.IsApplicableTo(_lastResult.Hardware)))
+                .ToList();
+        }
+
+        /// <summary>Check mark and text: a state, not something to click.</summary>
+        private void AddStateText(Panel host, string text, double size)
+        {
+            TextBlock icon = ResFg(Ds.Icon(Glyph.CheckMark, 12), "SuccessFg");
+            icon.VerticalAlignment = VerticalAlignment.Center;
+            icon.Margin = new Thickness(0, 1, 7, 0);
+            host.Children.Add(icon);
+            host.Children.Add(ResFg(new TextBlock { Text = text, FontSize = size, VerticalAlignment = VerticalAlignment.Center }, "TextPrimary"));
+        }
+
         /// <summary>Resting border of a fix card (also restored after the OpenFix highlight).</summary>
         private static string FixCardBorderKey(RegistryFixItem fix)
         {
             return "BorderCard";
         }
 
-        /// <summary>One fix card (title, status, explanation, primary button, technical drawer).</summary>
-        private Border BuildFixCard(RegistryFixItem fix, Action<string, string, object> run)
+        /// <summary>
+        /// One fix card: title, explanation, then its button, or its state once it is on. <paramref name="undo"/> is the
+        /// journal record that brings the former value back (null: Byeblue did not turn it on, no "Undo").
+        /// </summary>
+        private Border BuildFixCard(RegistryFixItem fix, Action<string, string, object> run, JournalEntry undo)
         {
+                // These three can be run again: they keep their button.
+                bool alreadyApplied = (fix.Status == FixStatus.Applied && fix.Id != "hags" && fix.Id != "shader_cache" && fix.Id != "sfc_repair");
                 string stFg = fix.Status == FixStatus.Applied ? "SuccessFg" : fix.Status == FixStatus.Recommended ? "WarnFg" : "TextMuted";
 
                 Border card = ResBorder(ResBg(new Border
@@ -1281,29 +1318,37 @@ namespace WinCrashDoctor
                     Margin = new Thickness(0, 2, 0, 4),
                     TextWrapping = TextWrapping.Wrap
                 }, "TextSecondary"));
-                // Status, then what it applies to: one line of text instead of badges
+                // Status (unless it stands on the right instead of the button), then what it applies to
                 TextBlock meta = ResFg(new TextBlock { FontSize = 12 }, "TextMuted");
-                var status = new Run(Localizer.StatusBadgeText(fix.Status));
-                status.SetResourceReference(TextElement.ForegroundProperty, stFg);
-                meta.Inlines.Add(status);
-                if (!string.IsNullOrEmpty(fix.VendorTag)) meta.Inlines.Add(new Run("  ·  " + fix.VendorTag));
-                left.Children.Add(meta);
+                if (!alreadyApplied) AddMetaRun(meta, Localizer.StatusBadgeText(fix.Status), stFg);
+                AddMetaRun(meta, fix.VendorTag, null);
+                if (meta.Inlines.Count > 0) left.Children.Add(meta);
 
                 Grid.SetColumn(left, 0);
                 mainRow.Children.Add(left);
 
-                // Right Actions (Single Primary Button + Details Chevron)
+                // Right: one button (or the state, with its undo), then the details chevron
                 StackPanel right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
                 string fixId = fix.Id;
-                bool alreadyApplied = (fix.Status == FixStatus.Applied && fix.Id != "hags" && fix.Id != "shader_cache" && fix.Id != "sfc_repair");
 
-                Button btnPrimary = CreateFlatButton(
-                    alreadyApplied ? ("✓ " + Localizer.StatusBadgeText(FixStatus.Applied)) : fix.ApplyBtn,
-                    "BgCard", alreadyApplied ? "TextMuted" : "TextPrimary", "BorderCard",
-                    new Thickness(13, 6, 13, 6), 12.2);
-                btnPrimary.MinWidth = 118;
-                btnPrimary.Click += (s, e) => run(fixId + "_apply", fixId, s);
-                right.Children.Add(btnPrimary);
+                if (alreadyApplied)
+                {
+                    AddStateText(right, Localizer.StatusBadgeText(FixStatus.Applied), 14);
+                    if (undo != null)
+                    {
+                        Button btnUndo = CreateFlatButton(Localizer.S("history.undo"), "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
+                        btnUndo.Margin = new Thickness(16, 0, 0, 0);
+                        btnUndo.Click += async (s, e) => await UndoJournalEntry(undo, s);
+                        right.Children.Add(btnUndo);
+                    }
+                }
+                else
+                {
+                    Button btnPrimary = CreateFlatButton(fix.ApplyBtn, "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
+                    btnPrimary.MinWidth = 118;
+                    btnPrimary.Click += (s, e) => run(fixId + "_apply", fixId, s);
+                    right.Children.Add(btnPrimary);
+                }
 
                 Border drawer = ResBg(new Border
                 {
@@ -1314,14 +1359,16 @@ namespace WinCrashDoctor
                 }, "BgSubtle");
 
                 Button btnMore = CreateFlatButton("", "Clear", "TextSecondary", "Clear", new Thickness(9, 6, 9, 6), 12);
-                btnMore.Content = Chevron(false);
+                TextBlock turning = Chevron(false);
+                bool opened = false;
+                btnMore.Content = turning;
                 btnMore.ToolTip = Localizer.S("main_window.details");
                 btnMore.Margin = new Thickness(6, 0, 0, 0);
                 btnMore.Click += (s, e) =>
                 {
-                    bool show = drawer.Visibility != Visibility.Visible;
-                    drawer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-                    btnMore.Content = Chevron(show);
+                    opened = !opened;
+                    Motion.Expand(drawer, opened);
+                    Motion.Turn(turning, opened ? 180 : 0);
                 };
                 right.Children.Add(btnMore);
 
@@ -1445,23 +1492,25 @@ namespace WinCrashDoctor
                 hdr.Children.Add(chev);
                 sp.Children.Add(hdr);
 
-                StackPanel body = new StackPanel
+                StackPanel texts = new StackPanel();
+                Border body = new Border
                 {
                     Margin = new Thickness(0, 10, 0, 2),
-                    Visibility = openDefault ? Visibility.Visible : Visibility.Collapsed
+                    Visibility = openDefault ? Visibility.Visible : Visibility.Collapsed,
+                    Child = texts
                 };
-                body.Children.Add(MakeKbParagraph(Localizer.S("main_window.symptoms"), k.Symptoms, "TextPrimary"));
-                body.Children.Add(MakeKbParagraph(Localizer.S("main_window.root_cause"), k.Cause, "TextPrimary"));
-                body.Children.Add(MakeKbParagraph(Localizer.S("main_window.how_to_fix"), k.Solution, "TextPrimary"));
+                texts.Children.Add(MakeKbParagraph(Localizer.S("main_window.symptoms"), k.Symptoms, "TextPrimary"));
+                texts.Children.Add(MakeKbParagraph(Localizer.S("main_window.root_cause"), k.Cause, "TextPrimary"));
+                texts.Children.Add(MakeKbParagraph(Localizer.S("main_window.how_to_fix"), k.Solution, "TextPrimary"));
                 sp.Children.Add(body);
 
                 card.Child = sp;
                 System.Windows.Automation.AutomationProperties.SetName(card, title.Text);
                 card.Activated += () =>
                 {
-                    bool show = body.Visibility != Visibility.Visible;
-                    body.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-                    ((RotateTransform)chev.RenderTransform).Angle = show ? 180 : 0;
+                    bool show = card.Expanded != true;
+                    Motion.Expand(body, show);
+                    Motion.Turn(chev, show ? 180 : 0);
                     card.Expanded = show;
                 };
                 _guideListPanel.Children.Add(card);
@@ -1654,9 +1703,7 @@ namespace WinCrashDoctor
             using (IDisposable fixLock = TryBeginFix(sender))
             {
                 if (fixLock == null) return;
-                var pending = _lastResult.Fixes
-                    .Where(f => f.Status == FixStatus.Recommended && (!_onlyHardwareRelevantFixes || f.IsApplicableTo(_lastResult.Hardware)))
-                    .ToList();
+                var pending = PendingRecommended(_lastResult.Fixes);
                 if (pending.Count == 0)
                 {
                     SetToast(Localizer.S("main_window.all_recommended_fixes_are_already_active"), "SuccessFg");

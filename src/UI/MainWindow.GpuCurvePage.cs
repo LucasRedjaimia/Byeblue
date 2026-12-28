@@ -22,6 +22,7 @@ namespace WinCrashDoctor
         private StackPanel _curvePanel;
         private VfCurveChart _curveChart;
         private GpuCurveInfo _curveInfo;
+        private readonly Dictionary<string, Button> _curveTabs = new Dictionary<string, Button>();
         private string _curveSelected;              // profile id shown ("Live", "Startup", "Profile1"…)
         private bool _curveLoading;
 
@@ -113,6 +114,7 @@ namespace WinCrashDoctor
             // ---- Which curve: the applied one, then each saved profile ("applied" badge on those matching it)
             var pills = new WrapPanel { Margin = new Thickness(0, 4, 0, 4) };
             pills.Children.Add(ResFg(new TextBlock { Text = Localizer.S("gpu_curve.show"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 10, 6) }, "TextSecondary"));
+            _curveTabs.Clear();
             var ids = new List<string>();
             if (info.Live != null) ids.Add("Live");
             ids.AddRange(info.Profiles.Select(p => p.Id));
@@ -126,7 +128,17 @@ namespace WinCrashDoctor
                 var b = CreateFlatButton(label, "BgCard", "TextSecondary", "BorderCard", new Thickness(12, 5, 12, 5), 12);
                 b.Margin = new Thickness(0, 0, 6, 6);
                 StyleTogglePill(b, id == curve.Id);
-                b.Click += (s, e) => { _curveSelected = pid; RenderGpuCurve(); };
+                string shownId = curve.Id;
+                b.Click += (s, e) =>
+                {
+                    if (pid == shownId) return;
+                    _curveSelected = pid;
+                    RenderGpuCurve();
+                    _curvePanel.UpdateLayout(); // new buttons: they need their place before the line can slide between them
+                    Button was, chosen;
+                    if (_curveTabs.TryGetValue(shownId, out was) && _curveTabs.TryGetValue(pid, out chosen)) Motion.SlideTabMark(was, chosen);
+                };
+                _curveTabs[id] = b;
                 pills.Children.Add(b);
             }
             _curvePanel.Children.Add(pills);

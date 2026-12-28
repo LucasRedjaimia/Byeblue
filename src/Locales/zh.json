@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF 已启用筛选（{0}）：{1} 项针对你硬件的修复（{2} 项已隐藏）。",
   "main_window.show_all": "显示全部（{0}）",
   "main_window.showing_all_fix_es_across_all": "ℹ️ 正在显示所有平台（AMD、Intel、NVIDIA）的全部 {0} 项修复。",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF 按我的硬件筛选（{0}）",
   "main_window.apply_recommended_2": "⚡ 应用推荐项（{0}）",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF 针对性指南（{0}）：{1} 篇适用于你硬件的文章（{2} 篇已隐藏）。",
   "main_window.universal_guide_article_s_across_all": "ℹ️ 通用指南：涵盖所有架构的 {0} 篇文章。",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "使用 6 到 12 个月后，Thunderbolt 固件可能导致 USB-C、充电、扩展坞和 HDMI 失灵，或使电脑在 Windows 启动前卡死。Lenovo 将此更新列为关键更新。",
   "known_issues.thinkpad_thunderbolt.fix": "请用 Lenovo Vantage 先安装 Thunderbolt 驱动程序，再安装 Thunderbolt 固件。即使目前一切正常，也请安装。",
   "known_issues.intel_xe_async_compute.title": "Intel 第 11 代笔记本：游戏中图形卡死",
-  "known_issues.intel_xe_async_compute.what": "核显的一个缺陷可能使其在高负载游戏和跑分中卡死。据 Intel 称，从下方版本起，驱动程序可以规避此问题。"
+  "known_issues.intel_xe_async_compute.what": "核显的一个缺陷可能使其在高负载游戏和跑分中卡死。据 Intel 称，从下方版本起，驱动程序可以规避此问题。",
+  "crashes.times": "{0} 次",
+  "crashes.stopped_responding": "停止响应",
+  "main_window.my_hardware_only": "仅我的硬件"
 }

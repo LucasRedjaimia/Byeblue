@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Aktywny filtr ({0}): poprawki dopasowane do twojego sprzętu: {1} (ukryte: {2}).",
   "main_window.show_all": "Pokaż wszystko ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Pokazuję wszystkie poprawki ({0}) dla wszystkich platform (AMD, Intel, NVIDIA).",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Filtruj wg mojego sprzętu ({0})",
   "main_window.apply_recommended_2": "⚡ Zastosuj zalecane ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Przewodnik dopasowany ({0}): artykuły dla twojego sprzętu: {1} (ukryte: {2}).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Przewodnik uniwersalny: artykuły dla wszystkich architektur: {0}.",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "Po 6-12 miesiącach oprogramowanie układowe Thunderbolt może spowodować awarię USB-C, ładowania, stacji dokujących i HDMI albo zawiesić komputer przed startem Windows. Lenovo uznaje tę aktualizację za krytyczną.",
   "known_issues.thinkpad_thunderbolt.fix": "W Lenovo Vantage zainstaluj najpierw sterownik Thunderbolt, a potem oprogramowanie układowe Thunderbolt. Zrób to, nawet jeśli wszystko jeszcze działa.",
   "known_issues.intel_xe_async_compute.title": "Laptopy z Intel 11. generacji: zawieszenie grafiki w grach",
-  "known_issues.intel_xe_async_compute.what": "Wada zintegrowanej grafiki może ją zawiesić w wymagających grach i testach. Według Intela sterowniki mogą tego uniknąć od wersji podanej poniżej."
+  "known_issues.intel_xe_async_compute.what": "Wada zintegrowanej grafiki może ją zawiesić w wymagających grach i testach. Według Intela sterowniki mogą tego uniknąć od wersji podanej poniżej.",
+  "crashes.times": "one: {0} raz | few: {0} razy | many: {0} razy | other: {0} razy",
+  "crashes.stopped_responding": "Przestał odpowiadać",
+  "main_window.my_hardware_only": "Tylko mój sprzęt"
 }

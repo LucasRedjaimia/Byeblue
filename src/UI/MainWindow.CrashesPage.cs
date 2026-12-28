@@ -23,6 +23,7 @@ namespace WinCrashDoctor
         private Grid _crashListView;
         private StackPanel _crashListPanel;
         private Border _crashDrawer;
+        private Border _crashMark;
         private ColumnDefinition _crashDrawerColumn;
         private StackPanel _crashFilterBar;
 
@@ -134,13 +135,16 @@ namespace WinCrashDoctor
 
         private void SwitchCrashSubTab(bool guide)
         {
+            bool changed = _crashGuideActive != guide;
             _crashGuideActive = guide;
             _crashFilterBar.Visibility = guide ? Visibility.Collapsed : Visibility.Visible;
             _crashListView.Visibility = guide ? Visibility.Collapsed : Visibility.Visible;
             _svGuide.Visibility = guide ? Visibility.Visible : Visibility.Collapsed;
             StyleTogglePill(_btnCrashSubList, !guide);
             StyleTogglePill(_btnCrashSubGuide, guide);
-            if (guide) AnimatePageIn(_svGuide); else AnimatePageIn(_crashListView);
+            if (!changed) return;
+            if (guide) SwapPanels(_crashListView, _svGuide, _btnCrashSubList, _btnCrashSubGuide);
+            else SwapPanels(_svGuide, _crashListView, _btnCrashSubGuide, _btnCrashSubList);
         }
 
         private void RefreshCrashesLabels()
@@ -207,16 +211,20 @@ namespace WinCrashDoctor
             if (_selectedCrashKey == null || !list.Any(c => c.Key == _selectedCrashKey))
                 _selectedCrashKey = list[0].Key;
 
-            foreach (var c in list.Take(150))
-                _crashListPanel.Children.Add(BuildCrashRow(c));
+            // Crashes that read the same share one row, at the place of the latest one
+            foreach (var g in list.GroupBy(c => c.GroupKey).Take(150))
+                _crashListPanel.Children.Add(BuildCrashRow(g.OrderByDescending(c => c.Time).ToList()));
 
             var selected = list.FirstOrDefault(c => c.Key == _selectedCrashKey);
             if (selected != null) ShowCrashDrawer(selected);
         }
 
-        private UIElement BuildCrashRow(CrashEntry c)
+        /// <summary>One row for the crashes that read the same, latest first.</summary>
+        private UIElement BuildCrashRow(List<CrashEntry> same)
         {
-            bool selected = c.Key == _selectedCrashKey;
+            CrashEntry c = same[0];
+            bool selected = same.Any(x => x.Key == _selectedCrashKey);
+            string count = same.Count > 1 ? Localizer.P("crashes.times", same.Count) : "";
             string bg, fg;
             CategoryColors(c.Category, out bg, out fg);
 
@@ -227,29 +235,23 @@ namespace WinCrashDoctor
             row.Children.Add(MakeIconTile(CategoryGlyph(c.Category), bg, fg));
 
             StackPanel t = new StackPanel { Margin = new Thickness(12, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-            StackPanel line1 = new StackPanel { Orientation = Orientation.Horizontal };
-            line1.Children.Add(ResFg(new TextBlock { Text = Localizer.CategoryName(c.Category), FontSize = 12, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }, fg));
-            if (_newCrashKeys.Contains(c.Key))
-            {
-                Border nw = MakePill(Localizer.S("crashes.new"), "DangerSoftBg", "DangerFg");
-                nw.Padding = new Thickness(6, 0, 6, 1);
-                nw.Margin = new Thickness(0, 0, 6, 0);
-                line1.Children.Add(nw);
-            }
-            if (c.Dump != null)
-            {
-                Border dmp = MakePill(".dmp", "BgSubtle", "TextSecondary");
-                dmp.Padding = new Thickness(6, 0, 6, 1);
-                line1.Children.Add(dmp);
-            }
-            t.Children.Add(line1);
-            t.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextPrimary"));
-            if (!string.IsNullOrEmpty(c.TechLine))
-                t.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
+            t.Children.Add(ResFg(new TextBlock { Text = c.ShortTitle, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }, "TextPrimary"));
+
+            // One line under the title: new, kind of crash (an application crash shows its program instead), detail, dump
+            string category = Localizer.CategoryName(c.Category);
+            TextBlock line2 = ResFg(new TextBlock { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted");
+            if (same.Any(x => _newCrashKeys.Contains(x.Key))) AddMetaRun(line2, Localizer.S("crashes.new"), "DangerFg");
+            if (c.Category != CrashCategory.AppCrash && c.ShortTitle != category) AddMetaRun(line2, category, fg);
+            AddMetaRun(line2, c.ShortDetail, null);
+            if (same.Any(x => x.Dump != null)) AddMetaRun(line2, ".dmp", null);
+            t.Children.Add(line2);
             Grid.SetColumn(t, 1);
             row.Children.Add(t);
 
-            TextBlock when = ResFg(new TextBlock { Text = c.Time.ToString("dd/MM HH:mm"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, "TextMuted");
+            StackPanel when = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            when.Children.Add(ResFg(new TextBlock { Text = c.Time.ToString("dd/MM HH:mm"), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right }, "TextMuted"));
+            if (count.Length > 0)
+                when.Children.Add(ResFg(new TextBlock { Text = count, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 2, 0, 0) }, "TextPrimary"));
             Grid.SetColumn(when, 2);
             row.Children.Add(when);
 
@@ -268,7 +270,8 @@ namespace WinCrashDoctor
                 wrap.SetResourceReference(Border.BackgroundProperty, "AccentSoftBg");
                 wrap.BorderBrush = Brushes.Transparent;
                 // Accent mark on the left, like a selected row in Windows 11
-                row.Children.Add(ResBg(new Border { Width = 3, Height = 16, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-13, 0, 0, 0) }, "Accent"));
+                _crashMark = ResBg(new Border { Width = 3, Height = 16, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-13, 0, 0, 0) }, "Accent");
+                row.Children.Add(_crashMark);
             }
             else
             {
@@ -277,19 +280,42 @@ namespace WinCrashDoctor
                 wrap.MouseEnter += (s, e) => wrap.SetResourceReference(Border.BackgroundProperty, "HoverOverlay");
                 wrap.MouseLeave += (s, e) => wrap.Background = Brushes.Transparent;
             }
-            string key = c.Key;
+            // The row answers for the open crash of the group, else for its latest one
+            string key = selected ? _selectedCrashKey : c.Key;
             wrap.Tag = key;
             wrap.Activated += () => SelectCrash(key);
-            System.Windows.Automation.AutomationProperties.SetName(wrap, Localizer.CategoryName(c.Category) + " — " + c.Title + " — " + c.Time.ToString("g", Localizer.Culture));
+            System.Windows.Automation.AutomationProperties.SetName(wrap, category + " — " + c.ShortTitle + " — " + c.ShortDetail
+                + " — " + c.Time.ToString("g", Localizer.Culture) + (count.Length > 0 ? " — " + count : ""));
             return wrap;
+        }
+
+        /// <summary>Adds one part to a line of small text, after a " · " when it is not the first.</summary>
+        private static void AddMetaRun(TextBlock line, string text, string fgKey)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            if (line.Inlines.Count > 0) line.Inlines.Add(new System.Windows.Documents.Run("  ·  "));
+            var run = new System.Windows.Documents.Run(text);
+            if (fgKey != null) run.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, fgKey);
+            line.Inlines.Add(run);
         }
 
         private void SelectCrash(string key)
         {
             // The list is rebuilt: give the keyboard focus back to the chosen row.
             bool hadFocus = _crashListPanel != null && _crashListPanel.IsKeyboardFocusWithin;
+            bool another = _selectedCrashKey != key;
+            Border oldMark = _crashMark;
+            double? oldY = another && oldMark != null && oldMark.IsVisible ? oldMark.TranslatePoint(new Point(0, 0), _crashListPanel).Y : (double?)null;
             _selectedCrashKey = key;
             RenderCrashList();
+            if (another && IsVisible)
+            {
+                // The accent mark slides to the chosen row, and the panel's text comes in softly
+                _crashListPanel.UpdateLayout();
+                if (oldY.HasValue && _crashMark != null && _crashMark != oldMark && _crashMark.IsVisible)
+                    Motion.SlideMark(_crashMark, 0, oldY.Value - _crashMark.TranslatePoint(new Point(0, 0), _crashListPanel).Y);
+                Motion.Enter(_crashDrawer.Child as FrameworkElement, 24, 0);
+            }
             if (!hadFocus) return;
             foreach (object child in _crashListPanel.Children)
             {
@@ -336,6 +362,36 @@ namespace WinCrashDoctor
         }
 
         // ==================== DETAIL PANEL ====================
+        private ComboBox _cbOccurrence;
+
+        /// <summary>"4 times" and the dates: the list has one row for them, each crash is opened from here.</summary>
+        private UIElement BuildOccurrencePicker(CrashEntry open, List<CrashEntry> same)
+        {
+            string count = Localizer.P("crashes.times", same.Count);
+            StackPanel line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            line.Children.Add(ResFg(new TextBlock { Text = count, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }, "TextPrimary"));
+            ComboBox cb = new ComboBox { MinWidth = 170 };
+            foreach (var x in same) cb.Items.Add(x.Time.ToString("g", Localizer.Culture));
+            cb.SelectedIndex = same.FindIndex(x => x.Key == open.Key);
+            System.Windows.Automation.AutomationProperties.SetName(cb, open.ShortTitle + " — " + count);
+            cb.SelectionChanged += (s, e) =>
+            {
+                if (cb.SelectedIndex < 0) return;
+                string key = same[cb.SelectedIndex].Key;
+                bool hadFocus = cb.IsKeyboardFocusWithin;
+                // The panel is rebuilt: let the drop-down close first, then give the focus back to the new one.
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (_cbOccurrence != cb) return;
+                    SelectCrash(key);
+                    if (hadFocus && _cbOccurrence != null) _cbOccurrence.Focus();
+                }));
+            };
+            _cbOccurrence = cb;
+            line.Children.Add(cb);
+            return line;
+        }
+
         private TextBox _drawerAiOutput;
         private Button _btnDrawerAi;
 
@@ -380,10 +436,15 @@ namespace WinCrashDoctor
             top.Children.Add(close);
             p.Children.Add(top);
 
-            p.Children.Add(ResFg(new TextBlock { Text = c.Title, FontSize = 18, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 4) }, "TextPrimary"));
-            if (c.TechLine.Length > 0)
-                p.Children.Add(ResFg(new TextBlock { Text = c.TechLine, FontSize = 12, TextWrapping = TextWrapping.Wrap }, "TextMuted"));
-            p.Children.Add(ResFg(new TextBlock { Text = c.Time.ToString("f", Localizer.Culture), FontSize = 12, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
+            p.Children.Add(ResFg(new TextBlock { Text = c.ShortTitle, FontSize = 18, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 4) }, "TextPrimary"));
+            if (c.ShortDetail.Length > 0)
+                p.Children.Add(ResFg(new TextBlock { Text = c.ShortDetail, FontSize = 12, TextWrapping = TextWrapping.Wrap }, "TextMuted"));
+            var same = FilteredCrashes().Where(x => x.GroupKey == c.GroupKey).OrderByDescending(x => x.Time).ToList();
+            _cbOccurrence = null;
+            if (same.Count > 1 && same.Any(x => x.Key == c.Key))
+                p.Children.Add(BuildOccurrencePicker(c, same));
+            else
+                p.Children.Add(ResFg(new TextBlock { Text = c.Time.ToString("f", Localizer.Culture), FontSize = 12, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
 
             // Plain explanation
             string plain = CrashCatalog.PlainExplanation(c);

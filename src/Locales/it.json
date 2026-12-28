@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Filtro attivo ({0}): {1} correzione/i per il vostro hardware ({2} nascoste).",
   "main_window.show_all": "Mostra tutto ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Mostra tutte le {0} correzioni (tutti i produttori).",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Filtra per il mio hardware ({0})",
   "main_window.apply_recommended_2": "⚡ Applica consigliati ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Guida personalizzata ({0}): {1} articolo/i per il vostro hardware ({2} nascosti).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Guida universale: {0} articoli (tutte le architetture).",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "Dopo 6-12 mesi, il firmware Thunderbolt può mettere fuori uso USB-C, ricarica, dock e HDMI, o bloccare il PC prima dell'avvio di Windows. Lenovo definisce critico l'aggiornamento.",
   "known_issues.thinkpad_thunderbolt.fix": "Con Lenovo Vantage, installa prima il driver Thunderbolt, poi il firmware Thunderbolt. Fallo anche se tutto funziona ancora.",
   "known_issues.intel_xe_async_compute.title": "Portatili Intel 11ª gen: blocco grafico nei giochi",
-  "known_issues.intel_xe_async_compute.what": "Un difetto della grafica integrata può bloccarla nei giochi e nei test impegnativi. Secondo Intel, i suoi driver possono evitarlo a partire dalla versione indicata sotto."
+  "known_issues.intel_xe_async_compute.what": "Un difetto della grafica integrata può bloccarla nei giochi e nei test impegnativi. Secondo Intel, i suoi driver possono evitarlo a partire dalla versione indicata sotto.",
+  "crashes.times": "one: {0} volta | other: {0} volte",
+  "crashes.stopped_responding": "Non rispondeva più",
+  "main_window.my_hardware_only": "Solo il mio hardware"
 }

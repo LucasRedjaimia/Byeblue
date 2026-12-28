@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Actief filter ({0}): oplossingen afgestemd op je hardware: {1} ({2} verborgen).",
   "main_window.show_all": "Alles tonen ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Alle oplossingen voor alle platforms (AMD, Intel, NVIDIA) worden getoond: {0}.",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Filteren op mijn hardware ({0})",
   "main_window.apply_recommended_2": "⚡ Aanbevolen toepassen ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Gerichte gids ({0}): artikelen voor je hardware: {1} ({2} verborgen).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Universele gids: artikelen voor alle architecturen: {0}.",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "Na 6 tot 12 maanden kan de Thunderbolt-firmware USB-C, opladen, dockingstations en HDMI laten uitvallen, of de pc laten vastlopen voordat Windows start. Lenovo noemt de update kritiek.",
   "known_issues.thinkpad_thunderbolt.fix": "Installeer met Lenovo Vantage eerst het Thunderbolt-stuurprogramma en daarna de Thunderbolt-firmware. Doe dit ook als alles nog werkt.",
   "known_issues.intel_xe_async_compute.title": "Laptops met Intel 11e generatie: beeld loopt vast in games",
-  "known_issues.intel_xe_async_compute.what": "Door een defect kunnen de geïntegreerde graphics vastlopen in zware games en benchmarks. Volgens Intel kunnen de stuurprogramma's dit vermijden vanaf de versie hieronder."
+  "known_issues.intel_xe_async_compute.what": "Door een defect kunnen de geïntegreerde graphics vastlopen in zware games en benchmarks. Volgens Intel kunnen de stuurprogramma's dit vermijden vanaf de versie hieronder.",
+  "crashes.times": "one: {0} keer | other: {0} keer",
+  "crashes.stopped_responding": "Reageerde niet meer",
+  "main_window.my_hardware_only": "Alleen mijn hardware"
 }

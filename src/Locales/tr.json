@@ -676,7 +676,6 @@
   "main_window.active_filter_fix_es_tailored_for": "\uD83C\uDFAF Etkin filtre ({0}): donanımınıza uygun {1} düzeltme ({2} gizli).",
   "main_window.show_all": "Tümünü göster ({0})",
   "main_window.showing_all_fix_es_across_all": "ℹ️ Tüm platformlardaki (AMD, Intel, NVIDIA) {0} düzeltmenin tümü gösteriliyor.",
-  "main_window.filter_by_my_hardware": "\uD83C\uDFAF Donanımıma göre filtrele ({0})",
   "main_window.apply_recommended_2": "⚡ Önerilenleri uygula ({0})",
   "main_window.targeted_guide_article_s_for_your": "\uD83C\uDFAF Hedefli Rehber ({0}): donanımınız için {1} makale ({2} gizli).",
   "main_window.universal_guide_article_s_across_all": "ℹ️ Genel Rehber: tüm mimarilerde {0} makale.",
@@ -1366,5 +1365,8 @@
   "known_issues.thinkpad_thunderbolt.what": "6 ila 12 ay sonra Thunderbolt donanım yazılımı USB-C'nin, şarjın, bağlantı istasyonlarının ve HDMI'nin bozulmasına ya da PC'nin Windows başlamadan donmasına yol açabilir. Lenovo bu güncellemeyi kritik olarak nitelendiriyor.",
   "known_issues.thinkpad_thunderbolt.fix": "Lenovo Vantage ile önce Thunderbolt sürücüsünü, sonra Thunderbolt donanım yazılımını kurun. Her şey hâlâ çalışıyor olsa bile bunu yapın.",
   "known_issues.intel_xe_async_compute.title": "Intel 11. nesil dizüstüler: oyunlarda grafik donması",
-  "known_issues.intel_xe_async_compute.what": "Tümleşik grafikteki bir kusur, ağır oyunlarda ve testlerde donmaya yol açabilir. Intel'e göre sürücüler, aşağıdaki sürümden itibaren bunu önleyebilir."
+  "known_issues.intel_xe_async_compute.what": "Tümleşik grafikteki bir kusur, ağır oyunlarda ve testlerde donmaya yol açabilir. Intel'e göre sürücüler, aşağıdaki sürümden itibaren bunu önleyebilir.",
+  "crashes.times": "one: {0} kez | other: {0} kez",
+  "crashes.stopped_responding": "Yanıt vermeyi durdurdu",
+  "main_window.my_hardware_only": "Yalnızca donanımım"
 }

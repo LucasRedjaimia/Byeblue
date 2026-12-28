@@ -297,6 +297,10 @@ namespace WinCrashDoctor
                     var fsv = FindScrollParent(_fixesListPanel);
                     if (fsv != null) { fsv.UpdateLayout(); fsv.ScrollToEnd(); }
                     break;
+                case "crashes-same": // a crash that happened several times, if this PC has one
+                    var several = FilteredCrashes().GroupBy(c => c.GroupKey).FirstOrDefault(x => x.Count() > 1);
+                    if (several != null) SelectCrash(several.First().Key);
+                    break;
                 case "crash-drawer-bottom":
                     var g = _crashDrawer.Child as Grid;
                     var sv = g != null ? g.Children.OfType<ScrollViewer>().FirstOrDefault() : null;
@@ -313,6 +317,7 @@ namespace WinCrashDoctor
 
         private void SwitchToolsSubTab(int sub)
         {
+            int previous = _toolsSubTab;
             _toolsSubTab = sub;
             if (_svWinTools != null) _svWinTools.Visibility = sub == 0 ? Visibility.Visible : Visibility.Collapsed;
             _reportSubPanel.Visibility = sub == 1 ? Visibility.Visible : Visibility.Collapsed;
@@ -321,7 +326,9 @@ namespace WinCrashDoctor
             StyleTogglePill(_btnToolsSubReport, sub == 1);
             if (_btnToolsSubHistory != null) StyleTogglePill(_btnToolsSubHistory, sub == 2);
             if (sub == 2) { RenderHistoryTrend(); RenderJournal(); }
-            AnimatePageIn(sub == 0 ? (FrameworkElement)_svWinTools : sub == 1 ? (FrameworkElement)_reportSubPanel : _svHistory);
+            FrameworkElement[] views = { _svWinTools, _reportSubPanel, _svHistory };
+            Button[] tabs = { _btnToolsSubWindows, _btnToolsSubReport, _btnToolsSubHistory };
+            SwapPanels(views[previous], views[sub], tabs[previous], tabs[sub]);
         }
 
         private void RefreshToolsSubLabels()
