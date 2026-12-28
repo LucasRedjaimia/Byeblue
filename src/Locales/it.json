@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "Gestione partizioni GPT/MBR, lettere di unità e volumi NVMe/SATA.",
   "win_tools.sfc_dism_integrity_console": "Console di ripristino SFC / DISM",
   "win_tools.opens_an_elevated_console_executing_sfc": "Apre una console Amministratore per riparare file di sistema corrotti.",
-  "win_tools.launch": "Apri",
   "charts.today": "Oggi",
   "charts.no_crash": "Nessun crash",
   "charts.windows_index": "Indice Windows: ",

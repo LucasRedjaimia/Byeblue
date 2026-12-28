@@ -18,7 +18,7 @@ namespace WinCrashDoctor
         private TextBlock[] _lblWinToolCatHeaders = new TextBlock[4];
         private TextBlock[] _lblWinToolItemTitles = new TextBlock[9];
         private TextBlock[] _lblWinToolItemDescs = new TextBlock[9];
-        private Button[] _btnWinToolLaunch = new Button[9];
+        private readonly ClickableCard[] _winToolCards = new ClickableCard[9];
 
         private readonly string[] _toolExes = new[]
         {
@@ -98,19 +98,19 @@ namespace WinCrashDoctor
                 {
                     int toolIdx = toolsInThisCat[t];
 
-                    Border itemBd = ResBorder(ResBg(new Border
+                    // The whole card opens the tool
+                    ClickableCard itemBd = ResBorder(ResBg(new ClickableCard
                     {
                         CornerRadius = new CornerRadius(4),
                         BorderThickness = new Thickness(1),
-                        Padding = new Thickness(16, 12, 14, 12),
                         Margin = new Thickness((t % 2 == 0) ? 0 : 2, 0, (t % 2 == 0) ? 2 : 0, 4)
                     }, "BgCard"), "BorderCard");
 
-                    Grid itemGrid = new Grid();
+                    Grid itemGrid = new Grid { Margin = new Thickness(16, 12, 16, 12) };
                     itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                     itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-                    StackPanel itemText = new StackPanel { Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+                    StackPanel itemText = new StackPanel { Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center };
                     _lblWinToolItemTitles[toolIdx] = ResFg(new TextBlock { FontSize = 14 }, "TextPrimary");
                     _lblWinToolItemDescs[toolIdx] = ResFg(new TextBlock { FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextSecondary");
                     itemText.Children.Add(_lblWinToolItemTitles[toolIdx]);
@@ -118,14 +118,18 @@ namespace WinCrashDoctor
                     Grid.SetColumn(itemText, 0);
                     itemGrid.Children.Add(itemText);
 
-                    Button btnLaunch = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(12, 6, 12, 6), 11.5);
-                    btnLaunch.VerticalAlignment = VerticalAlignment.Center;
-                    btnLaunch.Click += (s, e) => ExecuteWindowsTool(toolIdx);
-                    _btnWinToolLaunch[toolIdx] = btnLaunch;
-                    Grid.SetColumn(btnLaunch, 1);
-                    itemGrid.Children.Add(btnLaunch);
+                    // What the click does: opens another window, or asks for administrator rights first
+                    TextBlock opens = ResFg(Ds.Icon(_toolExes[toolIdx] == "sfc_admin" ? Glyph.Shield : Glyph.OpenInNew, 14), "TextSecondary");
+                    opens.VerticalAlignment = VerticalAlignment.Center;
+                    Grid.SetColumn(opens, 1);
+                    itemGrid.Children.Add(opens);
 
-                    itemBd.Child = itemGrid;
+                    Border hover = ResBg(new Border { CornerRadius = new CornerRadius(3), Opacity = 0, IsHitTestVisible = false }, "HoverOverlay");
+                    itemBd.MouseEnter += (s, e) => Motion.Hover(hover, true);
+                    itemBd.MouseLeave += (s, e) => Motion.Hover(hover, false);
+                    itemBd.Activated += () => ExecuteWindowsTool(toolIdx);
+                    itemBd.Child = new Grid { Children = { hover, itemGrid } };
+                    _winToolCards[toolIdx] = itemBd;
                     catGrid.Children.Add(itemBd);
                 }
 
@@ -230,13 +234,6 @@ namespace WinCrashDoctor
             // 8: SFC & DISM Console
             _lblWinToolItemTitles[8].Text = Localizer.S("win_tools.sfc_dism_integrity_console");
             _lblWinToolItemDescs[8].Text = Localizer.S("win_tools.opens_an_elevated_console_executing_sfc");
-
-            string openBtnText = Localizer.S("win_tools.launch");
-            for (int i = 0; i < _btnWinToolLaunch.Length; i++)
-            {
-                if (_btnWinToolLaunch[i] != null)
-                    _btnWinToolLaunch[i].Content = openBtnText;
-            }
         }
     }
 }

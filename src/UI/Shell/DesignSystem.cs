@@ -208,11 +208,28 @@ namespace WinCrashDoctor
             if (a != null) a();
         }
 
+        private bool _pressed;
+
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+        {
+            base.OnMouseLeftButtonDown(e);
+            // The second click of a double-click only counts for a card that opens and closes.
+            _pressed = e.ClickCount == 1 || Expanded.HasValue;
+        }
+
+        protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _pressed = false;
+        }
+
         protected override void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonUp(e);
+            bool pressed = _pressed; // like a button: pressed here, not only released here
+            _pressed = false;
             // A button inside the card handles its own click.
-            if (e.Handled || e.OriginalSource is System.Windows.Controls.Primitives.ButtonBase) return;
+            if (!pressed || e.Handled || e.OriginalSource is System.Windows.Controls.Primitives.ButtonBase) return;
             Activate();
         }
 

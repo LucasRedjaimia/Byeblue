@@ -64,12 +64,12 @@ namespace WinCrashDoctor
             }
             // Windows 11 palette: neutral greys, translucent layers over the acrylic window, one accent.
             // BgShell is the solid window colour when Windows gives no transparency; ToastBg is for opaque flyouts.
-            // Like the Windows Settings, every layer lets the window material through: pages, then cards. Veil (see below) is
-            // as thin as readable text allows over the brightest desktop; the contrast self-test checks it.
+            // The menu shows the window material, under a veil (see below) as thin as readable text allows over the brightest
+            // desktop. BgLayer, behind the pages, keeps only a tint of it: that is where people read. The self-test checks both.
             if (dark)
             {
                 r["BgShell"]       = Hex("#202020");
-                r["BgLayer"]       = Hex("#03FFFFFF");
+                r["BgLayer"]       = Hex("#B8262626");
                 r["BgCard"]        = Hex("#0DFFFFFF");
                 r["BgSubtle"]      = Hex("#0FFFFFFF");
                 r["BgInput"]       = Hex("#0FFFFFFF");
@@ -100,7 +100,7 @@ namespace WinCrashDoctor
             else
             {
                 r["BgShell"]       = Hex("#F3F3F3");
-                r["BgLayer"]       = Hex("#33FFFFFF");
+                r["BgLayer"]       = Hex("#B8F9F9F9");
                 r["BgCard"]        = Hex("#80FFFFFF");
                 r["BgSubtle"]      = Hex("#0A000000");
                 r["BgInput"]       = Hex("#B3FFFFFF");

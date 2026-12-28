@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "파티션 구성(GPT/MBR), 드라이브 문자, 할당되지 않은 공간, NVMe/SATA 상태.",
   "win_tools.sfc_dism_integrity_console": "SFC / DISM 무결성 콘솔",
   "win_tools.opens_an_elevated_console_executing_sfc": "'sfc /scannow'와 DISM 이미지 복구를 실행하는 관리자 콘솔을 열어요.",
-  "win_tools.launch": "실행",
   "charts.today": "오늘",
   "charts.no_crash": "크래시 없음",
   "charts.windows_index": "Windows 지수: ",

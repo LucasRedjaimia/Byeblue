@@ -183,18 +183,33 @@ namespace WinCrashDoctor
                 var vtip = vc != null ? vc.ToolTip as ToolTip : null;
                 bool ok = vc != null && vtip != null && vc.ActualWidth > 0 && vc.Count > 10;
                 string gap = "";
-                if (ok)
+                bool vDisturbed = ok;
+                for (int attempt = 0; attempt < 3 && vDisturbed; attempt++) // same reason as for the stability chart
                 {
+                    Activate();
+                    await Settle();
+                    bool left = !IsActive;
+                    EventHandler note = (s, e) => left = true;
+                    Deactivated += note;
+                    LocationChanged += note;
                     vc.SetHover(vc.Count - 20);
                     vtip.IsOpen = true;
                     await Settle();
-                    Point pt = vc.PointToScreen(vc.HoverPoint);
-                    Point top = vtip.PointToScreen(new Point(vtip.ActualWidth / 2, 0));
-                    gap = (top.X - pt.X).ToString("0.#") + " px";
-                    ok = vtip.IsOpen && Math.Abs(top.X - pt.X) <= 2 && !string.IsNullOrEmpty(AutomationProperties.GetName(vc));
+                    ok = vtip.IsOpen && PresentationSource.FromVisual(vtip) != null;
+                    gap = "fermée";
+                    if (ok)
+                    {
+                        double off = vtip.PointToScreen(new Point(vtip.ActualWidth / 2, 0)).X - vc.PointToScreen(vc.HoverPoint).X;
+                        gap = off.ToString("0.#") + " px";
+                        ok = Math.Abs(off) <= 2 && !string.IsNullOrEmpty(AutomationProperties.GetName(vc));
+                    }
                     vtip.IsOpen = false;
+                    Deactivated -= note;
+                    LocationChanged -= note;
+                    vDisturbed = left && !ok;
                 }
-                expect("Courbe GPU : onglet ouvert, graphe nommé, infobulle sur le point survolé (" + gap + ")", ok);
+                if (vDisturbed) sb.AppendLine("[SKIP] Courbe GPU : fenêtre déplacée ou quittée pendant les trois mesures de l'infobulle");
+                else expect("Courbe GPU : onglet ouvert, graphe nommé, infobulle sur le point survolé (" + gap + ")", ok);
                 SwitchHealthSubTab(0);
             }
             else sb.AppendLine("[SKIP] Courbe GPU : pas de MSI Afterburner avec une carte NVIDIA sur ce PC");
@@ -244,6 +259,8 @@ namespace WinCrashDoctor
                 }
                 CheckPair("AccentText", "AccentSoftBg", low);
                 CheckPair("OnAccent", "Accent", low);
+                int menu = Spread(AcrylicSeen()), content = Spread(AcrylicSeen().Select(c => Over(((SolidColorBrush)Resources["BgLayer"]).Color, c)));
+                expect("Transparence " + mode + " : le contenu change bien moins que le menu selon le fond (" + content + " / " + menu + ")", content > 0 && content * 3 <= menu);
                 expect("Contraste " + mode + " ≥ 4,5:1 (texte, statuts, boutons)" + (low.Count > 0 ? " : " + string.Join(", ", low) : ""), low.Count == 0);
             }
             ThemeManager.ApplyTheme(this, keep);
@@ -439,6 +456,20 @@ namespace WinCrashDoctor
             expect("Menu replié puis rouvert : largeur progressive (" + between.ToString("0") + " px), puis exacte (" + there.ToString("0") + " / " + _sidebar.ActualWidth.ToString("0") + ")",
                 (!moves || (between > SidebarCollapsedWidth && between < SidebarExpandedWidth)) && Math.Abs(there - wantThere) < 1 && Math.Abs(_sidebar.ActualWidth - wantBack) < 1);
 
+            // ---- Tools: the whole card opens the tool (nothing is launched here)
+            expect("Outils : 9 cartes cliquables, nommées, sans bouton à l'intérieur", _winToolCards.All(c => c != null && c.Focusable
+                && UIElementAutomationPeer.CreatePeerForElement(c).GetPattern(PatternInterface.Invoke) != null
+                && UIElementAutomationPeer.CreatePeerForElement(c).GetName().Length > 10 && FindButton(c, b => true) == null));
+            int activations = 0;
+            var testCard = new ClickableCard();
+            testCard.Activated += () => activations++;
+            Action<RoutedEvent> mouse = ev => testCard.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = ev });
+            mouse(UIElement.MouseLeftButtonUpEvent);
+            int released = activations;
+            mouse(UIElement.MouseLeftButtonDownEvent);
+            mouse(UIElement.MouseLeftButtonUpEvent);
+            expect("Carte : s'ouvre au clic, pas quand la souris est seulement relâchée dessus", released == 0 && activations == 1);
+
             // ---- Knowledge-base cards: expandable for UI Automation
             RenderKnowledgeBase();
             var kb = _guideListPanel.Children.OfType<ClickableCard>().ToList();
@@ -511,6 +542,15 @@ namespace WinCrashDoctor
             return null;
         }
 
+        private static List<Color> AcrylicSeen()
+        {
+            Color veil = ThemeManager.Veil(ThemeManager.IsDark).Color;
+            string[] measured = ThemeManager.IsDark
+                ? new[] { "#929285", "#999605", "#07B304", "#06A59E", "#E11182", "#F7071B", "#3327F6", "#353544" }
+                : new[] { "#E4E4D7", "#F5F105", "#64FC62", "#4CFBF4", "#F982C3", "#FA7C85", "#8A83F6", "#868695" };
+            return measured.Select(m => Over(veil, ThemeManager.Hex(m).Color)).ToList();
+        }
+
         private void CheckPair(string fgKey, string bgKey, List<string> low)
         {
             var fg = Resources[fgKey] as SolidColorBrush;
@@ -519,11 +559,7 @@ namespace WinCrashDoctor
             // Translucent layers: window, content layer, card, then the surface itself. The window is the solid colour, or the
             // veil over the acrylic at its worst: colours measured on screen with white, yellow, green, cyan, pink, red, blue and
             // black behind the window.
-            Color veil = ThemeManager.Veil(ThemeManager.IsDark).Color;
-            string[] measured = ThemeManager.IsDark
-                ? new[] { "#929285", "#999605", "#07B304", "#06A59E", "#E11182", "#F7071B", "#3327F6", "#353544" }
-                : new[] { "#E4E4D7", "#F5F105", "#64FC62", "#4CFBF4", "#F982C3", "#FA7C85", "#8A83F6", "#868695" };
-            var windows = measured.Select(m => Over(veil, ThemeManager.Hex(m).Color)).ToList();
+            List<Color> windows = AcrylicSeen();
             windows.Add(((SolidColorBrush)Resources["BgShell"]).Color);
             foreach (Color window in windows)
             {
@@ -533,6 +569,13 @@ namespace WinCrashDoctor
                 double r = Contrast(fg.Color, back);
                 if (r < 4.5) low.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}/{1} {2:0.00} ({3})", fgKey, bgKey, r, window));
             }
+        }
+
+        /// <summary>How much a surface changes with what is behind the window: widest gap between two desktops, 0 to 255.</summary>
+        private static int Spread(IEnumerable<Color> seen)
+        {
+            var all = seen.ToList();
+            return new Func<Color, int>[] { c => c.R, c => c.G, c => c.B }.Max(ch => all.Max(ch) - all.Min(ch));
         }
 
         private static Color Over(Color top, Color under)

@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "Разметка разделов (GPT/MBR), буквы дисков, нераспределённое пространство и состояние NVMe/SATA.",
   "win_tools.sfc_dism_integrity_console": "Консоль проверки целостности SFC / DISM",
   "win_tools.opens_an_elevated_console_executing_sfc": "Открывает консоль с повышенными правами, выполняющую 'sfc /scannow' и восстановление образа DISM.",
-  "win_tools.launch": "Запустить",
   "charts.today": "Сегодня",
   "charts.no_crash": "Без сбоев",
   "charts.windows_index": "Индекс Windows: ",

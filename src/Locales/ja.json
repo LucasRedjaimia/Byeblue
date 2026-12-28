@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "パーティション構成（GPT/MBR）、ドライブ文字、未割り当て領域、NVMe/SATA の状態。",
   "win_tools.sfc_dism_integrity_console": "SFC / DISM 整合性コンソール",
   "win_tools.opens_an_elevated_console_executing_sfc": "管理者権限のコンソールを開き、'sfc /scannow' と DISM によるイメージ修復を実行します。",
-  "win_tools.launch": "起動",
   "charts.today": "今日",
   "charts.no_crash": "クラッシュなし",
   "charts.windows_index": "Windows 指標: ",

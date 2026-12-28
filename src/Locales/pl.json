@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "Układ partycji (GPT/MBR), litery dysków, nieprzydzielone miejsce i stan NVMe/SATA.",
   "win_tools.sfc_dism_integrity_console": "Konsola integralności SFC / DISM",
   "win_tools.opens_an_elevated_console_executing_sfc": "Otwiera konsolę z uprawnieniami administratora, która wykonuje 'sfc /scannow' i naprawę obrazu DISM.",
-  "win_tools.launch": "Uruchom",
   "charts.today": "Dzisiaj",
   "charts.no_crash": "Brak awarii",
   "charts.windows_index": "Indeks Windows: ",

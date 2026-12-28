@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "Partitionen verwalten (GPT/MBR), Laufwerksbuchstaben und NVMe/SATA-Volumes prüfen.",
   "win_tools.sfc_dism_integrity_console": "SFC / DISM Systemreparatur-Konsole",
   "win_tools.opens_an_elevated_console_executing_sfc": "Öffnet eine Admin-Konsole für 'sfc /scannow' und DISM-Systemreparatur.",
-  "win_tools.launch": "Öffnen",
   "charts.today": "Heute",
   "charts.no_crash": "Kein Absturz",
   "charts.windows_index": "Windows-Index: ",

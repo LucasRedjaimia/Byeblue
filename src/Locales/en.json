@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "Partition layout (GPT/MBR), drive letters, unallocated space, and NVMe/SATA health.",
   "win_tools.sfc_dism_integrity_console": "SFC / DISM Integrity Console",
   "win_tools.opens_an_elevated_console_executing_sfc": "Opens an elevated console executing 'sfc /scannow' and DISM image repair.",
-  "win_tools.launch": "Launch",
   "charts.today": "Today",
   "charts.no_crash": "No crash",
   "charts.windows_index": "Windows index: ",

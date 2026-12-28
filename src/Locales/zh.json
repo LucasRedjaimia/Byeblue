@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "分区布局（GPT/MBR）、驱动器号、未分配空间以及 NVMe/SATA 健康状况。",
   "win_tools.sfc_dism_integrity_console": "SFC / DISM 完整性控制台",
   "win_tools.opens_an_elevated_console_executing_sfc": "打开一个提升权限的控制台，执行 'sfc /scannow' 和 DISM 映像修复。",
-  "win_tools.launch": "启动",
   "charts.today": "今天",
   "charts.no_crash": "无崩溃",
   "charts.windows_index": "Windows 指数： ",

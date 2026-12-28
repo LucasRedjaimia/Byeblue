@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "Partitie-indeling (GPT/MBR), stationsletters, niet-toegewezen ruimte en NVMe/SATA-status.",
   "win_tools.sfc_dism_integrity_console": "SFC / DISM-integriteitsconsole",
   "win_tools.opens_an_elevated_console_executing_sfc": "Opent een console met verhoogde bevoegdheden die 'sfc /scannow' en DISM-imageherstel uitvoert.",
-  "win_tools.launch": "Starten",
   "charts.today": "Vandaag",
   "charts.no_crash": "Geen crash",
   "charts.windows_index": "Windows-index: ",

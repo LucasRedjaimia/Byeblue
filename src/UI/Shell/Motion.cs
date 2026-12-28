@@ -217,6 +217,14 @@ namespace WinCrashDoctor
             el.BeginAnimation(UIElement.OpacityProperty, fade);
         }
 
+        /// <summary>Layer that shows under the mouse (0 or 1), as quick as on the buttons.</summary>
+        public static void Hover(UIElement layer, bool over)
+        {
+            double from = layer.Opacity;
+            layer.Opacity = over ? 1 : 0;
+            if (Enabled) layer.BeginAnimation(UIElement.OpacityProperty, To(from, over ? 1 : 0, over ? 150 : 250, Out));
+        }
+
         /// <summary>Width from one value to another; the caller sets the final one in <paramref name="done"/>.</summary>
         public static void Resize(FrameworkElement el, double from, double to, Action done)
         {

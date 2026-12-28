@@ -646,7 +646,6 @@
   "win_tools.partition_layout_gpt_mbr_drive_letters": "Bölüm düzeni (GPT/MBR), sürücü harfleri, ayrılmamış alan ve NVMe/SATA sağlığı.",
   "win_tools.sfc_dism_integrity_console": "SFC / DISM Bütünlük Konsolu",
   "win_tools.opens_an_elevated_console_executing_sfc": "'sfc /scannow' ve DISM görüntü onarımını çalıştıran yükseltilmiş bir konsol açar.",
-  "win_tools.launch": "Başlat",
   "charts.today": "Bugün",
   "charts.no_crash": "Çökme yok",
   "charts.windows_index": "Windows endeksi: ",
