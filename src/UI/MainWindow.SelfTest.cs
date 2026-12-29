@@ -220,6 +220,14 @@ namespace WinCrashDoctor
             InvestigationTexts(InvestigationSelfTest.WithLeads("mpo", "shader_cache"), out caseTitle, out twoLeads);
             expect("Enquête : une seule piste, pas de « une par une »", oneLead == Localizer.S("investigation.one_lead_body") && twoLeads == Localizer.S("investigation.leads_body") && oneLead != twoLeads);
 
+            // ---- Investigation: a change made outside Byeblue, dated by hand
+            Window ask = BuildPcChangeDialog(new DateTime(2026, 3, 2));
+            _cbChangeDay.SelectedIndex = 2;
+            expect("Enquête : changement à dater, chaque choix a son texte, aujourd'hui en premier", _cbChangeKind.Items.Cast<string>().Distinct().Count() == PcChange.Kinds.Length
+                && !_cbChangeKind.Items.Cast<string>().Any(x => x.Contains("investigation.")) && _cbChangeDay.Items.Count == Investigation.LookBackDays
+                && (string)_cbChangeDay.SelectedItem == new DateTime(2026, 2, 28).ToString("D", Localizer.Culture));
+            ask.Close();
+
             // ---- Sentinel notifications
             var turns = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
             DateTime t0 = DateTime.UtcNow;

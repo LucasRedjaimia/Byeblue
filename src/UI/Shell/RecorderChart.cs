@@ -37,14 +37,24 @@ namespace WinCrashDoctor
         public Brush CrashBrush { get { return (Brush)GetValue(CrashBrushProperty); } set { SetValue(CrashBrushProperty, value); } }
         public Brush WarnBrush { get { return (Brush)GetValue(WarnBrushProperty); } set { SetValue(WarnBrushProperty, value); } }
 
-        private sealed class Lane { public string Key, Unit; public Func<RecSample, float> Of; public RecFactKind[] Facts; }
+        private sealed class Lane
+        {
+            public string Key, Prefix = "", Unit = "";
+            public Func<RecSample, float> Of;
+            public RecFactKind[] Facts = new RecFactKind[0];
+            /// <summary>Height of a value in the curve, 0 to 100, from the value and the highest one shown; null: already a percentage.</summary>
+            public Func<double, double, double> Height;
+        }
 
         private static readonly Lane[] AllLanes =
         {
-            new Lane { Key = "recorder.lane_gpu", Unit = " %", Of = s => s.Gpu, Facts = new[] { RecFactKind.GpuJump, RecFactKind.GpuSilent } },
+            new Lane { Key = "recorder.lane_gpu", Unit = " %", Of = s => s.Gpu, Facts = new[] { RecFactKind.GpuJump, RecFactKind.GpuRest, RecFactKind.GpuSilent } },
             new Lane { Key = "recorder.lane_vram", Unit = " %", Of = s => s.Vram, Facts = new[] { RecFactKind.VramFull } },
             new Lane { Key = "recorder.lane_temp", Unit = " °C", Of = s => s.GpuTemp, Facts = new[] { RecFactKind.GpuHot } },
-            new Lane { Key = "recorder.lane_cpu", Unit = " %", Of = s => s.Cpu, Facts = new RecFactKind[0] },
+            new Lane { Key = "recorder.lane_power", Unit = " W", Of = s => s.Watts, Height = (v, most) => 100 * v / Math.Max(50, most) },
+            new Lane { Key = "recorder.lane_pstate", Prefix = "P", Of = s => s.PState, Height = (v, most) => 100 - 100 * v / Math.Max(8, most) }, // P0, the fastest, at the top
+            new Lane { Key = "recorder.lane_pcie", Prefix = "Gen ", Of = s => s.PcieGen, Height = (v, most) => 100 * v / Math.Max(5, most) },
+            new Lane { Key = "recorder.lane_cpu", Unit = " %", Of = s => s.Cpu },
             new Lane { Key = "recorder.lane_commit", Unit = " %", Of = s => s.Commit, Facts = new[] { RecFactKind.MemoryFull } },
             new Lane { Key = "recorder.lane_disk", Unit = " %", Of = s => s.DiskBusy, Facts = new[] { RecFactKind.DiskStuck } }
         };
@@ -96,7 +106,7 @@ namespace WinCrashDoctor
         {
             RecSample at = double.IsNaN(_hover) ? list.LastOrDefault(s => !float.IsNaN(l.Of(s))) : list.OrderBy(s => Math.Abs(Ago(list, s) - _hover)).First();
             bool none = at == null || float.IsNaN(l.Of(at)) || (!double.IsNaN(_hover) && Math.Abs(Ago(list, at) - _hover) > 60);
-            return none ? "—" : Math.Round(l.Of(at)).ToString(CultureInfo.InvariantCulture) + l.Unit;
+            return none ? "—" : l.Prefix + Math.Round(l.Of(at)).ToString(CultureInfo.InvariantCulture) + l.Unit;
         }
 
         private string Value(Lane l) { return _before == null ? Read(l, _main) : Read(l, _before) + " → " + Read(l, _main); }
@@ -147,6 +157,7 @@ namespace WinCrashDoctor
         {
             // Nothing measured for a while (PC asleep, card silent): the line stops instead of joining the two sides.
             double usual = list.Count < 2 ? 2 : Math.Max(2, Ago(list, list[0]) / (list.Count - 1));
+            double most = l.Height == null ? 100 : _main.Concat(_before ?? new List<RecSample>()).Select(s => (double)l.Of(s)).Where(v => !double.IsNaN(v)).DefaultIfEmpty(0).Max();
             var g = new StreamGeometry();
             using (var c = g.Open())
             {
@@ -155,7 +166,8 @@ namespace WinCrashDoctor
                 {
                     float v = l.Of(s);
                     if (float.IsNaN(v)) { last = null; continue; }
-                    var p = new Point(X(Ago(list, s), x, w), top + (1 - Math.Max(0, Math.Min(100, v)) / 100) * Plot);
+                    double height = l.Height == null ? v : l.Height(v, most);
+                    var p = new Point(X(Ago(list, s), x, w), top + (1 - Math.Max(0, Math.Min(100, height)) / 100) * Plot);
                     if (last == null || (s.Utc - last.Utc).TotalSeconds > 4 * usual) c.BeginFigure(p, false, false);
                     else c.LineTo(p, true, true);
                     last = s;

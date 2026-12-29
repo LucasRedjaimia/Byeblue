@@ -1133,7 +1133,11 @@ namespace WinCrashDoctor
                 res = await Task.Run(() =>
                 {
                     HardwareSummary hw = DiagnosticsEngine.GetHardwareSummary();
-                    return DiagnosticsEngine.RunScan(GetStartTimeForRange(hw));
+                    ScanResult scan = DiagnosticsEngine.RunScan(GetStartTimeForRange(hw));
+                    string card;
+                    int pcie = Nvml.MaxPcieGen(out card);
+                    History.EditPcChanges(log => log.SeePcie(card, pcie, scan.Boots, DateTime.Now));
+                    return scan;
                 });
             }
             catch (Exception ex)
