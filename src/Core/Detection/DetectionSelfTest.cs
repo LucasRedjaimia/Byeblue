@@ -307,10 +307,13 @@ namespace WinCrashDoctor.Detection
             sb.AppendLine("Fenêtre BAR du GPU : " + bar + " Mo");
             expect("fenêtre BAR lue ou inconnue (≥ 512 Mo, ou -1 sans nvidia-smi), jamais une fausse valeur", bar >= 512 || bar == -1);
             foreach (string old in new[] { "NVIDIA GeForce RTX 2080", "NVIDIA GeForce RTX 2070 SUPER", "NVIDIA GeForce RTX 2060", "NVIDIA GeForce RTX 2080 Ti",
-                                           "NVIDIA GeForce GTX 1660 Ti", "NVIDIA GeForce GTX 1080", "NVIDIA GeForce GT 1030", "NVIDIA GeForce MX450", "NVIDIA GeForce 940MX", "NVIDIA TITAN RTX", "Quadro RTX 4000" })
+                                           "NVIDIA GeForce GTX 1660 Ti", "NVIDIA GeForce GTX 1080", "NVIDIA GeForce GT 1030", "NVIDIA GeForce MX450", "NVIDIA GeForce 940MX", "NVIDIA TITAN RTX", "Quadro RTX 4000",
+                                           "Radeon RX 580 Series", "Radeon (TM) RX 480 Graphics", "AMD Radeon RX 590 GME", "AMD Radeon RX 550X", "AMD Radeon RX 640", "Radeon RX Vega", "AMD Radeon(TM) Vega 8 Graphics", "AMD Radeon VII",
+                                           "AMD Radeon R9 200 Series", "AMD Radeon HD 7900 Series", "Radeon Pro WX 7100 Graphics" })
                 expect("ReBAR : pas de carte sur " + old, !SystemHealthScanner.ShowRebarCheck(old, 256) && !SystemHealthScanner.ShowRebarCheck(old, -1));
             foreach (string recent in new[] { "NVIDIA GeForce RTX 3060", "NVIDIA GeForce RTX 3080 Ti", "NVIDIA GeForce RTX 4070", "NVIDIA GeForce RTX 5080", "NVIDIA GeForce RTX 2050",
-                                              "NVIDIA GeForce MX570", "NVIDIA RTX A2000", "AMD Radeon RX 6800 XT", "Intel(R) Arc(TM) A770 Graphics", "", null })
+                                              "NVIDIA GeForce MX570", "NVIDIA RTX A2000", "AMD Radeon RX 5500 XT", "AMD Radeon RX 5700 XT", "AMD Radeon RX 6400", "AMD Radeon RX 6800 XT", "AMD Radeon RX 7800 XT",
+                                              "AMD Radeon RX 9070 XT", "AMD Radeon PRO W5700", "Intel(R) Arc(TM) A770 Graphics", "", null })
                 expect("ReBAR : carte affichée sur " + (string.IsNullOrEmpty(recent) ? "GPU inconnu" : recent), SystemHealthScanner.ShowRebarCheck(recent, 256));
             expect("ReBAR : affiché sur RTX 2080 s'il est vraiment actif", SystemHealthScanner.ShowRebarCheck("NVIDIA GeForce RTX 2080", 8192));
 
