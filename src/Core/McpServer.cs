@@ -14,7 +14,7 @@ namespace WinCrashDoctor
         public const string ServerName = "byeblue";
         /// <summary>Entries written under the former names of the app: removed when this one is written.</summary>
         private static readonly string[] FormerServerNames = { "dumpfinder", "wincrashdoctor" };
-        public const string ServerVersion = "8.2.6";
+        public const string ServerVersion = "8.2.7";
 
         public static string GetExePath()
         {
