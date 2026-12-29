@@ -169,7 +169,7 @@ namespace WinCrashDoctor
 
                 string rebarGuideSteps = Localizer.S("system_health_scanner.1_reboot_your_pc_and_press");
 
-                list.Add(new HardwareCheckItem
+                if (ShowRebarCheck(hw.GpuName, bar1Mib)) list.Add(new HardwareCheckItem
                 {
                     CategoryTag = rebarCat,
                     Title = rebarTitle,
@@ -324,6 +324,19 @@ namespace WinCrashDoctor
             return list;
         }
 
+
+        /// <summary>
+        /// NVIDIA cards older than the RTX 30 series: NVIDIA never brought Resizable BAR to them, so no BIOS setting turns it on.
+        /// Only names known to be older match. The RTX 2050 and MX570 are left out: they use an RTX 30 generation chip.
+        /// </summary>
+        private static readonly Regex NvidiaWithoutRebar = new Regex(
+            @"\bGeForce\s+(GTX?\b|RTX\s*20[678]0|MX(?!570)\d{3}|\d{3}(M|MX|A)?\b)|\bQuadro\b|\bTITAN\b", RegexOptions.IgnoreCase);
+
+        /// <summary>No Resizable BAR card for a GPU that cannot have it, unless a large window is really there (modified BIOS).</summary>
+        internal static bool ShowRebarCheck(string gpuName, long bar1Mib)
+        {
+            return bar1Mib >= 512 || !NvidiaWithoutRebar.IsMatch(gpuName ?? "");
+        }
 
         internal static long DetectGpuBar1Mib(string gpuName)
         {
