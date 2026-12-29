@@ -90,12 +90,6 @@ namespace WinCrashDoctor
             return (int)Math.Round(Math.Max(5, Math.Min(100, 100 - DampedPenalty(weighted))));
         }
 
-        /// <summary>Categories drawn as markers on the timeline (app/browser crashes are too frequent to be signal).</summary>
-        public static bool IsMarkerWorthy(CrashCategory c)
-        {
-            return c != CrashCategory.AppCrash && c != CrashCategory.BrowserGpu;
-        }
-
         /// <summary>Home score: 60 % crash analysis + 40 % Windows reliability index (when available).</summary>
         public static int Blend(int crashScore, double? windowsIndex)
         {

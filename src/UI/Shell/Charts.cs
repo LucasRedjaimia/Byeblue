@@ -136,8 +136,8 @@ namespace WinCrashDoctor
             for (int i = 0; i < _days.Count; i++)
             {
                 Brush b = LineBrush;
-                if (_days[i].Events != null && _days[i].Events.Any(e => Stability.IsMarkerWorthy(e.Category)))
-                    b = _days[i].Events.Any(e => Stability.IsSevere(e.Category)) ? SevereBrush : WarnBrush;
+                // Every crash day is coloured, app crashes included: a day that opens a crash never looks like a quiet one.
+                if (HasCrash(i)) b = _days[i].Events.Any(e => Stability.IsSevere(e.Category)) ? SevereBrush : WarnBrush;
                 else if (i == _hover) b = LabelBrush;
                 double top = Y(_days[i].Score, h);
                 dc.DrawRoundedRectangle(b, null, new Rect(X(i, w) - bar / 2, top, bar, Math.Max(3, baseY - top - 4)), bar / 2, bar / 2);
