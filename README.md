@@ -101,6 +101,7 @@ Windows releases are not signed yet; an application to SignPath Foundation is be
 - **Home**: a stability score out of 100 with a sentence that explains it, the crashes of the last 30 days on a chart, and what to do next.
 - **Investigation**: follows the kind of crash that weighs the most, over up to 120 days of logs.
   - One lead at a time, in order. Adding a second setting during a trial asks for confirmation, because nobody could tell which one worked.
+  - A change made outside Byeblue (BIOS setting, part, cable) can be dated by hand and is followed like a fix. On NVIDIA cards, a new PCIe speed limit is noticed by itself.
   - A trial starts when the setting really takes effect: after a restart, for those Windows only reads at start-up.
   - "Probably worked" appears only when such a long quiet period would happen by chance at most once in 20 at the earlier pace of crashes. With fewer than three crashes before the trial, Byeblue only counts the days.
   - It also lists the updates, drivers and programs installed in the 30 days before the first crash. A close date is a lead, not proof.
@@ -109,6 +110,7 @@ Windows releases are not signed yet; an application to SignPath Foundation is be
 - **Sentinel** (optional): Byeblue stays in the notification area and sends a Windows notification when an app crashes or freezes, and after a blue screen or a sudden reboot once you are signed in again.
 - **Just before the crash** (with the Sentinel; can be turned off on its own in Settings): every two seconds, the state of the PC is written over the oldest line of a small file that holds ten minutes.
   - After a blue screen, a sudden reboot, an app crash or a graphics driver error, those minutes are kept and shown as curves in the crash details and in the Investigation.
+  - For the graphics card: load, memory, temperature and power draw, plus the power state and PCIe link speed on NVIDIA. Byeblue points out a card that went back to rest just before the crash, after sustained use.
   - For a program that was in front during a crash, one average per minute of heavy use is also kept for 90 days. During a trial, the Investigation puts them next to the minutes before the crash.
   - What a PC does not let an app read stays blank. Processor temperature and voltages are not read: that needs a kernel driver, which Byeblue does not install. The last seconds before a power cut can be missing.
 - **System**: the components of the PC on one page, ready to copy: CPU (topology, caches, instruction sets, microcode), memory modules, board / BIOS / Secure Boot, graphics, drives, Windows.
