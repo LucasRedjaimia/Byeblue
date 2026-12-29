@@ -332,10 +332,18 @@ namespace WinCrashDoctor
         private static readonly Regex NvidiaWithoutRebar = new Regex(
             @"\bGeForce\s+(GTX?\b|RTX\s*20[678]0|MX(?!570)\d{3}|\d{3}(M|MX|A)?\b)|\bQuadro\b|\bTITAN\b", RegexOptions.IgnoreCase);
 
+        /// <summary>
+        /// Radeon cards older than the RX 5000 series (RX 400 / 500 / 600, Vega, Radeon VII, R5 / R7 / R9, HD, Pro WX): AMD's
+        /// Windows driver never offered Smart Access Memory on them, only a registry hack does.
+        /// </summary>
+        private static readonly Regex RadeonWithoutRebar = new Regex(
+            @"\bRadeon\b.*?\b(RX\s*[456]\d{2}X?\b|Vega\b|VII\b|R[579]\b|HD\b|Pro\s+WX\b)", RegexOptions.IgnoreCase);
+
         /// <summary>No Resizable BAR card for a GPU that cannot have it, unless a large window is really there (modified BIOS).</summary>
         internal static bool ShowRebarCheck(string gpuName, long bar1Mib)
         {
-            return bar1Mib >= 512 || !NvidiaWithoutRebar.IsMatch(gpuName ?? "");
+            string name = gpuName ?? "";
+            return bar1Mib >= 512 || !(NvidiaWithoutRebar.IsMatch(name) || RadeonWithoutRebar.IsMatch(name));
         }
 
         internal static long DetectGpuBar1Mib(string gpuName)
