@@ -95,6 +95,8 @@ namespace WinCrashDoctor
             string forum = Case(crashes.Concat(Gpu(8)).ToArray(), on, new[] { Applied("mpo", 20) }, 60, 21, 19).ForumLines();
             expect("enquête : résumé pour forum avec dates et essai", forum.Contains("7 crash(es)") && forum.Contains("`mpo`") && forum.Contains("crashed again"));
 
+            ChangeChecks(expect);
+
             // ---- What changed before
             Func<string, double, SystemChange> change = (n, d) => new SystemChange { Name = n, Date = Day(d) };
             var picked = SystemChanges.Pick(new[]
@@ -103,6 +105,53 @@ namespace WinCrashDoctor
                 change("Security Intelligence Update KB2267602", 32), change("Microsoft Visual C++ 2022", 33), change("2026-11 Cumulative Update KB5070000", 35), change("Too old", 70), change("After", 5)
             }, Day(60), Day(30));
             expect("enquête : changements filtrés, sans doublon, le plus proche d'abord", picked.Count == 2 && picked[0].Name.StartsWith("NVIDIA") && picked[1].Name.Contains("KB5070000"));
+        }
+
+        /// <summary>Changes made outside Byeblue: PCIe speed noticed at a scan, dates given by the user.</summary>
+        private static void ChangeChecks(Action<string, bool> expect)
+        {
+            const string card = "RTX 5080";
+            var boots = new[] { Day(60), Day(20), Day(9) };
+            var log = new PcChangeLog();
+            expect("changements : première lecture PCIe retenue, rien d'annoncé", log.SeePcie(card, 4, boots, Day(30)) && log.Changes.Count == 0);
+            expect("changements : même vitesse PCIe ou lecture ratée, rien à noter", !log.SeePcie(card, 4, boots, Day(29)) && !log.SeePcie(null, 0, boots, Day(29)) && log.PcieMax == 4);
+            expect("changements : Gen 4 à Gen 3 noté, daté du dernier démarrage", log.SeePcie(card, 3, boots, Day(19)) && log.Changes.Count == 1
+                && log.Changes[0].From == 4 && log.Changes[0].To == 3 && log.Changes[0].Time == Day(20));
+            log.AddByHand(PcChange.Pcie, Day(21));
+            expect("changements : PCIe déjà vu, la date donnée remplace la date estimée", log.Changes.Count == 1 && log.Changes[0].From == 4 && log.Changes[0].Time == Day(21).Date);
+            expect("changements : autre carte graphique, limite non comparée", log.SeePcie("RTX 6090", 5, boots, Now) && log.Changes.Count == 1);
+            var back = new System.Web.Script.Serialization.JavaScriptSerializer();
+            var read = back.Deserialize<PcChangeLog>(back.Serialize(log));
+            expect("changements : fichier relu à l'identique", read.PcieMax == 5 && read.Changes[0].Id == log.Changes[0].Id && read.Changes[0].DayOnly && History.Local(read.Changes[0].Time) == log.Changes[0].Time);
+
+            var fixes = new[] { Fix("mpo", FixStatus.Recommended) };
+            var crashes = Gpu(40, 36, 33, 30, 26, 22, 14.5);
+            Func<CrashEntry[], PcChange[], Investigation> with = (c, ch) => Investigation.Build(c, fixes, null, null, new[] { Day(60) }, Day(200), Now, ch);
+            Func<string, double, PcChange> byHand = (kind, d) => new PcChange { Id = "change:" + kind + d, Kind = kind, Time = Day(d).Date, DayOnly = true, To = kind == PcChange.Pcie ? 3 : 0 };
+            Func<int, int, double, PcChange> seen = (from, to, d) => new PcChange { Id = "change:seen" + d, Kind = PcChange.Pcie, Time = Day(d), From = from, To = to };
+
+            var inv = with(crashes, new[] { byHand(PcChange.Pcie, 14.5) });
+            expect("changements : crash du même jour compté avant, essai en cours", inv.Phase == InvestigationPhase.Running && inv.CalmDays == 14 && inv.Leads[0].Change != null
+                && inv.Leads[0].State == LeadState.Running && inv.Leads[1].State == LeadState.Later && inv.Next == null);
+            inv = with(crashes.Concat(Gpu(5)).ToArray(), new[] { seen(4, 3, 14) });
+            expect("changements : nouveau crash après, « n'a pas suffi », piste suivante", inv.Leads[0].State == LeadState.NotEnough && inv.Next.Fix.Id == "mpo");
+            inv = with(crashes.Take(6).ToArray(), new[] { seen(4, 3, 21) });
+            expect("changements : assez de jours calmes, a probablement marché", inv.Phase == InvestigationPhase.Worked && inv.Leads[0].State == LeadState.Worked);
+            inv = with(crashes, new[] { seen(4, 3, 14), seen(3, 4, 10) });
+            expect("changements : retour en Gen 4, l'essai Gen 3 se termine sans en ouvrir un autre", inv.Current == null && inv.Trials.Count == 1 && inv.Leads[0].State == LeadState.Undone
+                && inv.Leads[0].UndoneAt == Day(10) && inv.Leads.Count == 2);
+            inv = with(crashes, new[] { seen(4, 3, 14), seen(3, 4, 10), byHand("part", 10) });
+            expect("changements : pièce changée le jour du retour en Gen 4, essai séparé", inv.Trials.Count == 2 && inv.Current != null && inv.Current.FixIds.Single() == "change:part10");
+            inv = with(crashes.Take(6).ToArray(), new[] { seen(4, 3, 21), byHand("cpu", 3) });
+            expect("changements : crashs déjà arrêtés avant, aucun mérite donné au suivant", inv.AlreadyCalm && inv.Phase == InvestigationPhase.Running && inv.DaysLeft == null && inv.Trials.Count == 2);
+            inv = with(crashes, new[] { byHand("bios", 50), byHand("ram", 150) });
+            expect("changements : avant le premier crash, montré mais pas testé ; trop vieux, ignoré", inv.Trials.Count == 0 && inv.Leads.Count == 2 && inv.Leads[0].State == LeadState.AlreadyActive && inv.Leads[0].Since.HasValue);
+            var memory = new[] { Crash(CrashCategory.MemoryExhaustion, 20, "Event 2004"), Crash(CrashCategory.MemoryExhaustion, 15, "Event 2004") };
+            expect("changements : PCIe sans rapport avec un manque de mémoire", with(memory, new[] { seen(4, 3, 10) }).Trials.Count == 0);
+            inv = Investigation.Build(crashes, new[] { Fix("mpo", FixStatus.Applied) }, null, new[] { new JournalEntry { Op = "restore_snapshot", Ok = true, Time = Day(5) } }, new[] { Day(60) }, Day(200), Now, new[] { seen(4, 3, 14) });
+            expect("changements : restaurer le Registre n'annule pas un réglage du BIOS", inv.Current != null && inv.Leads[0].State == LeadState.Running);
+            string forum = with(crashes, new[] { seen(4, 3, 14) }).ForumLines();
+            expect("changements : résumé pour forum lisible, en anglais", forum.Contains("PCIe speed Gen 4 -> Gen 3") && !forum.Contains("change:"));
         }
     }
 }

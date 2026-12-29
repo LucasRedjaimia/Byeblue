@@ -20,7 +20,12 @@ namespace WinCrashDoctor
         /// </summary>
         private bool Confirm(string message, bool warning = false, bool defaultYes = true)
         {
-            Window dlg = BuildConfirmDialog(message, warning, defaultYes);
+            if (warning) SystemSounds.Exclamation.Play();
+            return ShowDialogOverApp(BuildConfirmDialog(message, warning, defaultYes));
+        }
+
+        private bool ShowDialogOverApp(Window dlg)
+        {
             // Asked from the tray or while minimized: there is no visible window to sit on.
             if (IsVisible && WindowState != WindowState.Minimized)
             {
@@ -32,7 +37,6 @@ namespace WinCrashDoctor
                 dlg.Topmost = true;
                 dlg.ShowInTaskbar = true;
             }
-            if (warning) SystemSounds.Exclamation.Play();
             _dialogScrim.Visibility = Visibility.Visible;
             Motion.Enter(_dialogScrim, 0, 0);
             try { return dlg.ShowDialog() == true; }
@@ -45,7 +49,8 @@ namespace WinCrashDoctor
             return _dialogScrim;
         }
 
-        private Window BuildConfirmDialog(string message, bool warning, bool defaultYes)
+        /// <param name="form">Fields between the question and the buttons; the first one gets the focus.</param>
+        private Window BuildConfirmDialog(string message, bool warning, bool defaultYes, Panel form = null, string yesText = null, string noText = null)
         {
             var dlg = new Window
             {
@@ -106,11 +111,11 @@ namespace WinCrashDoctor
             head.Children.Add(texts);
 
             Button yes = defaultYes
-                ? CreatePrimaryButton(Localizer.S("sysinfo.yes"), "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 13)
-                : CreateFlatButton(Localizer.S("sysinfo.yes"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(18, 7, 18, 7), 13);
+                ? CreatePrimaryButton(yesText ?? Localizer.S("sysinfo.yes"), "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 13)
+                : CreateFlatButton(yesText ?? Localizer.S("sysinfo.yes"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(18, 7, 18, 7), 13);
             Button no = defaultYes
-                ? CreateFlatButton(Localizer.S("sysinfo.no"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(18, 7, 18, 7), 13)
-                : CreatePrimaryButton(Localizer.S("sysinfo.no"), "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 13);
+                ? CreateFlatButton(noText ?? Localizer.S("sysinfo.no"), "BgCard", "TextPrimary", "BorderStrong", new Thickness(18, 7, 18, 7), 13)
+                : CreatePrimaryButton(noText ?? Localizer.S("sysinfo.no"), "Accent", "OnAccent", new Thickness(18, 7, 18, 7), 13);
             yes.MinWidth = no.MinWidth = 88;
             no.Margin = new Thickness(8, 0, 0, 0);
             yes.IsDefault = defaultYes;
@@ -127,10 +132,11 @@ namespace WinCrashDoctor
 
             var content = new StackPanel();
             content.Children.Add(head);
+            if (form != null) content.Children.Add(form);
             content.Children.Add(buttons);
             card.Child = content;
             dlg.Content = card;
-            dlg.Loaded += (s, e) => { (defaultYes ? yes : no).Focus(); Motion.Enter(card, 0, 16); };
+            dlg.Loaded += (s, e) => { if (form == null) (defaultYes ? yes : no).Focus(); else form.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)); Motion.Enter(card, 0, 16); };
             return dlg;
         }
 

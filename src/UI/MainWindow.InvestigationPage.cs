@@ -19,6 +19,7 @@ namespace WinCrashDoctor
         private Grid _pageInvestigation;
         private TextBlock _lblInvNav, _lblInvTitle, _lblInvBody, _lblInvCase;
         private StackPanel _invDetails, _invLeadsList, _invChangesList, _invButtons, _invLegend;
+        private Button _btnInvChange;
         private TextBlock _lblInvRhythm, _lblInvLeads, _lblInvChanges;
         private CrashRhythm _invRhythm;
         private Investigation _investigation;
@@ -79,6 +80,11 @@ namespace WinCrashDoctor
             left.Children.Add(_lblInvLeads);
             _invLeadsList = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
             left.Children.Add(_invLeadsList);
+            _btnInvChange = CreateFlatButton("", "BgCard", "TextPrimary", "BorderStrong", new Thickness(14, 7, 14, 7), 13);
+            _btnInvChange.HorizontalAlignment = HorizontalAlignment.Left;
+            _btnInvChange.Margin = new Thickness(0, 10, 0, 0);
+            _btnInvChange.Click += (s, e) => AskPcChange();
+            left.Children.Add(_btnInvChange);
             _lblInvChanges = MakeSectionTitle();
             right.Children.Add(_lblInvChanges);
             _invChangesList = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
@@ -124,6 +130,7 @@ namespace WinCrashDoctor
             _lblInvRhythm.Text = Localizer.S("investigation.rhythm");
             _lblInvLeads.Text = Localizer.S("investigation.one_lead_at_a_time");
             _lblHomeCaseLink.Text = Localizer.S("investigation.see");
+            _btnInvChange.Content = Localizer.S("investigation.change_add");
             _invLegend.Children.Clear();
             _invLegend.Children.Add(LegendItem("DangerFg", Localizer.S("investigation.legend_crash")));
             if (HasCase && _investigation.Current != null && _investigation.Current.Start.HasValue)
@@ -142,7 +149,7 @@ namespace WinCrashDoctor
         {
             DateTime now = DateTime.Now;
             _investigation = res.EventLogUnreadable ? null
-                : Investigation.Build(res.EntriesForInvestigation(now), res.Fixes, res.Hardware, History.Journal(), res.Boots, res.LogStart, now);
+                : Investigation.Build(res.EntriesForInvestigation(now), res.Fixes, res.Hardware, History.Journal(), res.Boots, res.LogStart, now, History.PcChanges().Changes);
         }
 
         private bool HasCase { get { return _investigation != null && _investigation.Phase != InvestigationPhase.None; } }
@@ -231,7 +238,7 @@ namespace WinCrashDoctor
                     break;
                 case InvestigationPhase.Running:
                     title = inv.CalmDays == 0 ? Localizer.S("investigation.started_today") : Localizer.P("investigation.running_title", inv.CalmDays);
-                    body = inv.DaysLeft.HasValue ? Localizer.P("investigation.days_left", Math.Max(1, inv.DaysLeft.Value)) : Localizer.S("investigation.too_few");
+                    body = inv.DaysLeft.HasValue ? Localizer.P("investigation.days_left", Math.Max(1, inv.DaysLeft.Value)) : Localizer.S(inv.AlreadyCalm ? "investigation.change_already_calm" : "investigation.too_few");
                     break;
                 case InvestigationPhase.Worked:
                     title = Localizer.P("investigation.worked_title", inv.CalmDays);
@@ -267,7 +274,10 @@ namespace WinCrashDoctor
                     label = "investigation.state_active";
                     detail = lead.Since.HasValue ? Localizer.S("investigation.since") + since : Localizer.S("investigation.active_unknown_date");
                     break;
-                case LeadState.Undone: label = "investigation.state_undone"; break;
+                case LeadState.Undone:
+                    label = "investigation.state_undone";
+                    if (lead.Change != null && lead.UndoneAt.HasValue) detail = Localizer.F("investigation.change_calm_between", since, Localizer.DayMonth(lead.UndoneAt.Value));
+                    break;
                 default: label = "investigation.state_later"; break;
             }
 
@@ -284,7 +294,12 @@ namespace WinCrashDoctor
 
             var wrap = ResBorder(new ClickableCard { BorderThickness = new Thickness(0, first ? 0 : 1, 0, 0), Padding = new Thickness(0, 10, 0, 10), Background = Brushes.Transparent, Child = row }, "BorderCard");
             string id = lead.Fix.Id;
-            wrap.Activated += () => OpenFix(id);
+            if (lead.Change == null) wrap.Activated += () => OpenFix(id);
+            else
+            {
+                wrap.Activated += () => RemovePcChange(id);
+                wrap.ToolTip = Localizer.S("investigation.change_remove_tip");
+            }
             AutomationProperties.SetName(wrap, lead.Fix.Title + ". " + state.Text);
             return wrap;
         }
@@ -338,6 +353,56 @@ namespace WinCrashDoctor
         private UIElement ChangesNote(string key)
         {
             return ResFg(new TextBlock { Text = Localizer.S(key), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 4) }, "TextSecondary");
+        }
+
+        // ==================== CHANGES MADE OUTSIDE BYEBLUE ====================
+
+        private ComboBox _cbChangeKind, _cbChangeDay;
+
+        /// <summary>What was changed, and which day (today first).</summary>
+        private Window BuildPcChangeDialog(DateTime today)
+        {
+            _cbChangeKind = new ComboBox { Margin = new Thickness(0, 4, 0, 12) };
+            foreach (string k in PcChange.Kinds) _cbChangeKind.Items.Add(PcChange.KindName(k));
+            _cbChangeDay = new ComboBox { Margin = new Thickness(0, 4, 0, 0), MaxDropDownHeight = 260 };
+            for (int i = 0; i < Investigation.LookBackDays; i++) _cbChangeDay.Items.Add(today.AddDays(-i).ToString("D", Localizer.Culture));
+            _cbChangeKind.SelectedIndex = _cbChangeDay.SelectedIndex = 0;
+
+            var form = new StackPanel { Margin = new Thickness(0, 18, 0, 0) };
+            foreach (var field in new[] { new { Key = "investigation.change_what", Box = _cbChangeKind }, new { Key = "investigation.change_when", Box = _cbChangeDay } })
+            {
+                form.Children.Add(ResFg(new TextBlock { Text = Localizer.S(field.Key), FontSize = 12 }, "TextSecondary"));
+                AutomationProperties.SetName(field.Box, Localizer.S(field.Key));
+                form.Children.Add(field.Box);
+            }
+            return BuildConfirmDialog(Localizer.S("investigation.change_question"), false, true, form,
+                                      Localizer.S("investigation.change_save"), Localizer.S("investigation.change_cancel"));
+        }
+
+        private void AskPcChange()
+        {
+            DateTime today = DateTime.Today;
+            if (!ShowDialogOverApp(BuildPcChangeDialog(today))) return;
+            string kind = PcChange.Kinds[_cbChangeKind.SelectedIndex];
+            DateTime day = today.AddDays(-_cbChangeDay.SelectedIndex);
+            History.EditPcChanges(log => { log.AddByHand(kind, day); return true; });
+            RefreshCase();
+        }
+
+        /// <summary>A wrong date or a mistake: forgets the change, touches nothing on the PC.</summary>
+        private void RemovePcChange(string id)
+        {
+            if (!Confirm(Localizer.S("investigation.change_remove"))) return;
+            History.EditPcChanges(log => log.Changes.RemoveAll(c => c.Id == id) > 0);
+            RefreshCase();
+        }
+
+        private void RefreshCase()
+        {
+            if (_lastResult == null) return;
+            UpdateInvestigation(_lastResult);
+            RenderHome(_lastResult);
+            RenderInvestigation();
         }
 
         // ==================== ACTIONS ====================

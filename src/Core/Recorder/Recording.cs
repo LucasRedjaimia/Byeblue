@@ -19,13 +19,19 @@ namespace WinCrashDoctor
         public float GpuTemp { get; set; }
         /// <summary>Graphics memory in use, %.</summary>
         public float Vram { get; set; }
+        /// <summary>What the graphics card draws, watts.</summary>
+        public float Watts { get; set; }
+        /// <summary>NVIDIA power state: 0 at full speed, 8 at rest.</summary>
+        public float PState { get; set; }
+        /// <summary>Generation of the PCIe link right now: the driver slows it down by itself when the card is at rest.</summary>
+        public float PcieGen { get; set; }
         public float DiskBusy { get; set; }
         /// <summary>Average answer time of the drives, milliseconds.</summary>
         public float DiskMs { get; set; }
         /// <summary>The graphics driver answered before and does not any more.</summary>
         public bool GpuSilent { get; set; }
 
-        public RecSample() { Cpu = Commit = Gpu = GpuTemp = Vram = DiskBusy = DiskMs = float.NaN; }
+        public RecSample() { Cpu = Commit = Gpu = GpuTemp = Vram = Watts = PState = PcieGen = DiskBusy = DiskMs = float.NaN; }
         public DateTime Time { get { return Utc.ToLocalTime(); } }
     }
 
@@ -66,6 +72,7 @@ namespace WinCrashDoctor
             return list.Count < 3 ? null : new Recording { Kind = Kind, Samples = list };
         }
 
+        /// <summary>The power state and the PCIe generation are steps, not amounts: they have no average and stay unknown.</summary>
         internal static RecSample Average(List<RecSample> list)
         {
             Func<Func<RecSample, float>, float> avg = f => list.Select(f).Where(v => !float.IsNaN(v)).DefaultIfEmpty(float.NaN).Average();
@@ -73,7 +80,7 @@ namespace WinCrashDoctor
             return new RecSample
             {
                 Utc = last.Utc, App = last.App, Cpu = avg(s => s.Cpu), Commit = avg(s => s.Commit), Gpu = avg(s => s.Gpu),
-                GpuTemp = avg(s => s.GpuTemp), Vram = avg(s => s.Vram), DiskBusy = avg(s => s.DiskBusy), DiskMs = avg(s => s.DiskMs)
+                GpuTemp = avg(s => s.GpuTemp), Vram = avg(s => s.Vram), Watts = avg(s => s.Watts), DiskBusy = avg(s => s.DiskBusy), DiskMs = avg(s => s.DiskMs)
             };
         }
 
@@ -100,6 +107,10 @@ namespace WinCrashDoctor
             b[8] = (byte)(s.GpuSilent ? 1 : 0);
             int at = 16;
             foreach (float v in new[] { s.Cpu, s.Commit, s.Gpu, s.GpuTemp, s.Vram, s.DiskBusy, s.DiskMs }) { BitConverter.GetBytes(v).CopyTo(b, at); at += 4; }
+            // Four bytes that were always zero before: zero means unknown, so older recordings stay readable.
+            b[44] = Step(s.PState);
+            b[45] = Step(s.PcieGen);
+            BitConverter.GetBytes((ushort)(s.Watts >= 0 ? Math.Min(ushort.MaxValue, Math.Round(s.Watts) + 1) : 0)).CopyTo(b, 46);
             byte[] name = Encoding.UTF8.GetBytes(s.App ?? "");
             int n = name.Length;
             if (n > MaxName) for (n = MaxName; n > 0 && (name[n] & 0xC0) == 0x80; n--) { } // never half a character
@@ -109,15 +120,19 @@ namespace WinCrashDoctor
             return b;
         }
 
+        private static byte Step(float v) { return (byte)(v >= 0 && v < 255 ? v + 1 : 0); }
+
         internal static RecSample Decode(byte[] b, int o)
         {
             long ticks = BitConverter.ToInt64(b, o);
             if (ticks <= 0 || ticks > DateTime.MaxValue.Ticks || BitConverter.ToUInt32(b, o + 12) != Checksum(b, o) || b[o + 48] > MaxName) return null;
             Func<int, float> f = i => BitConverter.ToSingle(b, o + 16 + 4 * i);
+            Func<int, float> known = v => v == 0 ? float.NaN : v - 1;
             return new RecSample
             {
                 Utc = new DateTime(ticks, DateTimeKind.Utc), GpuSilent = b[o + 8] == 1, App = Encoding.UTF8.GetString(b, o + 49, b[o + 48]),
-                Cpu = f(0), Commit = f(1), Gpu = f(2), GpuTemp = f(3), Vram = f(4), DiskBusy = f(5), DiskMs = f(6)
+                Cpu = f(0), Commit = f(1), Gpu = f(2), GpuTemp = f(3), Vram = f(4), DiskBusy = f(5), DiskMs = f(6),
+                PState = known(b[o + 44]), PcieGen = known(b[o + 45]), Watts = known(BitConverter.ToUInt16(b, o + 46))
             };
         }
 
@@ -182,7 +197,7 @@ namespace WinCrashDoctor
         }
     }
 
-    public enum RecFactKind { VramFull, MemoryFull, GpuHot, GpuJump, DiskStuck, GpuSilent }
+    public enum RecFactKind { VramFull, MemoryFull, GpuHot, GpuJump, GpuRest, DiskStuck, GpuSilent }
 
     /// <summary>Something out of the ordinary in the last seconds of a recording. An observation, never a cause.</summary>
     public class RecFact
@@ -201,6 +216,7 @@ namespace WinCrashDoctor
                     case RecFactKind.MemoryFull: key = "recorder.fact_memoryfull"; break;
                     case RecFactKind.GpuHot: key = "recorder.fact_gpuhot"; break;
                     case RecFactKind.GpuJump: key = "recorder.fact_gpujump"; break;
+                    case RecFactKind.GpuRest: key = "recorder.fact_gpurest"; break;
                     case RecFactKind.DiskStuck: key = "recorder.fact_diskstuck"; break;
                     default: key = "recorder.fact_gpusilent"; break;
                 }
@@ -229,7 +245,31 @@ namespace WinCrashDoctor
             var before = r.Samples.Where(s => (end - s.Utc).TotalSeconds > 12 && (end - s.Utc).TotalSeconds <= 40 && !float.IsNaN(s.Gpu)).ToList();
             double peak = tail.Where(s => (end - s.Utc).TotalSeconds <= 12 && !float.IsNaN(s.Gpu)).Select(s => (double)s.Gpu).DefaultIfEmpty(0).Max();
             add(RecFactKind.GpuJump, peak, before.Count >= 5 && before.Average(s => s.Gpu) < 40 && peak >= 90);
+            double rest = SecondsAtRest(r.Samples);
+            add(RecFactKind.GpuRest, rest, !double.IsNaN(rest));
             return facts;
+        }
+
+        /// <summary>
+        /// The opposite of the jump: the card worked, then went back to rest less than a minute before the end (a game was
+        /// closed for example). Some cards stop answering at that very moment, when the driver lowers their voltage and slows
+        /// the PCIe link down. Seconds between the end of the work and the last answer of the card, NaN when it is not that.
+        /// </summary>
+        private static double SecondsAtRest(List<RecSample> all)
+        {
+            const float working = 40, resting = 20;
+            var known = all.Where(s => !float.IsNaN(s.Gpu)).ToList();
+            int at = known.FindLastIndex(s => s.Gpu >= working);
+            if (at < 0 || known.Count - 1 - at < 2) return double.NaN;
+            DateTime stop = known[at].Utc;
+            if ((all[all.Count - 1].Utc - stop).TotalSeconds > 60) return double.NaN;
+            var work = known.Where(s => s.Utc <= stop && (stop - s.Utc).TotalSeconds <= 30).ToList();
+            var rest = known.Skip(at + 1).ToList();
+            if (work.Count < 10 || work.Average(s => s.Gpu) < working || rest.Average(s => s.Gpu) >= resting) return double.NaN;
+            // The load alone can mislead, it is a share of the current speed: what the card draws must have dropped as well.
+            float drawn = work.Select(s => s.Watts).Where(v => !float.IsNaN(v)).DefaultIfEmpty(float.NaN).Average(), last = rest[rest.Count - 1].Watts;
+            if (!float.IsNaN(drawn) && !float.IsNaN(last) && last > drawn / 2) return double.NaN;
+            return (rest[rest.Count - 1].Utc - stop).TotalSeconds;
         }
     }
 }

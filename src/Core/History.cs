@@ -147,6 +147,27 @@ namespace WinCrashDoctor
             }
         }
 
+        // ---------------- Changes made outside Byeblue
+        private static string ChangesFile { get { return Path.Combine(Dir, "changes.json"); } }
+
+        public static PcChangeLog PcChanges()
+        {
+            var log = Load<PcChangeLog>(ChangesFile) ?? new PcChangeLog();
+            if (log.Changes == null) log.Changes = new List<PcChange>();
+            foreach (var c in log.Changes) c.Time = Local(c.Time);
+            return log;
+        }
+
+        /// <param name="edit">Returns false when there is nothing to save.</param>
+        public static void EditPcChanges(Func<PcChangeLog, bool> edit)
+        {
+            using (HistoryLock.Take())
+            {
+                var log = PcChanges();
+                if (edit(log)) Save(ChangesFile, log);
+            }
+        }
+
         // ---------------- New-crash detection
         /// <summary>Keys never seen before, without remembering them (used by the tray at logon).</summary>
         public static List<string> PeekNewCrashes(IEnumerable<string> currentKeys)

@@ -2,7 +2,7 @@
 
 This page covers Byeblue for Windows.
 
-Byeblue has no account, no advertising and no telemetry. Its author receives nothing from your PC. Crash dumps, event logs, the list of installed programs (read by the Investigation) and scan results stay on your PC, except in the cases below. What the app saves (settings, history, analyses) is in `%LOCALAPPDATA%\DumpFinder` (the app's former name); exported reports go where you save them.
+Byeblue has no account, no advertising and no telemetry. Its author receives nothing from your PC. Crash dumps, event logs, the list of installed programs (read by the Investigation) and scan results stay on your PC, except in the cases below. What the app saves (settings, history, analyses, and the hardware or BIOS changes you date in the Investigation or that it notices, such as the PCIe speed limit) is in `%LOCALAPPDATA%\DumpFinder` (the app's former name); exported reports go where you save them.
 
 ## When the app uses the internet
 
@@ -30,7 +30,7 @@ If you connect Byeblue to an AI client (Claude Desktop, Claude Code, Gemini CLI,
 
 ## What the Sentinel records
 
-Only if you turn on the Sentinel. Every two seconds it writes, in `%LOCALAPPDATA%\DumpFinder\recorder`: the load of the processor, the graphics card, its memory and its temperature, memory in use, drive activity, and the file name of the program in front (for example `game.exe`, never the title of its window or what you do in it).
+Only if you turn on the Sentinel. Every two seconds it writes, in `%LOCALAPPDATA%\DumpFinder\recorder`: the load of the processor, the graphics card, its memory, its temperature, its power draw, its power state and the speed of its PCIe link, memory in use, drive activity, and the file name of the program in front (for example `game.exe`, never the title of its window or what you do in it).
 
 - The file holds ten minutes and is overwritten in a loop. A copy is kept when a program or the PC crashes, or when Byeblue is stopped abruptly: at most 30 copies after a sudden stop and 20 after other crashes.
 - For programs that were in front in one of these copies, one average per minute of heavy use of the graphics card is kept for 90 days.

@@ -35,6 +35,15 @@ namespace WinCrashDoctor
             var one = new RecSample { Utc = End.ToUniversalTime(), App = "Jeu été.exe", Gpu = 97.5f, DiskMs = 3, GpuSilent = true };
             var back = Recording.Decode(Recording.Encode(one), 0);
             expect("enregistreur : une mesure relue à l'identique, l'inconnu reste inconnu", back != null && back.Utc == one.Utc && back.App == one.App && back.Gpu == 97.5f && back.DiskMs == 3 && back.GpuSilent && float.IsNaN(back.GpuTemp));
+            one.Watts = 21.4f; one.PState = 8; one.PcieGen = 1;
+            back = Recording.Decode(Recording.Encode(one), 0);
+            expect("enregistreur : watts, état d'énergie et lien PCIe relus", back.Watts == 21 && back.PState == 8 && back.PcieGen == 1 && back.App == one.App && back.DiskMs == 3);
+            one.Watts = 0; one.PState = 0; one.PcieGen = float.NaN;
+            back = Recording.Decode(Recording.Encode(one), 0);
+            expect("enregistreur : 0 W et P0 ne sont pas pris pour l'inconnu", back.Watts == 0 && back.PState == 0 && float.IsNaN(back.PcieGen));
+            byte[] older = Recording.Encode(new RecSample { Utc = one.Utc, App = "jeu.exe", Gpu = 50 });
+            back = Recording.Decode(older, 0);
+            expect("enregistreur : fichier d'une version précédente lisible, sans valeur inventée", older.Skip(44).Take(4).All(v => v == 0) && back.Gpu == 50 && float.IsNaN(back.Watts) && float.IsNaN(back.PState) && float.IsNaN(back.PcieGen));
             string longName = Recording.Decode(Recording.Encode(new RecSample { Utc = one.Utc, App = new string('é', 60) }), 0).App;
             expect("enregistreur : nom trop long coupé sans demi-caractère", longName.Length == 31 && longName.All(ch => ch == 'é'));
             var bytes = Recording.ToBytes(RecordingKind.Cut, Minutes(End, 1));
@@ -71,6 +80,19 @@ namespace WinCrashDoctor
             expect("enregistreur : carte muette avant l'arrêt", Facts((s, left) => { if (left < 12) { s.GpuSilent = true; s.Gpu = s.GpuTemp = s.Vram = float.NaN; } }) == "GpuSilent");
             expect("enregistreur : disque bloqué, une seule mesure ne suffit pas", Facts((s, left) => { if (left < 8) s.DiskMs = 2500; }) == "DiskStuck" && Facts((s, left) => { if (left < 1) s.DiskMs = 2500; }) == "");
             expect("enregistreur : aucune mesure de carte graphique, aucune conclusion", Facts((s, left) => { s.Gpu = s.GpuTemp = s.Vram = float.NaN; }) == "");
+
+            // Game closed 20 seconds before the end: 150 W, then 21 W.
+            Action<RecSample, double> closed = (s, left) => { bool game = left > 20; s.Gpu = game ? 62 : 4; s.Watts = game ? 150 : 21; s.PState = game ? 0 : 8; s.PcieGen = game ? 4 : 1; };
+            expect("enregistreur : retour au repos juste après un jeu", Facts(closed) == "GpuRest");
+            expect("enregistreur : retour au repos, durée comptée", Math.Abs(RecFact.Of(Rec(RecordingKind.Cut, End, closed)).Single().Value - 22) < 0.01);
+            expect("enregistreur : retour au repos puis carte muette, les deux", Facts((s, left) => { closed(s, left); if (left < 10) { s.GpuSilent = true; s.Gpu = s.GpuTemp = s.Vram = s.Watts = s.PState = s.PcieGen = float.NaN; } }) == "GpuSilent,GpuRest");
+            expect("enregistreur : retour au repos sans les watts (autres cartes)", Facts((s, left) => { s.Gpu = left > 20 ? 62 : 4; }) == "GpuRest");
+            expect("enregistreur : jeu fermé depuis plus d'une minute, pas signalé", Facts((s, left) => { s.Gpu = left > 80 ? 62 : 4; }) == "");
+            expect("enregistreur : PC au repos tout du long, pas signalé", Facts((s, left) => { s.Gpu = 4; s.Watts = 21; }) == "");
+            expect("enregistreur : bref pic sur le bureau, pas signalé", Facts((s, left) => { s.Gpu = left > 20 && left < 26 ? 70 : 4; }) == "");
+            expect("enregistreur : charge en baisse mais carte toujours à pleine puissance, pas signalé", Facts((s, left) => { s.Gpu = left > 20 ? 62 : 15; s.Watts = 150; }) == "");
+            var mean = Recording.Average(Minutes(End, 1, closed));
+            expect("enregistreur : watts en moyenne, pas l'état d'énergie ni le lien", mean.Watts > 21 && mean.Watts < 150 && float.IsNaN(mean.PState) && float.IsNaN(mean.PcieGen));
 
             // ---- Before / since
             var usage = Enumerable.Range(0, 40).Select(i => new RecSample { Utc = End.ToUniversalTime().AddDays(1).AddMinutes(i), App = "JEU.exe", Gpu = i < 20 ? 60 : 96 }).ToList();
@@ -116,8 +138,8 @@ namespace WinCrashDoctor
                 if (cut != null)
                 {
                     foreach (var s in cut.Samples)
-                        sb.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:HH:mm:ss}  cpu {1:0}  commit {2:0}  gpu {3:0}  temp {4:0}  vram {5:0}  disk {6:0}  answer {7:0.0} ms  {8}{9}",
-                            s.Time, s.Cpu, s.Commit, s.Gpu, s.GpuTemp, s.Vram, s.DiskBusy, s.DiskMs, s.App, s.GpuSilent ? "  GPU SILENT" : ""));
+                        sb.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:HH:mm:ss}  cpu {1:0}  commit {2:0}  gpu {3:0}  temp {4:0}  vram {5:0}  disk {6:0}  answer {7:0.0} ms  {8:0} W  P{9:0}  PCIe gen {10:0}  {11}{12}",
+                            s.Time, s.Cpu, s.Commit, s.Gpu, s.GpuTemp, s.Vram, s.DiskBusy, s.DiskMs, s.Watts, s.PState, s.PcieGen, s.App, s.GpuSilent ? "  GPU SILENT" : ""));
                     expect("processor, memory and drives readable", cut.Samples.Any(s => !float.IsNaN(s.Cpu)) && cut.Samples.Any(s => !float.IsNaN(s.Commit)) && cut.Samples.Any(s => !float.IsNaN(s.DiskBusy)));
                 }
             }

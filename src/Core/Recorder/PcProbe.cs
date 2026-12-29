@@ -92,7 +92,7 @@ namespace WinCrashDoctor
     /// </summary>
     internal sealed class GpuProbe : IDisposable
     {
-        private sealed class Values { public long Tick; public float Load = float.NaN, Temp = float.NaN, Vram = float.NaN; }
+        private sealed class Values { public long Tick; public float Load = float.NaN, Temp = float.NaN, Vram = float.NaN, Watts = float.NaN, PState = float.NaN, PcieGen = float.NaN; }
 
         private readonly ManualResetEvent _stop = new ManualResetEvent(false);
         private volatile Values _last;
@@ -110,6 +110,7 @@ namespace WinCrashDoctor
             if (v == null) return;
             if (NowMs - v.Tick > 7000) { s.GpuSilent = true; return; }
             s.Gpu = v.Load; s.GpuTemp = v.Temp; s.Vram = v.Vram;
+            s.Watts = v.Watts; s.PState = v.PState; s.PcieGen = v.PcieGen;
         }
 
         private void Run()
@@ -126,8 +127,8 @@ namespace WinCrashDoctor
                     var v = new Values();
                     // On battery, asking a sleeping laptop card for its temperature would wake it up and drain the battery.
                     bool battery = PcProbe.OnBattery;
-                    if (nv != null && !battery) nv.Read(out v.Load, out v.Temp, out v.Vram);
-                    if (amd != null && !battery) amd.Read(out v.Load, out v.Temp);
+                    if (nv != null && !battery) { nv.Read(out v.Load, out v.Temp, out v.Vram); nv.ReadPower(out v.Watts, out v.PState, out v.PcieGen); }
+                    if (amd != null && !battery) amd.Read(out v.Load, out v.Temp, out v.Watts);
                     if (pdh != null && pdh.Collect())
                     {
                         if (float.IsNaN(v.Load)) v.Load = BusiestEngine(pdh.Values(0));
@@ -284,6 +285,34 @@ namespace WinCrashDoctor
             vram = MemoryUsed();
         }
 
+        /// <summary>What a card or its driver does not give stays NaN (laptops often hide the power).</summary>
+        public void ReadPower(out float watts, out float pstate, out float pcieGen)
+        {
+            uint v;
+            watts = nvmlDeviceGetPowerUsage(_device, out v) == 0 ? v / 1000f : float.NaN;
+            pstate = nvmlDeviceGetPerformanceState(_device, out v) == 0 && v <= 15 ? v : float.NaN; // 32: unknown
+            pcieGen = nvmlDeviceGetCurrPcieLinkGeneration(_device, out v) == 0 && v > 0 ? v : float.NaN;
+        }
+
+        /// <summary>Name of the main card and fastest PCIe generation this PC lets it use, even at rest. 0 when unknown.</summary>
+        public static int MaxPcieGen(out string card)
+        {
+            card = null;
+            try
+            {
+                using (var nvml = TryOpen())
+                {
+                    uint gen;
+                    var name = new byte[96];
+                    if (nvml == null || nvmlDeviceGetName(nvml._device, name, (uint)name.Length) != 0
+                        || nvmlDeviceGetMaxPcieLinkGeneration(nvml._device, out gen) != 0) return 0;
+                    card = System.Text.Encoding.ASCII.GetString(name).Split('\0')[0];
+                    return (int)gen;
+                }
+            }
+            catch (Exception ex) { Log.Warn(ex, "NVML"); return 0; }
+        }
+
         /// <summary>
         /// In %, as nvidia-smi shows it. The first version of this call counts what the driver keeps for itself as used
         /// (326 MB on an RTX 5080): it only serves with drivers too old for the second one.
@@ -314,10 +343,15 @@ namespace WinCrashDoctor
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetUtilizationRates(IntPtr device, out Utilization u);
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetTemperature(IntPtr device, int sensor, out uint temp);
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetMemoryInfo(IntPtr device, out Memory m);
+        [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetPowerUsage(IntPtr device, out uint milliwatts);
+        [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetPerformanceState(IntPtr device, out uint state);
+        [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetCurrPcieLinkGeneration(IntPtr device, out uint generation);
+        [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetMaxPcieLinkGeneration(IntPtr device, out uint generation);
+        [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetName(IntPtr device, byte[] name, uint length);
         [DllImport("nvml.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetMemoryInfo_v2(IntPtr device, ref Memory2 m);
     }
 
-    /// <summary>AMD's display library, installed with the driver (Radeon RX 6000 and later): load and temperature.</summary>
+    /// <summary>AMD's display library, installed with the driver (Radeon RX 6000 and later): load, temperature and power.</summary>
     internal sealed class AmdAdl : IDisposable
     {
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr Alloc(int size);
@@ -343,9 +377,9 @@ namespace WinCrashDoctor
             return null;
         }
 
-        public void Read(out float load, out float temp)
+        public void Read(out float load, out float temp, out float watts)
         {
-            load = temp = float.NaN;
+            load = temp = watts = float.NaN;
             int most = -1;
             for (int i = 0; i < _adapters; i++)
             {
@@ -357,6 +391,7 @@ namespace WinCrashDoctor
                 most = get(23);
                 temp = get(8) > 0 ? get(8) : float.NaN;
                 load = get(19) >= 0 ? get(19) : float.NaN;
+                watts = most >= 0 ? most : float.NaN;
             }
         }
 

@@ -31,6 +31,9 @@ namespace WinCrashDoctor
         public DateTime? Since { get; set; }
         /// <summary>First crash after it was applied.</summary>
         public DateTime? CrashedAt { get; set; }
+        public DateTime? UndoneAt { get; set; }
+        /// <summary>Set when it is a change made outside Byeblue, not one of its fixes.</summary>
+        public PcChange Change { get; set; }
     }
 
     /// <summary>One or several fixes under test between two crashes.</summary>
@@ -79,6 +82,9 @@ namespace WinCrashDoctor
         public int? DaysLeft { get; private set; }
         /// <summary>Probability of such a quiet period if the fix changed nothing.</summary>
         public double Chance { get; private set; }
+        /// <summary>The crashes had already stopped, with an earlier trial, before the current one: it cannot be the reason.</summary>
+        public bool AlreadyCalm { get; private set; }
+        private List<PcChange> _changes = new List<PcChange>();
 
         public DateTime First { get { return Crashes[0]; } }
         public InvestigationTrial Current { get { return Trials.LastOrDefault(t => t.Open); } }
@@ -165,8 +171,10 @@ namespace WinCrashDoctor
         /// <param name="entries">Crashes of the look-back period.</param>
         /// <param name="boots">Real starts of Windows (a "fast startup" is not one); empty when unknown.</param>
         /// <param name="logStart">Oldest entry of the System log.</param>
+        /// <param name="changes">Changes made outside Byeblue.</param>
         public static Investigation Build(IEnumerable<CrashEntry> entries, IEnumerable<RegistryFixItem> fixes, HardwareSummary hw,
-                                          IEnumerable<JournalEntry> journal, IEnumerable<DateTime> boots, DateTime logStart, DateTime now)
+                                          IEnumerable<JournalEntry> journal, IEnumerable<DateTime> boots, DateTime logStart, DateTime now,
+                                          IEnumerable<PcChange> changes = null)
         {
             var inv = new Investigation();
             var starts = (boots ?? new DateTime[0]).OrderBy(b => b).ToList();
@@ -211,6 +219,7 @@ namespace WinCrashDoctor
                            .Where(f => f != null && f.IsApplicableTo(hw) && (f.Status != FixStatus.Info || OneOff.Contains(f.Id))).ToList();
 
             var log = (journal ?? new JournalEntry[0]).Where(j => j.Ok).OrderBy(j => j.Time).ToList();
+            inv.AddChanges(changes, leads, log, since, now);
             inv.BuildTrials(log, new HashSet<string>(leads.Select(f => f.Id)), starts, now);
             // Windows (or something else) put the setting back since: the quiet days no longer say anything about it.
             foreach (var t in inv.Trials.Where(t => t.Open && !t.FixIds.Any(id => OneOff.Contains(id) || leads.Any(f => f.Id == id && f.Status == FixStatus.Applied))))
@@ -221,6 +230,34 @@ namespace WinCrashDoctor
             // Quiet for two months and nothing under test: the story is over.
             if (inv.Current == null && (now - inv.Crashes[inv.Crashes.Count - 1]).TotalDays > 60) return new Investigation();
             return inv;
+        }
+
+        /// <summary>
+        /// Changes made outside Byeblue are followed like its own fixes: same dates, same rules. They come first in the list.
+        /// </summary>
+        private void AddChanges(IEnumerable<PcChange> changes, List<RegistryFixItem> leads, List<JournalEntry> log, DateTime since, DateTime now)
+        {
+            // The speed of the PCIe link says nothing about a PC that runs out of memory.
+            var all = (changes ?? new PcChange[0]).Where(c => c.Time >= since && c.Time <= now && !(c.Kind == PcChange.Pcie && Family == "memory")).ToList();
+            var at = all.ToDictionary(c => c, c => c.Time);
+            foreach (var c in all.Where(c => c.DayOnly))
+            {
+                // Only the day is known: the change most likely answers what happened that day, so it comes after it.
+                var before = Crashes.Concat(all.Where(x => !x.DayOnly).Select(x => x.Time)).Where(t => t.Date == c.Time.Date).ToList();
+                if (before.Count > 0) at[c] = before.Max().AddMinutes(1);
+            }
+            var ordered = all.OrderBy(c => at[c]).ToList();
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                var c = ordered[i];
+                if (c.OnlyEnds) continue;
+                var later = c.Kind == PcChange.Pcie ? ordered.Skip(i + 1).FirstOrDefault(x => x.Kind == PcChange.Pcie) : null;
+                if (later != null && at[c] < First) continue; // came and went before the first crash
+                leads.Insert(_changes.Count, new RegistryFixItem { Id = c.Id, Title = c.Title, Status = FixStatus.Applied });
+                log.Add(new JournalEntry { Id = c.Id, FixId = c.Id, Op = c.Id + "_apply", Ok = true, Time = at[c], RevertedAt = later != null ? at[later] : (DateTime?)null });
+                _changes.Add(c);
+            }
+            log.Sort((a, b) => a.Time.CompareTo(b.Time));
         }
 
         private void BuildTrials(List<JournalEntry> log, HashSet<string> leadIds, List<DateTime> boots, DateTime now)
@@ -263,7 +300,7 @@ namespace WinCrashDoctor
 
         private static DateTime? UndoneAt(JournalEntry j, List<JournalEntry> log)
         {
-            var later = log.FirstOrDefault(x => x.Time > j.Time && (x.Op == j.FixId + "_restore" || x.Op == "restore_snapshot"));
+            var later = log.FirstOrDefault(x => x.Time > j.Time && (x.Op == j.FixId + "_restore" || (x.Op == "restore_snapshot" && !j.FixId.StartsWith("change:", StringComparison.Ordinal))));
             DateTime? restored = later != null ? later.Time : (DateTime?)null;
             if (!j.RevertedAt.HasValue) return restored;
             return restored.HasValue && restored < j.RevertedAt ? restored : j.RevertedAt;
@@ -288,6 +325,9 @@ namespace WinCrashDoctor
             int before = Crashes.Count(c => c <= t.Start.Value);
             double span = (t.Start.Value - First).TotalDays, calm = (now - t.Start.Value).TotalDays;
             CalmDays = Math.Max(0, (int)calm);
+            AlreadyCalm = Trials.TakeWhile(p => p != t).Any(p => p.Start.HasValue && !Crashes.Any(c => c > p.Start.Value && c <= t.Start.Value)
+                && Concluded(p, p.UndoneAt < t.AppliedAt ? p.UndoneAt.Value : t.AppliedAt));
+            if (AlreadyCalm) { Phase = InvestigationPhase.Running; return; }
             Chance = CalmByChance(before, span, calm);
             int? goal = GoalDays(before, span);
             if (goal.HasValue) DaysLeft = Math.Max(0, (int)Math.Ceiling(goal.Value - calm));
@@ -298,12 +338,13 @@ namespace WinCrashDoctor
         {
             foreach (var f in fixes)
             {
-                var lead = new InvestigationLead { Fix = f };
+                var lead = new InvestigationLead { Fix = f, Change = _changes.FirstOrDefault(c => c.Id == f.Id) };
                 var t = Trials.LastOrDefault(x => x.FixIds.Contains(f.Id));
                 if (t != null)
                 {
                     lead.Since = t.Start ?? t.AppliedAt;
                     lead.CrashedAt = t.CrashedAt;
+                    lead.UndoneAt = t.UndoneAt;
                     lead.State = t.CrashedAt.HasValue ? LeadState.NotEnough : t.UndoneAt.HasValue ? LeadState.Undone
                         : Phase == InvestigationPhase.AwaitingRestart ? LeadState.AwaitingRestart
                         : Phase == InvestigationPhase.Worked ? LeadState.Worked : LeadState.Running;
@@ -337,7 +378,7 @@ namespace WinCrashDoctor
                     : t.UndoneAt.HasValue ? "undone on " + t.UndoneAt.Value.ToString("yyyy-MM-dd")
                     : !t.Start.HasValue ? "waiting for a restart"
                     : "no crash since (" + CalmDays + " day(s))" + (Phase == InvestigationPhase.Worked ? ", probably helped" : ", too early to tell");
-                sb.AppendLine("- " + t.AppliedAt.ToString("yyyy-MM-dd") + ", tried `" + string.Join("` + `", t.FixIds) + "`: " + result);
+                sb.AppendLine("- " + t.AppliedAt.ToString("yyyy-MM-dd") + ", tried `" + string.Join("` + `", t.FixIds.Select(id => _changes.Where(c => c.Id == id).Select(c => c.ForumName).FirstOrDefault() ?? id)) + "`: " + result);
             }
             return sb.ToString();
         }
