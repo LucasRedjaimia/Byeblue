@@ -466,12 +466,20 @@
         <Setter Property="Background" Value="{DynamicResource ToastBg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
         <Setter Property="FontSize" Value="12"/>
+        <Setter Property="MaxWidth" Value="420"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToolTip}">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1" CornerRadius="4" Padding="9,5">
-                        <ContentPresenter/>
+                        <ContentPresenter>
+                            <ContentPresenter.Resources>
+                                <!-- Long texts wrap instead of running past the window -->
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                </Style>
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

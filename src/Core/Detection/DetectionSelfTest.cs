@@ -55,6 +55,30 @@ namespace WinCrashDoctor.Detection
             var hang = new ScanResult { Hardware = new HardwareSummary(), Events = new System.Collections.Generic.List<CrashEventItem>(), GpuHangCount = 1 };
             DiagnosticsEngine.BuildSmartDiagnosis(hang);
             expect("verdict : blocage GPU seul, pas « stable »", !hang.IsHealthy);
+            Func<int, int, int, string> gpuBody = (errors, stops, hangs) =>
+            {
+                var res = new ScanResult
+                {
+                    Hardware = new HardwareSummary(), Events = new System.Collections.Generic.List<CrashEventItem>(), FilterStartTime = now.AddDays(-30),
+                    GpuTdrCount = errors, GpuBsodCount = stops, GpuHangCount = hangs
+                };
+                DiagnosticsEngine.BuildSmartDiagnosis(res);
+                return res.DiagnosisBody;
+            };
+            string twice = Localizer.S("diagnostics_engine.gpu_count_twice");
+            var savedLang = Localizer.Current;
+            bool zeroShown = false, countLost = false;
+            foreach (AppLang lang in Enum.GetValues(typeof(AppLang)))
+            {
+                Localizer.Current = lang;
+                string two = gpuBody(0, 3, 4), three = gpuBody(5, 3, 4);
+                zeroShown |= two.Replace("30", "").Contains("0") || two.Contains("{") || three.Contains("{");
+                countLost |= !two.Contains("3") || !two.Contains("4") || !two.Contains("30") || !three.Contains("5");
+            }
+            Localizer.Current = savedLang;
+            expect("verdict : compteur GPU à zéro jamais affiché, les autres et la période toujours, dans toutes les langues", !zeroShown && !countLost);
+            expect("verdict : « peut compter plusieurs fois » seulement quand c'est possible",
+                   gpuBody(0, 3, 4).Contains(twice) && gpuBody(2, 0, 0).Contains(twice) && !gpuBody(0, 3, 0).Contains(twice) && !gpuBody(1, 0, 0).Contains(twice));
             Func<string, uint, string, MinidumpReportItem> dump = (path, code, program) => new MinidumpReportItem
             {
                 FullPath = path, FileName = path.Substring(path.LastIndexOf((char)92) + 1), CrashTime = now.AddMinutes(-2), ProcessName = program, BugCheckCode = code,
