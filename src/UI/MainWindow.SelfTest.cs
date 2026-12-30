@@ -568,15 +568,16 @@ namespace WinCrashDoctor
 
         private async Task ExpectGrows(string label, FrameworkElement grows, Action click, bool moves, Action<string, bool> expect)
         {
-            double closed = grows.ActualHeight;
+            // Not ActualHeight: a list shorter than the window is stretched to it, and would seem not to grow.
+            double closed = grows.DesiredSize.Height;
             click();
             await Task.Delay(120);
-            double partly = grows.ActualHeight - closed;
+            double partly = grows.DesiredSize.Height - closed;
             await Settle();
-            double open = grows.ActualHeight - closed;
+            double open = grows.DesiredSize.Height - closed;
             click();
             await Settle();
-            double after = grows.ActualHeight - closed;
+            double after = grows.DesiredSize.Height - closed;
             expect(label + " : le texte se déroule (" + partly.ToString("0") + " puis " + open.ToString("0") + " px) et se replie",
                 open > 20 && (!moves || (partly > 0 && partly < open)) && Math.Abs(after) < 1);
         }
