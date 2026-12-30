@@ -85,6 +85,8 @@ namespace WinCrashDoctor.Detection
         public string[] device { get; set; }
         /// <summary>Regular expressions on the device name; with <see cref="device"/>, both apply to the same device.</summary>
         public string[] deviceName { get; set; }
+        /// <summary>Another graphics adapter that must also be there (same format as <see cref="device"/>): "1002" beside a Radeon card.</summary>
+        public string[] otherDisplay { get; set; }
         /// <summary>Only graphics adapters.</summary>
         public bool display { get; set; }
         /// <summary>Regular expressions on the drive model.</summary>
@@ -95,10 +97,24 @@ namespace WinCrashDoctor.Detection
         public string program { get; set; }
         /// <summary>Regular expression on the BIOS version: the family of an HP ("^S79 ") or Lenovo ("^N34") BIOS.</summary>
         public string bios { get; set; }
+        /// <summary>At least this many memory sticks.</summary>
+        public int memorySticks { get; set; }
+        /// <summary>Memory running faster than this, in MT/s.</summary>
+        public int memoryAbove { get; set; }
+        /// <summary>Desktop memory sticks with different part numbers.</summary>
+        public bool memoryMixed { get; set; }
         public int minBuild { get; set; }
         public int maxBuild { get; set; }
         /// <summary>Windows itself has the fix from this revision of the build on (26100.10248 → 10248).</summary>
         public int revisionBelow { get; set; }
+        /// <summary>The Windows update that brought the problem has this revision.</summary>
+        public int revisionFrom { get; set; }
+
+        // ---- recorded crashes (last MachineFacts.CrashDays days)
+        /// <summary>Stop codes ("0x116") of the problem: one of them makes the PC affected, none leaves it "to check".</summary>
+        public string[] crash { get; set; }
+        /// <summary>Regular expression on the program that crashed. Without such a crash the PC is not concerned.</summary>
+        public string crashApp { get; set; }
 
         // ---- shown instead of the values of the issue (one issue, many models)
         public string fixedIn { get; set; }
@@ -116,6 +132,9 @@ namespace WinCrashDoctor.Detection
         public string driverFrom { get; set; }
         public string driverBelow { get; set; }
         public string[] driverIn { get; set; }
+        /// <summary>VBIOS of the graphics card, as its maker writes it ("98.06.34.00.DD"): with the problem, then with the fix.</summary>
+        public string[] vbiosIn { get; set; }
+        public string[] vbiosFixed { get; set; }
         public string[] firmwareIn { get; set; }
         /// <summary>Firmware revisions known to contain the fix; any other revision is "to check".</summary>
         public string[] firmwareFixed { get; set; }
@@ -125,6 +144,10 @@ namespace WinCrashDoctor.Detection
         public string[] programIn { get; set; }
         /// <summary>The problem is in every version: having the part is enough.</summary>
         public bool always { get; set; }
+        /// <summary>The published fix is not proven to be enough: a version that has it is "to check", not "fixed".</summary>
+        public bool fixUnproven { get; set; }
+        /// <summary>The first version with the fix is not known: a version that may have the problem is "to check".</summary>
+        public bool affectedUnsure { get; set; }
     }
 
     public sealed class IssueResult
@@ -188,7 +211,7 @@ namespace WinCrashDoctor.Detection
             var sb = new StringBuilder();
             foreach (IssueResult r in (results ?? new IssueResult[0]).Where(r => r.State == IssueState.Affected || r.State == IssueState.ToCheck))
             {
-                sb.AppendLine("- [" + (r.State == IssueState.Affected ? "AFFECTED VERSION" : "SAME HARDWARE, VERSION TO CHECK BY HAND") + "] " + r.Issue.Title
+                sb.AppendLine("- [" + (r.State == IssueState.Affected ? "AFFECTED: VERSION OR RECENT CRASH MATCHES" : "SAME HARDWARE, VERSION TO CHECK BY HAND") + "] " + r.Issue.Title
                     + (r.Found.Length > 0 ? " (found: " + r.Found + ")" : "") + (string.IsNullOrEmpty(r.FixedIn) ? "" : " (fixed in: " + r.FixedIn + ")"));
                 sb.AppendLine("  " + r.Issue.Fix + " Source: " + r.Url);
             }
@@ -213,22 +236,35 @@ namespace WinCrashDoctor.Detection
             return patterns == null || patterns.Any(p => Regex.IsMatch(text ?? "", p, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
         }
 
+        private static bool HasId(string[] ids, DeviceFact d)
+        {
+            return ids == null || ids.Any(id => (d.Id + ":").StartsWith(id + ":", StringComparison.OrdinalIgnoreCase));
+        }
+
         private static IssueResult Evaluate(KnownIssue issue, IssueCase c, MachineFacts pc)
         {
             var none = new IssueResult { Issue = issue, State = IssueState.NotConcerned };
             if (c.minBuild > 0 && pc.WindowsBuild < c.minBuild) return none;
             if (c.maxBuild > 0 && pc.WindowsBuild > c.maxBuild) return none;
             if (c.revisionBelow > 0 && pc.WindowsRevision >= c.revisionBelow) return none;
+            if (c.revisionFrom > 0 && pc.WindowsRevision < c.revisionFrom) return none;
             if (c.bios != null && !Any(new[] { c.bios }, pc.BiosVersion)) return none;
             if (!Any(c.cpuName, pc.CpuName) || !Any(c.board, pc.Board) || !Any(c.system, pc.SystemModel)) return none;
             if (c.cpuId != null && !c.cpuId.Any(id => (pc.CpuSignature + "-").StartsWith(id + "-", StringComparison.Ordinal))) return none;
+
+            if (pc.Memory.Count < c.memorySticks) return none;
+            if (c.memoryAbove > 0 && !pc.Memory.Any(m => m.Speed > c.memoryAbove)) return none;
+            if (c.memoryMixed && !pc.HasMixedMemory) return none;
+            CrashFact app = c.crashApp == null ? null : pc.Crashes.FirstOrDefault(x => x.App != null && Any(new[] { c.crashApp }, x.App));
+            if (c.crashApp != null && app == null) return none;
 
             // Several graphics cards or drives: the worst one speaks.
             List<DeviceFact> devices = null;
             if (c.device != null || c.deviceName != null || c.display)
             {
                 devices = pc.Devices.Where(d => (!c.display || d.IsDisplay) && Any(c.deviceName, d.Name)
-                    && (c.device == null || c.device.Any(id => (d.Id + ":").StartsWith(id + ":", StringComparison.OrdinalIgnoreCase)))).ToList();
+                    && HasId(c.device, d)
+                    && (c.otherDisplay == null || pc.Devices.Any(o => o != d && o.IsDisplay && HasId(c.otherDisplay, o)))).ToList();
                 if (devices.Count == 0) return none;
             }
             List<DiskFact> disks = null;
@@ -269,6 +305,14 @@ namespace WinCrashDoctor.Detection
                 {
                     string v = DriverNumber(d);
                     string found = d.Name + (v != null ? " · " + v : "");
+                    if (c.vbiosIn != null || c.vbiosFixed != null)
+                    {
+                        bool? old = null;
+                        if (d.Vbios != null && c.vbiosIn != null && c.vbiosIn.Contains(d.Vbios, StringComparer.OrdinalIgnoreCase)) old = true;
+                        else if (d.Vbios != null && c.vbiosFixed != null && c.vbiosFixed.Contains(d.Vbios, StringComparer.OrdinalIgnoreCase)) old = false;
+                        test(old, d.Name + (d.Vbios != null ? " · VBIOS " + d.Vbios : ""));
+                        continue;
+                    }
                     if (c.driverBelow == null && c.driverIn == null && c.driverFrom == null) { test(null, found); continue; }
                     bool? bad = null;
                     if (v != null)
@@ -304,13 +348,22 @@ namespace WinCrashDoctor.Detection
             if (programs != null)
                 foreach (KeyValuePair<string, string> p in programs)
                     test(c.programIn == null ? (bool?)null : c.programIn.Contains(p.Value), (p.Key + " " + p.Value).Trim());
+            if (c.memorySticks > 0 || c.memoryAbove > 0 || c.memoryMixed) test(null, pc.MemoryText);
+            if (c.crash != null)
+            {
+                CrashFact stop = pc.Crashes.FirstOrDefault(x => x.Code != 0 && c.crash.Any(code => Hex(code) == x.Code));
+                if (stop != null) test(true, "0x" + stop.Code.ToString("X", CultureInfo.InvariantCulture) + " · " + stop.Day);
+            }
+            if (app != null) test(null, app.App + " · " + app.Day);
             if (tests.Count == 0) test(null, "");
 
             // A condition on the BIOS or the microcode decides alone when the part itself carries no version test.
             var known = tests.Where(t => t.Key.HasValue).ToList();
             IssueState state = c.always || known.Any(t => t.Key == true) ? IssueState.Affected
                              : known.Count > 0 ? IssueState.Fixed : IssueState.ToCheck;
-            var shown = state == IssueState.ToCheck || c.always ? tests : known.Where(t => t.Key == (state == IssueState.Affected)).ToList();
+            if (state == IssueState.Fixed && c.fixUnproven || state == IssueState.Affected && c.affectedUnsure) state = IssueState.ToCheck;
+            // With a crash to match, the parts are shown beside it.
+            var shown = state == IssueState.ToCheck || c.always || c.crash != null ? tests : known.Where(t => t.Key == (state == IssueState.Affected)).ToList();
             return new IssueResult { Issue = issue, Case = c, State = state, Found = string.Join(" ; ", shown.Select(t => t.Value).Where(s => s.Length > 0).Distinct()) };
         }
 

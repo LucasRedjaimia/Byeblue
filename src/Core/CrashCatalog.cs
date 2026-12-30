@@ -254,7 +254,7 @@ namespace WinCrashDoctor
             return StopCode(e.Event);
         }
 
-        private static uint StopCode(CrashEventItem ev)
+        internal static uint StopCode(CrashEventItem ev)
         {
             return ev == null || ev.Category != CrashCategory.BSOD ? 0 : ParseStopCode(ev.CodeOrId);
         }

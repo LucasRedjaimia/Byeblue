@@ -74,6 +74,8 @@ To update it: edit the file, increase `version` by one and set `updated` (`yyyy-
 `data/known-issues.json` is the catalogue shown on the Fixes page: one entry per documented problem of a precise part, with the versions that have it and the version that fixes it. It is embedded in the exe and never downloaded. The fields are described in `src/Core/Detection/KnownIssues.cs`.
 
 - **Evidence first.** An entry needs a page of the maker or of Microsoft (`"evidence": "vendor"`, a press article quoting them is accepted when their page is gone), or many independent reports and a fix that was checked (`"community"`). A forum tip without a cause or a version does not get in.
+- A problem with many independent reports but no single fix can get in when the entry names its stop code (`crash`): the PC is then "affected" only if that blue screen was recorded in the last 30 days, "to check" otherwise. The text must say that the cause varies, and list the tests in order.
+- When the maker's fix is not proven (`fixUnproven`) or the fixed version is unknown (`affectedUnsure`), the card stays "to check".
 - Match on what the PC reports exactly: processor signature, microcode, PCI identifier, BIOS family, SSD firmware. When the version cannot be compared, leave the version test out: the card then says "to check", never "affected".
 - Compare Radeon driver versions only inside one driver branch: RX 5000/6000 and RX 7000/9000 use different numbers.
 - Texts are the keys `known_issues.<id>.title` and `.what` (and `.fix` with `"ownFix": true`) in all the language files. `I18nTool --check` reports missing ones, and `--detect-selftest` runs the entries on simulated PCs: add one for each new entry.

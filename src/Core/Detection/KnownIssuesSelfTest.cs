@@ -84,8 +84,42 @@ namespace WinCrashDoctor.Detection
             pc("990 PRO ancien, 980 PRO à jour", f => { f.Disks.Add(new DiskFact { Model = "Samsung SSD 990 PRO 2TB", Firmware = "4B2QJXD7" }); f.Disks.Add(new DiskFact { Model = "Samsung SSD 980 PRO 1TB", Firmware = "5B2QGXA7" }); }, new[] { "samsung_990_pro=Affected", "samsung_980_pro=Fixed" });
             pc("réseau Intel et Wi-Fi Realtek", f => { dev(f, "8086:15F3", "Intel(R) Ethernet Controller (3) I225-V", "2.1.4.3"); dev(f, "8086:125C", "Intel(R) Ethernet Controller I226-V", "2.1.2.3"); dev(f, "10EC:B852", "Realtek RTL8852BE WiFi 6", "6001.15.120.0"); },
                 new[] { "intel_i225v=ToCheck", "intel_i226v=Affected", "realtek_wifi=Affected", "mediatek_wifi=NotConcerned" });
-            pc("anciens pilotes", f => { f.DriverFiles["IntcAudioBus.sys"] = "10.29.0.5152"; f.DriverFiles["PxHlpa64.sys"] = "3.0.90.0"; f.DriverFiles["chdrt64.sys"] = "8.66.50.0"; f.WindowsRevision = 9900; }, new[] { "intel_smart_sound=Affected", "pxhlpa64=Affected", "conexant_audio=Affected", "amd_chipset_2022=NotConcerned" });
+            pc("anciens pilotes, Intel 11e génération", f => { f.CpuName = "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz"; f.DriverFiles["IntcAudioBus.sys"] = "10.29.0.5152"; f.DriverFiles["PxHlpa64.sys"] = "3.0.90.0"; f.DriverFiles["chdrt64.sys"] = "8.66.50.0"; f.WindowsRevision = 9900; }, new[] { "intel_smart_sound=Affected", "pxhlpa64=Affected", "conexant_audio=Affected", "amd_chipset_2022=NotConcerned" });
             pc("Windows de décembre 2026", f => { f.DriverFiles["PxHlpa64.sys"] = "3.0.90.0"; f.WindowsRevision = 10248; }, new[] { "pxhlpa64=NotConcerned" });
+            pc("même pilote audio, Intel 12e génération", f => { f.CpuName = "12th Gen Intel(R) Core(TM) i7-1260P"; f.DriverFiles["IntcAudioBus.sys"] = "10.29.0.5152"; }, new[] { "intel_smart_sound=NotConcerned" });
+
+            // Combinations of parts, and recorded crashes
+            Action<MachineFacts, uint> stop = (f, code) => f.Crashes.Add(new CrashFact { Code = code, Time = new DateTime(2026, 12, 1) });
+            Action<MachineFacts, int, int, string> ram = (f, count, speed, part) => { for (int i = 0; i < count; i++) f.Memory.Add(new MemoryFact { Part = part, Speed = speed, Desktop = true }); };
+            Action<MachineFacts, string> vbios = (f, v) => f.Devices.Add(new DeviceFact { Id = "10DE:2D59", Name = "NVIDIA GeForce RTX 5060 Laptop GPU", DriverVersion = "32.0.16.2124", IsDisplay = true, Vbios = v });
+            pc("9700X et RTX 5080 avec un 0x116", f => { cpu(f, "26-68-0"); f.Board = "Gigabyte Technology Co., Ltd. B650I AX"; gpu(f, "10DE:2C02", "NVIDIA GeForce RTX 5080", "32.0.16.2124"); ram(f, 2, 6000, "F5-6000J3038F16G"); stop(f, 0x116); },
+                new[] { "nvidia_rtx50_0x116=Affected", "nvidia_dell_rtx50=NotConcerned", "nvidia_legion_rtx50_vbios=NotConcerned", "amd_am5_four_sticks=NotConcerned", "memory_mixed=NotConcerned" });
+            pc("RTX 5080 avec un autre écran bleu", f => { gpu(f, "10DE:2C02", "NVIDIA GeForce RTX 5080", "32.0.16.2124"); stop(f, 0x1A); }, new[] { "nvidia_rtx50_0x116=ToCheck" });
+            pc("RTX 4090 avec un 0x116", f => { gpu(f, "10DE:2684", "NVIDIA GeForce RTX 4090", "32.0.16.2124"); stop(f, 0x116); }, new[] { "nvidia_rtx50_0x116=NotConcerned" });
+            pc("Alienware 16 Area-51, 591.44", f => { f.SystemModel = "Alienware Alienware 16 Area-51 AA16250"; gpu(f, "10DE:2C59", "NVIDIA GeForce RTX 5080 Laptop GPU", "32.0.15.9144"); }, new[] { "nvidia_dell_rtx50=Affected", "nvidia_rtx50_0x116=NotConcerned" });
+            pc("Alienware 16 Area-51, 595.79", f => { f.SystemModel = "Alienware Alienware 16 Area-51 AA16250"; gpu(f, "10DE:2C59", "NVIDIA GeForce RTX 5080 Laptop GPU", "32.0.15.9579"); }, new[] { "nvidia_dell_rtx50=Affected" });
+            pc("Alienware 16 Area-51 à jour", f => { f.SystemModel = "Alienware Alienware 16 Area-51 AA16250"; gpu(f, "10DE:2C59", "NVIDIA GeForce RTX 5080 Laptop GPU", "32.0.15.9202"); }, new[] { "nvidia_dell_rtx50=Fixed" });
+            pc("Legion Pro 5, ancien VBIOS", f => { f.SystemModel = "LENOVO 83LT0001US Legion Pro 5 16ADR10"; vbios(f, "98.06.34.00.DD"); }, new[] { "nvidia_legion_rtx50_vbios=Affected" });
+            pc("Legion Pro 5, nouveau VBIOS", f => { f.SystemModel = "LENOVO 83LT0001US Legion Pro 5 16ADR10"; vbios(f, "98.06.34.40.AB"); }, new[] { "nvidia_legion_rtx50_vbios=Fixed" });
+            pc("Legion Pro 5, VBIOS illisible", f => { f.SystemModel = "LENOVO 83LT0001US Legion Pro 5 16ADR10"; vbios(f, null); }, new[] { "nvidia_legion_rtx50_vbios=ToCheck" });
+            pc("Ryzen 7 7800X3D, quatre barrettes à 6000", f => { cpu(f, "25-97-2"); f.Board = "ASUSTeK COMPUTER INC. TUF GAMING B650-PLUS"; f.BiosDate = new DateTime(2025, 6, 1); ram(f, 4, 6000, "F5-6000J3038F16G"); }, new[] { "amd_am5_four_sticks=ToCheck", "memory_mixed=NotConcerned" });
+            pc("Ryzen 7 7800X3D, quatre barrettes à 3600", f => { cpu(f, "25-97-2"); f.Board = "ASUSTeK COMPUTER INC. TUF GAMING B650-PLUS"; ram(f, 4, 3600, "F5-6000J3038F16G"); }, new[] { "amd_am5_four_sticks=NotConcerned" });
+            pc("deux modèles de barrettes", f => { ram(f, 2, 3200, "CMK16GX4M2B3200C16"); ram(f, 2, 3200, "F4-3200C16-8GVKB"); }, new[] { "memory_mixed=ToCheck" });
+            pc("portable, RAM soudée et module", f => { ram(f, 2, 3200, "CMK16GX4M2B3200C16"); f.Memory[0].Part = "SOUDEE"; f.Memory[0].Desktop = false; }, new[] { "memory_mixed=NotConcerned" });
+            pc("i9-13900K, jeu Unreal planté", f => { cpu(f, "6-183-1"); f.CpuName = "13th Gen Intel(R) Core(TM) i9-13900K"; f.Microcode = 0x12F; f.Crashes.Add(new CrashFact { App = "Game-Win64-Shipping.exe", Time = new DateTime(2026, 12, 1) }); }, new[] { "intel_unreal_worn=ToCheck", "intel_vmin_shift=Fixed" });
+            pc("i9-13900K, autre programme planté", f => { cpu(f, "6-183-1"); f.CpuName = "13th Gen Intel(R) Core(TM) i9-13900K"; f.Crashes.Add(new CrashFact { App = "explorer.exe", Time = new DateTime(2026, 12, 1) }); }, new[] { "intel_unreal_worn=NotConcerned" });
+            pc("Ryzen 7 5700G et Arc B580", f => { f.CpuName = "AMD Ryzen 7 5700G with Radeon Graphics"; gpu(f, "8086:E20B", "Intel(R) Arc(TM) B580 Graphics", "32.0.101.9261"); }, new[] { "arc_b_ryzen_restart=ToCheck", "arc_b580_lock_screen=ToCheck" });
+            pc("Ryzen 7 7800X3D et Arc B580", f => { f.CpuName = "AMD Ryzen 7 7800X3D 8-Core Processor"; gpu(f, "8086:E20B", "Intel(R) Arc(TM) B580 Graphics", "32.0.101.8826"); }, new[] { "arc_b_ryzen_restart=NotConcerned", "arc_b580_lock_screen=Fixed" });
+            pc("RX 7800 XT et Radeon intégrée, ancien pilote", f => { gpu(f, "1002:747E", "AMD Radeon RX 7800 XT", "32.0.23033.1002"); gpu(f, "1002:164E", "AMD Radeon(TM) Graphics", "32.0.23033.1002"); }, new[] { "radeon_two_adapters=Affected" });
+            pc("RX 7800 XT et Radeon intégrée, 26.8.1", f => { gpu(f, "1002:747E", "AMD Radeon RX 7800 XT", "32.0.31041.1004"); gpu(f, "1002:164E", "AMD Radeon(TM) Graphics", "32.0.31041.1004"); }, new[] { "radeon_two_adapters=Fixed" });
+            pc("RX 7800 XT seule, ancien pilote", f => gpu(f, "1002:747E", "AMD Radeon RX 7800 XT", "32.0.23033.1002"), new[] { "radeon_two_adapters=NotConcerned" });
+            pc("ThinkPad, SSD à jour", f => { f.SystemModel = "LENOVO 21HD0000US ThinkPad T14 Gen 4"; f.Disks.Add(new DiskFact { Model = "WD PC SN740 SDDQNQD-512G-1201", Firmware = "73117101" }); }, new[] { "lenovo_ssd_firmware=Fixed" });
+            pc("ThinkPad, SSD ancien", f => { f.SystemModel = "LENOVO 21HD0000US ThinkPad T14 Gen 4"; f.Disks.Add(new DiskFact { Model = "SAMSUNG MZVL21T0HDLU-00BLL", Firmware = "3L2QGXD7" }); }, new[] { "lenovo_ssd_firmware=ToCheck" });
+            pc("Dell, même SSD", f => { f.SystemModel = "Dell Inc. Latitude 5450"; f.Disks.Add(new DiskFact { Model = "WD PC SN740 SDDQNQD-512G-1001", Firmware = "73110000" }); }, new[] { "lenovo_ssd_firmware=NotConcerned" });
+            pc("Windows 26200.8524 avec un 0x20001", f => { f.WindowsRevision = 8524; stop(f, 0x20001); }, new[] { "windows_kb5089573=Affected" });
+            pc("Windows 26200.8524 sans écran bleu", f => f.WindowsRevision = 8524, new[] { "windows_kb5089573=ToCheck" });
+            pc("Windows 26200.8655", f => { f.WindowsRevision = 8655; stop(f, 0x20001); }, new[] { "windows_kb5089573=NotConcerned" });
+            pc("9800X3D sur ASRock 4.10", f => { cpu(f, "26-68-0"); f.Board = "ASRock B650M Pro RS WiFi"; f.BiosVersion = "4.10"; }, new[] { "asrock_ryzen_9000=ToCheck" });
         }
 
         public static void Checks(Action<string, bool> expect, StringBuilder sb)
@@ -111,6 +145,21 @@ namespace WinCrashDoctor.Detection
             expect("problèmes connus : version d'un fichier pilote", on(new IssueCase { driverFile = "example.sys", fileBelow = "10.29.0.5714" }) == IssueState.Affected
                 && on(new IssueCase { driverFile = "absent.sys", always = true }) == IssueState.NotConcerned);
 
+            // NVIDIA's registry value, as text or in binary
+            expect("problèmes connus : VBIOS lu et mis en forme", MachineFacts.VbiosOf("Version98.6.34.0.dd") == "98.06.34.00.DD"
+                && MachineFacts.VbiosOf(Encoding.Unicode.GetBytes("Version98.06.34.40.AB\0")) == "98.06.34.40.AB" && MachineFacts.VbiosOf("113-D7120100-102") == null && MachineFacts.VbiosOf(null) == null);
+
+            // Crashes of a scan: recent ones only, events and applications
+            DateTime now = new DateTime(2026, 12, 30);
+            Func<CrashCategory, string, string, int, CrashEventItem> ev = (cat, code, source, days) => new CrashEventItem { Category = cat, CodeOrId = code, Source = source, Timestamp = now.AddDays(-days) };
+            var scan = new ScanResult
+            {
+                Events = new System.Collections.Generic.List<CrashEventItem> { ev(CrashCategory.BSOD, "0x00000116", "BugCheck", 3), ev(CrashCategory.AppCrash, "Crash c0000005", "Game-Win64-Shipping.exe", 2) },
+                OlderEvents = new System.Collections.Generic.List<CrashEventItem> { ev(CrashCategory.BSOD, "0x1000007E", "BugCheck", 20), ev(CrashCategory.BSOD, "0x0000001A", "BugCheck", 45) }
+            };
+            var found = MachineFacts.CrashesOf(scan, now);
+            expect("problèmes connus : crashs des " + MachineFacts.CrashDays + " derniers jours", found.Count == 3 && found[0].App == "Game-Win64-Shipping.exe" && found[1].Code == 0x116 && found[2].Code == 0x7E);
+
             // The shipped catalogue
             string[] parts = { "cpu", "board", "gpu", "storage", "network", "windows" }, actions = { "bios", "firmware", "driver", "setting", "replacement", "software" };
             var all = KnownIssues.All;
@@ -121,12 +170,13 @@ namespace WinCrashDoctor.Detection
                 bool texts = new[] { "title", "what", "fix" }.All(f => Localizer.Table("en").ContainsKey("known_issues." + i.id + "." + f) == (f != "fix" || i.ownFix));
                 bool web = i.url != null && i.url.StartsWith("https://", StringComparison.Ordinal) && i.sources != null && i.sources.Length > 0 && i.sources.All(u => u.StartsWith("https://", StringComparison.Ordinal));
                 bool rules = i.cases != null && i.cases.Length > 0 && i.cases.All(c =>
-                    c.cpuName != null || c.cpuId != null || c.board != null || c.system != null || c.device != null || c.deviceName != null || c.disk != null || c.driverFile != null || c.program != null || c.bios != null);
+                    c.cpuName != null || c.cpuId != null || c.board != null || c.system != null || c.device != null || c.deviceName != null || c.disk != null || c.driverFile != null || c.program != null || c.bios != null
+                    || c.memorySticks > 0 || c.memoryMixed || c.minBuild > 0 && c.revisionFrom > 0);
                 bool regex = true;
                 try
                 {
                     foreach (IssueCase c in i.cases ?? new IssueCase[0])
-                        foreach (string p in new[] { c.cpuName, c.board, c.system, c.deviceName, c.disk, new[] { c.program ?? "", c.bios ?? "" } }.Where(a => a != null).SelectMany(a => a)) Regex.IsMatch("", p);
+                        foreach (string p in new[] { c.cpuName, c.board, c.system, c.deviceName, c.disk, new[] { c.program ?? "", c.bios ?? "", c.crashApp ?? "" } }.Where(a => a != null).SelectMany(a => a)) Regex.IsMatch("", p);
                 }
                 catch (ArgumentException) { regex = false; }
                 if (!(texts && web && rules && regex && parts.Contains(i.part) && actions.Contains(i.action) && (i.evidence == "vendor" || i.evidence == "community") && (i.ownFix || (i.action != "setting" && i.action != "replacement" && i.action != "software")) && !string.IsNullOrEmpty(i.scope)))

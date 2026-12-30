@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
@@ -19,12 +20,32 @@ namespace WinCrashDoctor.Detection
         public string Name;
         public string DriverVersion;
         public bool IsDisplay;
+        /// <summary>"98.06.34.00.DD", for NVIDIA graphics cards only.</summary>
+        public string Vbios;
     }
 
     public sealed class DiskFact
     {
         public string Model;
         public string Firmware;
+    }
+
+    public sealed class MemoryFact
+    {
+        public string Part;
+        /// <summary>Speed it runs at, in MT/s; 0 when unknown.</summary>
+        public int Speed;
+        /// <summary>A full-size stick, not a laptop module or soldered memory.</summary>
+        public bool Desktop;
+    }
+
+    /// <summary>A recorded blue screen (<see cref="Code"/>) or application crash (<see cref="App"/>).</summary>
+    public sealed class CrashFact
+    {
+        public uint Code;
+        public string App;
+        public DateTime Time;
+        public string Day { get { return Time.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); } }
     }
 
     /// <summary>
@@ -46,12 +67,38 @@ namespace WinCrashDoctor.Detection
         public int WindowsBuild, WindowsRevision;
         public List<DeviceFact> Devices = new List<DeviceFact>();
         public List<DiskFact> Disks = new List<DiskFact>();
+        public List<MemoryFact> Memory = new List<MemoryFact>();
+        /// <summary>Crashes of the last <see cref="CrashDays"/> days, newest first; empty until a scan has read them.</summary>
+        public List<CrashFact> Crashes = new List<CrashFact>();
+        /// <summary>Older crashes say nothing about the PC as it is now: a part or a setting may have changed since.</summary>
+        public const int CrashDays = 30;
         /// <summary>Installed kernel drivers: file name → path.</summary>
         public Dictionary<string, string> DriverFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Installed programs: name → version.</summary>
         public Dictionary<string, string> Programs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Version of a driver file; replaced by the self-test.</summary>
         public Func<string, string> FileVersionOf = ReadFileVersion;
+
+        /// <summary>Full-size sticks that are not all the same model. Laptops mix soldered memory and a module by design.</summary>
+        public bool HasMixedMemory
+        {
+            get
+            {
+                return Memory.Count > 1 && Memory.All(m => m.Desktop && !string.IsNullOrEmpty(m.Part))
+                    && Memory.Select(m => m.Part).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1;
+            }
+        }
+
+        /// <summary>"2 × F5-6000J3038F16G + 2 × CMK32GX5M2B5600C36 · 4800 MT/s"</summary>
+        public string MemoryText
+        {
+            get
+            {
+                int speed = Memory.Count > 0 ? Memory.Max(m => m.Speed) : 0;
+                return string.Join(" + ", Memory.GroupBy(m => m.Part ?? "", StringComparer.OrdinalIgnoreCase).Select(g => (g.Count() + " × " + (g.Key.Length > 0 ? g.Key : "RAM"))))
+                    + (speed > 0 ? " · " + speed + " MT/s" : "");
+            }
+        }
 
         public string CpuSignature { get { return CpuFamily + "-" + CpuModel + "-" + CpuStepping; } }
 
@@ -70,6 +117,7 @@ namespace WinCrashDoctor.Detection
             Try(() => f.ReadDevices("PCI"));
             Try(() => f.ReadDevices("HDAUDIO"));
             Try(f.ReadDisks);
+            Try(f.ReadMemory);
             Try(f.ReadDriverFiles);
             Try(() => f.ReadPrograms(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"));
             Try(() => f.ReadPrograms(@"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"));
@@ -160,17 +208,22 @@ namespace WinCrashDoctor.Detection
                             using (RegistryKey ik = hk.OpenSubKey(inst, false))
                             {
                                 if (ik == null) continue;
-                                string driver = Text(ik, "Driver"), name = Text(ik, "FriendlyName"), version = null;
+                                string driver = Text(ik, "Driver"), name = Text(ik, "FriendlyName"), version = null, vbios = null;
                                 if (name.Length == 0) name = Text(ik, "DeviceDesc");
                                 if (driver.Length > 0)
                                     using (RegistryKey dk = Open(@"SYSTEM\CurrentControlSet\Control\Class\" + driver))
-                                        if (dk != null) version = Text(dk, "DriverVersion");
+                                        if (dk != null)
+                                        {
+                                            version = Text(dk, "DriverVersion");
+                                            vbios = VbiosOf(dk.GetValue("HardwareInformation.BiosString"));
+                                        }
                                 Devices.Add(new DeviceFact
                                 {
                                     Id = (m.Groups[1].Value + ":" + m.Groups[2].Value).ToUpperInvariant(),
                                     Name = name.Substring(name.LastIndexOf(';') + 1).Trim(), // "@oem12.inf,%x%;Name"
                                     DriverVersion = string.IsNullOrEmpty(version) ? null : version,
-                                    IsDisplay = driver.StartsWith(DisplayClass, StringComparison.OrdinalIgnoreCase)
+                                    IsDisplay = driver.StartsWith(DisplayClass, StringComparison.OrdinalIgnoreCase),
+                                    Vbios = vbios
                                 });
                             }
                         }
@@ -187,6 +240,43 @@ namespace WinCrashDoctor.Detection
                         Disks.Add(new DiskFact { Model = Convert.ToString(mo["FriendlyName"]).Trim(), Firmware = Convert.ToString(mo["FirmwareVersion"]).Trim() });
         }
 
+        /// <summary>
+        /// NVIDIA writes "Version98.6.34.0.dd" (text, or the same in binary); its readmes write "98.06.34.00.DD".
+        /// Null for anything else.
+        /// </summary>
+        internal static string VbiosOf(object value)
+        {
+            var raw = value as byte[];
+            string text = raw != null ? Encoding.Unicode.GetString(raw) : value as string;
+            Match m = Regex.Match(text ?? "", @"(?<![0-9A-F.])([0-9A-F]{1,2})(?:\.([0-9A-F]{1,2})){4}(?![0-9A-F.])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            return !m.Success ? null : string.Join(".", m.Value.Split('.').Select(p => p.PadLeft(2, '0').ToUpperInvariant()));
+        }
+
+        private void ReadMemory()
+        {
+            using (var s = Wmi.Searcher("SELECT PartNumber, Speed, ConfiguredClockSpeed, FormFactor FROM Win32_PhysicalMemory"))
+                foreach (ManagementObject mo in s.Get())
+                    using (mo)
+                        Memory.Add(new MemoryFact
+                        {
+                            Part = Convert.ToString(mo["PartNumber"], CultureInfo.InvariantCulture).Trim(),
+                            Speed = Convert.ToInt32(mo["ConfiguredClockSpeed"] ?? mo["Speed"] ?? 0, CultureInfo.InvariantCulture),
+                            Desktop = Convert.ToInt32(mo["FormFactor"] ?? 0, CultureInfo.InvariantCulture) == 8 // DIMM; 12 is a laptop module
+                        });
+        }
+
+        /// <summary>Blue screens and application crashes of a scan: the events, and the dumps no event reports.</summary>
+        internal static List<CrashFact> CrashesOf(ScanResult res, DateTime now)
+        {
+            DateTime since = now.AddDays(-CrashDays);
+            Func<uint, uint> plain = code => code & 0x0FFFFFFF; // 0x1000007E is 0x7E, written by a small dump
+            var events = (res.Events ?? new List<CrashEventItem>()).Concat(res.OlderEvents ?? new List<CrashEventItem>());
+            var all = events.Where(e => e.Category == CrashCategory.BSOD).Select(e => new CrashFact { Code = plain(CrashCatalog.StopCode(e)), Time = e.Timestamp })
+                .Concat(events.Where(e => e.Category == CrashCategory.AppCrash).Select(e => new CrashFact { App = e.Source, Time = e.Timestamp }))
+                .Concat((res.Minidumps ?? new List<MinidumpReportItem>()).Where(d => CrashCatalog.IsOwnBlueScreen(d, since)).Select(d => new CrashFact { Code = plain(d.BugCheckCode), Time = d.CrashTime }));
+            return all.Where(c => c.Time >= since && (c.Code != 0 || !string.IsNullOrEmpty(c.App))).OrderByDescending(c => c.Time).ToList();
+        }
+
         private void ReadDriverFiles()
         {
             string windir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -199,6 +289,7 @@ namespace WinCrashDoctor.Detection
                     {
                         string p = k != null ? Text(k, "ImagePath").Trim('"') : "";
                         if (!p.EndsWith(".sys", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (k.GetValue("Start") is int start && start == 4) continue; // disabled: never loaded
                         if (p.StartsWith(@"\??\", StringComparison.Ordinal)) p = p.Substring(4);
                         if (p.StartsWith(@"\SystemRoot\", StringComparison.OrdinalIgnoreCase)) p = Path.Combine(windir, p.Substring(12));
                         else if (p.StartsWith(@"System32\", StringComparison.OrdinalIgnoreCase)) p = Path.Combine(windir, p);
