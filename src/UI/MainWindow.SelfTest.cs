@@ -395,7 +395,7 @@ namespace WinCrashDoctor
             Func<FixStatus, JournalEntry, List<string>> buttons = (status, undo) =>
             {
                 var names = new List<string>();
-                var todo = new Stack<object>(new object[] { BuildFixCard(new RegistryFixItem { Id = "test", Title = "T", Explanation = "E", ApplyBtn = "Go", CurrentValue = "", Status = status }, (a, b, c) => { }, undo) });
+                var todo = new Stack<object>(new object[] { BuildFixCard(new RegistryFixItem { Id = "test", Title = "T", Explanation = "E", ApplyBtn = "Go", CurrentValue = "", Status = status }, (a, b, c) => { }, undo, false) });
                 while (todo.Count > 0)
                 {
                     var el = todo.Pop() as DependencyObject;
@@ -406,10 +406,10 @@ namespace WinCrashDoctor
                 }
                 return names;
             };
-            string undoName = WithoutIcon(Localizer.S("history.undo")), details = Localizer.S("main_window.details");
-            expect("Correctif actif : aucun bouton « Actif », seulement les détails", buttons(FixStatus.Applied, null).SequenceEqual(new[] { details }));
+            string undoName = WithoutIcon(Localizer.S("history.undo"));
+            expect("Correctif actif : son état, aucun bouton", buttons(FixStatus.Applied, null).Count == 0);
             var withUndo = buttons(FixStatus.Applied, new JournalEntry());
-            expect("Correctif actif posé par Byeblue : bouton Annuler (" + string.Join(", ", withUndo) + ")", withUndo.Count == 2 && withUndo.Contains(details) && withUndo.Contains(undoName));
+            expect("Correctif actif posé par Byeblue : bouton Annuler (" + string.Join(", ", withUndo) + ")", withUndo.SequenceEqual(new[] { undoName }));
             expect("Correctif à appliquer : son bouton", buttons(FixStatus.Recommended, null).Contains("Go"));
             expect("Correctifs : le bouton « Appliquer » ou « Aucun correctif requis », jamais les deux", _btnApplyAllRec.Visibility != Visibility.Visible || _nothingToFix.Visibility != Visibility.Visible);
 
@@ -459,14 +459,39 @@ namespace WinCrashDoctor
                 (!moves || (half > 0 && half < 120)) && full && still && fold.Visibility == Visibility.Collapsed && under.TranslatePoint(new Point(0, 0), foldHost).Y == 0);
             _toastHost.Children.Remove(foldHost);
 
-            // The real buttons: "Learn more" (hardware) and the details of a fix
+            // The real cards: each one unfolds; inside the hardware ones, "Learn more" too
             SwitchTab(TabHardware);
             SwitchHealthSubTab(0);
+            await Settle();
+            var checks = _hwCardsContainer.Children.OfType<ClickableCard>().ToList();
+            expect("Matériel : une carte par contrôle", checks.Count == (_lastResult == null || _lastResult.HardwareChecks == null ? 0 : _lastResult.HardwareChecks.Count));
+            await ExpectCardUnfolds("Carte Matériel", checks.FirstOrDefault(c => c.Expanded == false), _healthHwPanel, moves, expect, sb);
+            foreach (ClickableCard c in checks) c.OpenNow();
             await Settle();
             await ExpectUnfolds("En savoir plus", _svHealthHw, b => HasText(b, WithoutIcon(Localizer.S("health.learn_more"))), moves, expect, sb);
             SwitchTab(TabFixes);
             await Settle();
-            await ExpectUnfolds("Détails d'un correctif", _fixesListPanel, b => (b.ToolTip as string) == Localizer.S("main_window.details"), moves, expect, sb);
+            await ExpectCardUnfolds("Groupe de correctifs", _fixPaths.Values.Where(p => p.Length == 2).Select(p => p[0]).FirstOrDefault(c => c.Expanded == false), _fixesListPanel, moves, expect, sb);
+            string folded1 = _fixPaths.Where(p => p.Value.Length == 2 && p.Value.All(c => c.Expanded == false)).Select(p => p.Key).FirstOrDefault();
+            if (folded1 == null) sb.AppendLine("[SKIP] Correctif dans un groupe fermé : aucun sur ce PC");
+            else
+            {
+                OpenFix(folded1);
+                await Settle();
+                expect("Lien vers un correctif d'un groupe fermé : le groupe et la carte s'ouvrent", IsFixFocused(folded1) && _fixPaths[folded1].All(c => c.Expanded == true && c.IsVisible));
+                RenderFixesCards(_lastResult.Fixes);
+                expect("Correctifs : une carte ouverte le reste après une nouvelle analyse", _fixPaths[folded1].All(c => c.Expanded == true));
+            }
+            int clicks = 0;
+            var text = new TextBlock { Text = "x" };
+            ClickableCard reading = FoldCard("test:reading", true, "T", null, null, null, null, text);
+            reading.Activated += () => clicks++;
+            foreach (RoutedEvent ev in new[] { UIElement.MouseDownEvent, UIElement.MouseUpEvent })
+                text.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = ev });
+            expect("Carte ouverte : un clic sur son texte ne la referme pas", clicks == 0 && reading.Expanded == true);
+            _foldOpen.Clear();
+            RenderFixesCards(_lastResult.Fixes);
+            RenderHealthAndDumps(_lastResult);
 
             // Menu folded and unfolded
             bool folded = _sidebarCollapsed;
@@ -531,16 +556,28 @@ namespace WinCrashDoctor
             if (button == null) { sb.AppendLine("[SKIP] " + label + " : aucun bouton sur cette page"); return; }
             var scroll = page as ScrollViewer;
             FrameworkElement grows = scroll != null ? (FrameworkElement)scroll.Content : page;
-            Action click = () => button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-            double closed = grows.ActualHeight;
+            await ExpectGrows(label, grows, () => button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)), moves, expect);
+        }
+
+        /// <summary>The same, for a card or a group that opens on click.</summary>
+        private async Task ExpectCardUnfolds(string label, ClickableCard card, FrameworkElement grows, bool moves, Action<string, bool> expect, StringBuilder sb)
+        {
+            if (card == null) { sb.AppendLine("[SKIP] " + label + " : aucune carte fermée sur cette page"); return; }
+            await ExpectGrows(label, grows, card.Activate, moves, expect);
+        }
+
+        private async Task ExpectGrows(string label, FrameworkElement grows, Action click, bool moves, Action<string, bool> expect)
+        {
+            // Not ActualHeight: a list shorter than the window is stretched to it, and would seem not to grow.
+            double closed = grows.DesiredSize.Height;
             click();
             await Task.Delay(120);
-            double partly = grows.ActualHeight - closed;
+            double partly = grows.DesiredSize.Height - closed;
             await Settle();
-            double open = grows.ActualHeight - closed;
+            double open = grows.DesiredSize.Height - closed;
             click();
             await Settle();
-            double after = grows.ActualHeight - closed;
+            double after = grows.DesiredSize.Height - closed;
             expect(label + " : le texte se déroule (" + partly.ToString("0") + " puis " + open.ToString("0") + " px) et se replie",
                 open > 20 && (!moves || (partly > 0 && partly < open)) && Math.Abs(after) < 1);
         }

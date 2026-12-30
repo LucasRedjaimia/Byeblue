@@ -150,6 +150,7 @@ namespace WinCrashDoctor
             }
             if (card == null) return;
 
+            foreach (ClickableCard c in _fixPaths[fix.Id]) c.OpenNow();
             HighlightFixCard(card, fix);
             ScrollFixCardIntoView(card);
             // Once more after the page fade-in / first layout pass, when the sizes are final.
@@ -171,9 +172,8 @@ namespace WinCrashDoctor
 
         private Border FindFixCard(string fixId)
         {
-            if (_fixesListPanel == null) return null;
-            return _fixesListPanel.Children.OfType<Border>()
-                .FirstOrDefault(b => string.Equals(b.Tag as string, fixId, StringComparison.OrdinalIgnoreCase));
+            ClickableCard[] path;
+            return fixId != null && _fixPaths.TryGetValue(fixId, out path) ? path.Last() : null;
         }
 
         private void ScrollFixCardIntoView(Border card)

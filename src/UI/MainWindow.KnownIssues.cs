@@ -24,26 +24,11 @@ namespace WinCrashDoctor
                 .ToList();
         }
 
-        /// <summary>One titled list of issue cards (nothing when the list is empty).</summary>
-        private void AddIssueSection(string titleKey, string subKey, List<IssueResult> issues)
+        /// <summary>The issues in one state, as a closed group (nothing when there is none).</summary>
+        private void AddIssueGroup(Panel host, string titleKey, string subKey, List<IssueResult> issues, IssueState state)
         {
-            if (issues.Count == 0) return;
-            _fixesListPanel.Children.Add(ResFg(new TextBlock
-            {
-                Text = Localizer.S(titleKey) + " (" + issues.Count + ")",
-                FontSize = 16,
-                FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, _fixesListPanel.Children.Count > 0 ? 18 : 0, 0, 2),
-                TextWrapping = TextWrapping.Wrap
-            }, "TextPrimary"));
-            _fixesListPanel.Children.Add(ResFg(new TextBlock
-            {
-                Text = Localizer.S(subKey),
-                FontSize = 12,
-                Margin = new Thickness(0, 0, 0, 8),
-                TextWrapping = TextWrapping.Wrap
-            }, "TextSecondary"));
-            foreach (IssueResult r in issues) _fixesListPanel.Children.Add(BuildIssueCard(r));
+            AddFoldGroup(host, "group:" + state, Localizer.S(titleKey), Localizer.S(subKey),
+                issues.Where(r => r.State == state).Select(r => BuildIssueCard(r, false)).ToList());
         }
 
         internal static string IssueStateText(IssueState s)
@@ -70,59 +55,36 @@ namespace WinCrashDoctor
             }
         }
 
-        private Border BuildIssueCard(IssueResult r)
+        private ClickableCard BuildIssueCard(IssueResult r, bool open)
         {
             KnownIssue issue = r.Issue;
-            Border card = ResBorder(ResBg(new Border
+            var body = new StackPanel();
+            body.Children.Add(FoldText(issue.What, "TextSecondary", 0));
+            if (r.State != IssueState.Fixed) // nothing left to do
             {
-                CornerRadius = new CornerRadius(4),
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(18, 14, 14, 14),
-                Margin = new Thickness(0, 0, 0, 4)
-            }, "BgCard"), "BorderCard");
+                TextBlock fix = FoldText("", "TextPrimary", 6);
+                fix.Inlines.Add(new Run(IssueActionText(issue.action) + Localizer.S("known_issues.colon")) { FontWeight = FontWeights.SemiBold });
+                fix.Inlines.Add(new Run(issue.Fix));
+                body.Children.Add(fix);
+            }
 
-            Grid row = new Grid();
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            StackPanel left = new StackPanel { Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Center };
-            left.Children.Add(ResFg(new TextBlock { Text = issue.Title, FontSize = 14, TextWrapping = TextWrapping.Wrap }, "TextPrimary"));
-            left.Children.Add(ResFg(new TextBlock { Text = issue.What, FontSize = 12, Margin = new Thickness(0, 2, 0, 4), TextWrapping = TextWrapping.Wrap }, "TextSecondary"));
-
-            TextBlock fix = ResFg(new TextBlock { FontSize = 12, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap }, "TextPrimary");
-            fix.Inlines.Add(new Run(IssueActionText(issue.action) + Localizer.S("known_issues.colon")) { FontWeight = FontWeights.SemiBold });
-            fix.Inlines.Add(new Run(issue.Fix));
-            if (r.State != IssueState.Fixed) left.Children.Add(fix); // nothing left to do
-
-            // State, hardware concerned, then the versions compared
-            TextBlock meta = ResFg(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }, "TextMuted");
-            var state = new Run(IssueStateText(r.State));
-            state.SetResourceReference(TextElement.ForegroundProperty,
-                r.State == IssueState.Affected ? "WarnFg" : r.State == IssueState.Fixed ? "SuccessFg" : "TextMuted");
-            meta.Inlines.Add(state);
-            meta.Inlines.Add(new Run("  ·  " + issue.scope));
-            if (issue.evidence == "community") meta.Inlines.Add(new Run("  ·  " + Localizer.S("known_issues.evidence_community")));
-            left.Children.Add(meta);
-
+            // Hardware concerned, then the versions compared
+            body.Children.Add(FoldText(issue.scope + (issue.evidence == "community" ? "  ·  " + Localizer.S("known_issues.evidence_community") : ""), "TextMuted", 8));
             var versions = new List<string>();
             if (!string.IsNullOrEmpty(r.Found)) versions.Add(Localizer.F("known_issues.on_this_pc", r.Found));
             if (!string.IsNullOrEmpty(r.FixedIn)) versions.Add(Localizer.F("known_issues.fixed_in", r.FixedIn));
-            if (versions.Count > 0)
-                left.Children.Add(ResFg(new TextBlock { Text = string.Join("  ·  ", versions), FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap }, "TextMuted"));
+            if (versions.Count > 0) body.Children.Add(FoldText(string.Join("  ·  ", versions), "TextMuted", 0));
 
-            Grid.SetColumn(left, 0);
-            row.Children.Add(left);
+            Button page = CreateFlatButton(Localizer.S("known_issues.open_page"), "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
+            page.ToolTip = r.Url;
+            page.Click += (s, e) => ExecuteQuickAction(null, r.Url);
+            var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+            AddFoldButton(buttons, page);
+            body.Children.Add(buttons);
 
-            Button open = CreateFlatButton(Localizer.S("known_issues.open_page"), "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
-            open.MinWidth = 118;
-            open.VerticalAlignment = VerticalAlignment.Center;
-            open.ToolTip = r.Url;
-            open.Click += (s, e) => ExecuteQuickAction(null, r.Url);
-            Grid.SetColumn(open, 1);
-            row.Children.Add(open);
-
-            card.Child = row;
-            return card;
+            // In a group, the state is already in its title.
+            bool affected = r.State == IssueState.Affected;
+            return FoldCard("issue:" + issue.id, open, issue.Title, null, affected ? IssueStateText(r.State) : null, "WarnFg", null, body);
         }
     }
 }
