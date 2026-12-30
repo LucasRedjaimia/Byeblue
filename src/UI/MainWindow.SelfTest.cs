@@ -140,6 +140,15 @@ namespace WinCrashDoctor
             if (disturbed && tip != null) sb.AppendLine("[SKIP] Graphe de stabilité : fenêtre déplacée ou quittée pendant les trois mesures de l'infobulle");
             else expect("Graphe de stabilité : infobulle centrée sur le point survolé et qui le suit (" + string.Join(", ", placed) + ")", follows);
 
+            // ---- Tooltips: a long text wraps, it does not run past the window
+            var longTip = new ToolTip { Content = string.Join(" ", Enumerable.Repeat("graphics card", 40)), PlacementTarget = _heroBody };
+            longTip.IsOpen = true;
+            await Settle();
+            double tipWidth = longTip.ActualWidth, tipHeight = longTip.ActualHeight;
+            longTip.IsOpen = false;
+            if (tipWidth <= 0) sb.AppendLine("[SKIP] Infobulle : Windows l'a fermée avant la mesure");
+            else expect("Infobulle : un texte long passe à la ligne (" + (int)tipWidth + " × " + (int)tipHeight + " px)", tipWidth <= 420 && tipHeight > 60);
+
             // ---- Stability chart: a day with a crash opens it, whatever its place in the list
             int crashDay = _stabilityChart.Days.FindIndex(d => d.Main != null);
             if (crashDay < 0) sb.AppendLine("[SKIP] Graphe de stabilité : aucun crash sur 30 jours, clic sur un jour non testé");

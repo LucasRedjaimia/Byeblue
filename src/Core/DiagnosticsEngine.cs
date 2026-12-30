@@ -1098,9 +1098,7 @@ namespace WinCrashDoctor
                 res.IsHealthy = false;
                 main = CrashCategory.GpuDriver;
                 res.DiagnosisTitle = Localizer.S("diagnostics_engine.issue_detected_graphics_driver_timeout_t");
-                res.DiagnosisBody = Localizer.F("diagnostics_engine.gpu_crashes_body",
-                    hasGraphite ? Localizer.S("diagnostics_engine.graphite_crashes_also_found") : "",
-                    res.GpuTdrCount, res.GpuBsodCount, res.GpuHangCount);
+                res.DiagnosisBody = GpuCrashesBody(res, hasGraphite);
             }
             else if (hasStorage && !hasNvmeReset) // files may be at risk
             {
@@ -1142,6 +1140,26 @@ namespace WinCrashDoctor
                 if (others.Count > 0) res.DiagnosisBody += " " + Localizer.F("diagnostics_engine.also_recorded", string.Join(", ", others));
             }
             if (res.EventLogUnreadable) res.DiagnosisBody += " " + Localizer.S("diagnostics_engine.scan_incomplete_body");
+        }
+
+        /// <summary>"3 blue screens and 4 hangs in 30 days": only what was recorded, a zero says nothing useful.</summary>
+        private static string GpuCrashesBody(ScanResult res, bool hasGraphite)
+        {
+            var counts = new List<string>();
+            if (res.GpuTdrCount > 0) counts.Add(Localizer.P("diagnostics_engine.gpu_driver_errors", res.GpuTdrCount));
+            if (res.GpuBsodCount > 0) counts.Add(Localizer.P("diagnostics_engine.gpu_blue_screens", res.GpuBsodCount));
+            if (res.GpuHangCount > 0) counts.Add(Localizer.P("diagnostics_engine.gpu_hangs", res.GpuHangCount));
+            string list = counts.Count == 3 ? Localizer.F("diagnostics_engine.list_three", counts[0], counts[1], counts[2])
+                : counts.Count == 2 ? Localizer.F("diagnostics_engine.list_two", counts[0], counts[1])
+                : counts[0];
+            string period = res.FilterStartTime.HasValue
+                ? Localizer.P("diagnostics_engine.in_days", Math.Max(1, (long)Math.Round((DateTime.Now - res.FilterStartTime.Value).TotalDays)))
+                : Localizer.S("diagnostics_engine.across_all_history");
+            // One hang can also be a blue screen, and the driver often logs several errors for one incident.
+            bool overlap = counts.Count > 1 || res.GpuTdrCount > 1;
+            return Localizer.F("diagnostics_engine.gpu_crashes_body",
+                hasGraphite ? Localizer.S("diagnostics_engine.graphite_crashes_also_found") : "",
+                list, period, overlap ? Localizer.S("diagnostics_engine.gpu_count_twice") : "");
         }
 
         /// <summary>
