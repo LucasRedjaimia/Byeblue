@@ -222,7 +222,6 @@ namespace WinCrashDoctor
             events = events.OrderByDescending(e => e.Timestamp).ToList();
 
             Detection.MachineFacts.Refresh();
-            List<Detection.IssueResult> knownIssues = Detection.KnownIssues.Evaluate(Detection.MachineFacts.Current);
             _evidence = FixesWithEvidence(events);
             List<RegistryFixItem> fixes = InspectAllFixes(true);
 
@@ -243,13 +242,13 @@ namespace WinCrashDoctor
                 Recordings = CrashRecorder.All(),
                 Usage = CrashRecorder.Usage(),
                 Fixes = fixes,
-                KnownIssues = knownIssues,
                 HardwareChecks = hwChecks,
                 ConflictChecks = conflictChecks,
                 Minidumps = minidumps,
                 MinidumpFolderNeedsAdmin = minidumpNeedsAdmin,
                 EventLogUnreadable = !systemRead || !applicationRead
             };
+            EvaluateKnownIssues(res);
             res.CountEvents();
             res.GpuHangCount = CountGpuHangs(startTimeFilter);
 
@@ -258,6 +257,26 @@ namespace WinCrashDoctor
             catch (Exception ex) { Log.Warn(ex, "drivers"); res.Drivers = new List<DriverInfo>(); }
             BuildSmartDiagnosis(res);
             return res;
+        }
+
+        /// <summary>The catalogue against this PC's parts and the crashes of this scan; again when more dumps are read.</summary>
+        public static void EvaluateKnownIssues(ScanResult res)
+        {
+            Detection.MachineFacts pc = Detection.MachineFacts.Current;
+            pc.Crashes = Detection.MachineFacts.CrashesOf(res, DateTime.Now);
+            res.KnownIssues = Detection.KnownIssues.Evaluate(pc);
+        }
+
+        /// <summary>The same without a full scan: the parts read again, and the crashes of the event log.</summary>
+        public static List<Detection.IssueResult> KnownIssuesNow()
+        {
+            DateTime since = DateTime.Now.AddDays(-Detection.MachineFacts.CrashDays);
+            var res = new ScanResult { Events = new List<CrashEventItem>() };
+            ScanSystemEvents(since, res.Events);
+            ScanApplicationEvents(since, res.Events, GetHardwareSummary());
+            Detection.MachineFacts.Refresh();
+            EvaluateKnownIssues(res);
+            return res.KnownIssues;
         }
 
         public static void RefreshLocalizedHealthAndConflicts(ScanResult res, List<DiskSmartInfo> cachedAdminSmart)

@@ -520,8 +520,7 @@ namespace WinCrashDoctor
                             sb.AppendLine("  Registry/Target: " + f.RegPathDisplay);
                             sb.AppendLine("  Explanation: " + f.Explanation);
                         }
-                        Detection.MachineFacts.Refresh();
-                        string issues = Detection.KnownIssues.ReportText(Detection.KnownIssues.Evaluate(Detection.MachineFacts.Current));
+                        string issues = Detection.KnownIssues.ReportText(DiagnosticsEngine.KnownIssuesNow());
                         if (issues.Length > 0)
                         {
                             sb.AppendLine();

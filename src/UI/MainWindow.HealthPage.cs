@@ -654,6 +654,7 @@ namespace WinCrashDoctor
                         res.Minidumps = res.Minidumps.OrderByDescending(d => d.CrashTime).ToList();
                     }
 
+                    DiagnosticsEngine.EvaluateKnownIssues(res);
                     res.CountEvents();
                     DiagnosticsEngine.BuildSmartDiagnosis(res); // the dumps just read can contradict "stable"
                     // A rescan may have replaced the result during the hardware probe.

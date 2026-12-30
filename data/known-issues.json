@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-22",
+ "updated": "2026-12-30",
  "issues": [
   {
    "id": "intel_vmin_shift",
@@ -17,6 +17,22 @@
      "cpuId": ["6-183-1"],
      "cpuName": ["i9-1[34]900(KS|KF|K|F)?(\\s|$)", "i7-1(3700(KF|K|F)?|4700(KF|K|F)?|3790F|4790F)(\\s|$)", "i5-1[34]600KF?(\\s|$)"],
      "microcodeBelow": "0x12F"
+    }]
+  },
+  {
+   "id": "intel_unreal_worn",
+   "part": "cpu",
+   "scope": "Core i5-13600K / 14600K, i7-13700 / 14700, i9-13900 / 14900 (desktop)",
+   "action": "replacement",
+   "evidence": "vendor",
+   "url": "https://www.radgametools.com/oodleintel.htm",
+   "ownFix": true,
+   "sources": ["https://www.radgametools.com/oodleintel.htm", "https://community.intel.com/t/intel-core-13th-and-14th-gen-vmin-shift-instabilty-update-new-microcode-update-0x12f/132113"],
+   "cases": [
+    {
+     "cpuId": ["6-183-1"],
+     "cpuName": ["i9-1[34]900(KS|KF|K|F)?(\\s|$)", "i7-1(3700(KF|K|F)?|4700(KF|K|F)?|3790F|4790F)(\\s|$)", "i5-1[34]600KF?(\\s|$)"],
+     "crashApp": "-Win64-Shipping\\.exe$"
     }]
   },
   {
@@ -193,20 +209,37 @@
     }]
   },
   {
+   "id": "amd_am5_four_sticks",
+   "part": "cpu",
+   "scope": "Ryzen 7000 / 8000G / 9000, socket AM5",
+   "action": "setting",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html",
+   "ownFix": true,
+   "sources": ["https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html", "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html", "https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-7-8700g.html"],
+   "cases": [
+    {
+     "cpuId": ["25-97", "25-117", "25-120", "26-68"],
+     "board": ["(X870|B850|B840|X670|B650|A620)"],
+     "memorySticks": 4,
+     "memoryAbove": 3600
+    }]
+  },
+  {
    "id": "asrock_ryzen_9000",
    "part": "board",
    "scope": "ASRock AM5 + Ryzen 9000",
    "action": "bios",
-   "fixedIn": "BIOS 4.10",
    "evidence": "vendor",
    "url": "https://www.notebookcheck.net/ASRock-finally-addresses-AMD-Ryzen-9000X3D-failures-but-questions-remain.1026984.0.html",
    "ownFix": true,
-   "sources": ["https://www.notebookcheck.net/ASRock-finally-addresses-AMD-Ryzen-9000X3D-failures-but-questions-remain.1026984.0.html", "https://wccftech.com/asrock-starts-rolling-out-stable-bios-v4-10-with-agesa-1-3-0-0a-for-am5-motherboards/", "https://heise.de/-10629514"],
+   "sources": ["https://www.notebookcheck.net/ASRock-finally-addresses-AMD-Ryzen-9000X3D-failures-but-questions-remain.1026984.0.html", "https://wccftech.com/asrock-starts-rolling-out-stable-bios-v4-10-with-agesa-1-3-0-0a-for-am5-motherboards/", "https://heise.de/-10629514", "https://www.igorslab.de/en/ryzen-7-9800x3d-on-asrock-new-reports-of-failures-despite-bios-4-10-keep-the-am5-issue-in-the-spotlight/"],
    "cases": [
     {
      "cpuId": ["26-68"],
      "board": ["^ASRock"],
-     "biosBelow": "4.10"
+     "biosBelow": "4.10",
+     "fixUnproven": true
     }]
   },
   {
@@ -540,6 +573,20 @@
     }]
   },
   {
+   "id": "memory_mixed",
+   "part": "board",
+   "scope": "DDR4 / DDR5",
+   "action": "replacement",
+   "evidence": "vendor",
+   "url": "https://www.corsair.com/explorer/diy-builder/memory/can-i-mix-corsair-memory-kits/",
+   "ownFix": true,
+   "sources": ["https://www.corsair.com/explorer/diy-builder/memory/can-i-mix-corsair-memory-kits/"],
+   "cases": [
+    {
+     "memoryMixed": true
+    }]
+  },
+  {
    "id": "gigabyte_z690i_pcie4",
    "part": "board",
    "scope": "Gigabyte Z690I AORUS ULTRA",
@@ -707,6 +754,23 @@
     }]
   },
   {
+   "id": "radeon_two_adapters",
+   "part": "gpu",
+   "scope": "Radeon RX 7000 / 9000 + integrated Radeon",
+   "action": "driver",
+   "fixedIn": "Adrenalin 26.8.1",
+   "evidence": "vendor",
+   "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-8-1.html",
+   "sources": ["https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-8-1.html"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["1002:744C", "1002:747E", "1002:7480", "1002:7483", "1002:73F0", "1002:7499", "1002:749F", "1002:7550", "1002:7590"],
+     "otherDisplay": ["1002"],
+     "driverBelow": "32.0.31041.1004"
+    }]
+  },
+  {
    "id": "radeon_rx9000_framegen",
    "part": "gpu",
    "scope": "Radeon RX 9000",
@@ -826,16 +890,33 @@
    "scope": "Intel Arc B580 / B570, Windows 11 25H2",
    "action": "driver",
    "evidence": "vendor",
-   "url": "https://www.intel.com/content/www/us/en/support/articles/000103298/graphics/intel-arc-dedicated-graphics-family.html",
+   "url": "https://github.com/IGCIT/Intel-GPU-Community-Issue-Tracker-IGCIT/issues/1546",
    "ownFix": true,
-   "sources": ["https://www.intel.com/content/www/us/en/support/articles/000103298/graphics/intel-arc-dedicated-graphics-family.html", "https://community.intel.com/t/pc-freezing-after-startup-arc-b580/142926"],
+   "sources": ["https://github.com/IGCIT/Intel-GPU-Community-Issue-Tracker-IGCIT/issues/1546", "https://www.intel.com/content/www/us/en/support/articles/000103298/graphics/intel-arc-dedicated-graphics-family.html", "https://community.intel.com/t/pc-freezing-after-startup-arc-b580/142926"],
    "cases": [
     {
      "display": true,
      "device": ["8086:E20B", "8086:E20C"],
      "minBuild": 26200,
      "maxBuild": 26200,
-     "driverFrom": "32.0.101.8974"
+     "driverFrom": "32.0.101.8974",
+     "affectedUnsure": true
+    }]
+  },
+  {
+   "id": "arc_b_ryzen_restart",
+   "part": "gpu",
+   "scope": "Intel Arc B580 / B570 + Ryzen 5 5500, 5600G, 5650G, Ryzen 7 5700G",
+   "action": "bios",
+   "evidence": "vendor",
+   "url": "https://github.com/IGCIT/Intel-GPU-Community-Issue-Tracker-IGCIT/issues/1262",
+   "ownFix": true,
+   "sources": ["https://github.com/IGCIT/Intel-GPU-Community-Issue-Tracker-IGCIT/issues/1262", "https://www.intel.com/content/www/us/en/support/articles/000102425/graphics.html"],
+   "cases": [
+    {
+     "cpuName": ["Ryzen \\d (PRO )?(5500|5600G|5650G|5700G)(\\s|$)"],
+     "display": true,
+     "device": ["8086:E20B", "8086:E20C"]
     }]
   },
   {
@@ -1032,6 +1113,106 @@
      "device": ["10DE:2B85", "10DE:2B87", "10DE:2B8C", "10DE:2C02", "10DE:2C05", "10DE:2F04", "10DE:2C09", "10DE:2D04", "10DE:2D05", "10DE:2F06", "10DE:2D83", "10DE:2C18", "10DE:2C58", "10DE:2C19", "10DE:2C59", "10DE:2F18", "10DE:2F58", "10DE:2D18", "10DE:2D58", "10DE:2D19", "10DE:2D59", "10DE:2D98", "10DE:2DD8"],
      "display": true,
      "driverBelow": "580.88"
+    }]
+  },
+  {
+   "id": "nvidia_rtx50_0x116",
+   "part": "gpu",
+   "scope": "GeForce RTX 50 (desktop)",
+   "action": "setting",
+   "evidence": "community",
+   "url": "https://www.nvidia.com/en-us/geforce/forums/game-ready-drivers/13/568134/rtx-5080-videotdrerror-0x116-bsod-solved/3594337/",
+   "ownFix": true,
+   "sources": ["https://www.nvidia.com/en-us/geforce/forums/game-ready-drivers/13/568134/rtx-5080-videotdrerror-0x116-bsod-solved/3594337/", "https://www.nvidia.com/en-us/geforce/forums/geforce-graphics-cards/5/588990/stable-solution-rtx-50-series-constant-0x116-tdr-c/", "https://www.nvidia.com/en-us/geforce/forums/game-ready-drivers/13/587727/bug-report-rtx-5060-persistent-videotdrfailure-0x/", "https://forums.developer.nvidia.com/t/bug-report-rtx-5090-gpu-lost-0x116-tdr-and-failed-warm-reboot-after-pcie-sram-ecc-events-windows-11-610-62/378873", "https://rog-forum.asus.com/t5/gaming-motherboards/rtx-5080-riser-cable-issues/td-p/1109406"],
+   "cases": [
+    {
+     "display": true,
+     "device": ["10DE:2B85", "10DE:2B87", "10DE:2B8C", "10DE:2C02", "10DE:2C05", "10DE:2F04", "10DE:2C09", "10DE:2D04", "10DE:2D05", "10DE:2F06", "10DE:2D83"],
+     "crash": ["0x116"]
+    }]
+  },
+  {
+   "id": "nvidia_dell_rtx50",
+   "part": "gpu",
+   "scope": "Alienware 16 / 16X / 18, Dell 16 Premium, Dell Pro Max 16",
+   "action": "driver",
+   "evidence": "vendor",
+   "url": "https://www.dell.com/support/kbdoc/en-us/000325268",
+   "ownFix": true,
+   "sources": ["https://www.dell.com/support/kbdoc/en-us/000325268"],
+   "cases": [
+    {
+     "system": ["\\b(AA16250|AA18250)\\b"],
+     "display": true,
+     "device": ["10DE"],
+     "driverBelow": "592.02",
+     "driverIn": ["595.79"],
+     "fixedIn": "592.02"
+    },
+    {
+     "system": ["\\b(AC16250|AC16251)\\b"],
+     "display": true,
+     "device": ["10DE"],
+     "driverBelow": "596.08",
+     "fixedIn": "596.08"
+    },
+    {
+     "system": ["\\b(DA16250)\\b"],
+     "display": true,
+     "device": ["10DE"],
+     "driverBelow": "581.95",
+     "driverIn": ["595.79"],
+     "fixedIn": "581.95"
+    },
+    {
+     "system": ["\\b(MC16250)\\b"],
+     "display": true,
+     "device": ["10DE"],
+     "driverBelow": "596.71",
+     "fixedIn": "596.71"
+    }]
+  },
+  {
+   "id": "nvidia_legion_rtx50_vbios",
+   "part": "gpu",
+   "scope": "Lenovo Legion Pro 5 16ADR10, Pro 7 16AFR10H, 5 15AKP10, 5 15IAX10",
+   "action": "firmware",
+   "evidence": "vendor",
+   "url": "https://download.lenovo.com/consumer/mobiles/legion_pro5_16adr10_gpu_vbios_update_readme.txt",
+   "ownFix": true,
+   "sources": ["https://download.lenovo.com/consumer/mobiles/legion_pro5_16adr10_gpu_vbios_update_readme.txt", "https://download.lenovo.com/consumer/mobiles/legion_pro7_16afr10h_gpu_vbios_update_readme.txt", "https://download.lenovo.com/consumer/mobiles/legion5_15akp10_vbios_readme.txt", "https://download.lenovo.com/consumer/mobiles/legion5_15iax10_vbios_readme.txt"],
+   "cases": [
+    {
+     "system": ["\\b(83LT)"],
+     "display": true,
+     "device": ["10DE"],
+     "vbiosIn": ["98.07.1C.00.C7", "98.06.34.00.DD", "98.06.34.00.DC"],
+     "vbiosFixed": ["98.07.1C.40.9F", "98.06.34.40.AB", "98.06.5D.00.84"],
+     "url": "https://download.lenovo.com/consumer/mobiles/legion_pro5_16adr10_gpu_vbios_update_readme.txt"
+    },
+    {
+     "system": ["\\b(83RU)"],
+     "display": true,
+     "device": ["10DE"],
+     "vbiosIn": ["98.05.55.00.06", "98.03.A2.00.23"],
+     "vbiosFixed": ["98.05.55.00.10", "98.03.A2.00.2E"],
+     "url": "https://download.lenovo.com/consumer/mobiles/legion_pro7_16afr10h_gpu_vbios_update_readme.txt"
+    },
+    {
+     "system": ["\\b(83F1)"],
+     "display": true,
+     "device": ["10DE"],
+     "vbiosIn": ["98.07.1C.00.D7", "98.07.1C.00.D6", "98.06.34.00.12", "98.06.34.00.13", "98.06.34.00.10", "98.06.34.00.11"],
+     "vbiosFixed": ["98.07.1C.40.88", "98.07.1C.40.89", "98.06.34.40.81", "98.06.34.40.82", "98.06.34.40.7F", "98.06.34.40.80"],
+     "url": "https://download.lenovo.com/consumer/mobiles/legion5_15akp10_vbios_readme.txt"
+    },
+    {
+     "system": ["\\b(83F0|83N2)"],
+     "display": true,
+     "device": ["10DE"],
+     "vbiosIn": ["98.07.1C.00.C4", "98.07.1C.00.C5", "98.06.34.00.F0", "98.06.34.00.F1", "98.06.34.00.EE", "98.06.34.00.EF"],
+     "vbiosFixed": ["98.07.1C.40.A0", "98.07.1C.40.A1", "98.06.34.40.B1", "98.06.34.40.B2", "98.06.34.40.B3", "98.06.34.40.C1"],
+     "url": "https://download.lenovo.com/consumer/mobiles/legion5_15iax10_vbios_readme.txt"
     }]
   },
   {
@@ -1331,6 +1512,83 @@
     }]
   },
   {
+   "id": "lenovo_ssd_firmware",
+   "part": "storage",
+   "scope": "ThinkPad: Samsung PM9A1 / PM9B1 / PM9C1a, WD SN740, KIOXIA BG5 / BG6 / XG7 / XG8",
+   "action": "firmware",
+   "evidence": "vendor",
+   "url": "https://support.lenovo.com/us/en/downloads/ds119265-nvme-solid-state-drive-firmware-update-utility-for-windows-10-64-bit-thinkpad",
+   "ownFix": true,
+   "sources": ["https://support.lenovo.com/us/en/downloads/ds119265-nvme-solid-state-drive-firmware-update-utility-for-windows-10-64-bit-thinkpad", "https://download.lenovo.com/pccbbs/mobiles/fwnva70.txt"],
+   "cases": [
+    {
+     "system": ["ThinkPad"],
+     "disk": ["MZVL2(512HCJQ|1T0HCLR)-00BL7"],
+     "firmwareFixed": ["EL2QGXA7"],
+     "fixedIn": "firmware EL2QGXA7"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["MZVL22T0HBLB-00BL7"],
+     "firmwareFixed": ["AL2QGXB7"],
+     "fixedIn": "firmware AL2QGXB7"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["MZVL2(512HDJD|1T0HDLU|2T0HDLB)-00BLL"],
+     "firmwareFixed": ["6L2QGXD7"],
+     "fixedIn": "firmware 6L2QGXD7"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["MZ[AV]L4(256HBJD|512HBLU|1T0HBLB)-00BL[17L]"],
+     "firmwareFixed": ["DL2QHXC7"],
+     "fixedIn": "firmware DL2QHXC7"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["MZ[AV]L8(256HDJD|512HDLU|1T0HDLB)-00BLL"],
+     "firmwareFixed": ["7L2QKXD7"],
+     "fixedIn": "firmware 7L2QKXD7"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["SN740 SDDQ(MQD|MQE|NQD)-(256G|512G|1T00|2T00)-1[02]01"],
+     "firmwareFixed": ["73117101"],
+     "fixedIn": "firmware 73117101"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["KBG5AZN[VT].*LA KIOXIA"],
+     "firmwareFixed": ["ANLA1109", "1109ANLA"],
+     "fixedIn": "firmware ANLA1109"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["KBG6AZN[VT].*LA KIOXIA"],
+     "firmwareFixed": ["AXLA1112", "1112AXLA"],
+     "fixedIn": "firmware AXLA1112"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["KXG7AZNV.*LA KIOXIA"],
+     "firmwareFixed": ["AJLA5123", "5123AJLA"],
+     "fixedIn": "firmware AJLA5123"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["KXG7APN.*LA KIOXIA"],
+     "firmwareFixed": ["AKLA5115", "5115AKLA"],
+     "fixedIn": "firmware AKLA5115"
+    },
+    {
+     "system": ["ThinkPad"],
+     "disk": ["KXG8AZN.*LA KIOXIA"],
+     "firmwareFixed": ["APLA5108", "5108APLA"],
+     "fixedIn": "firmware APLA5108"
+    }]
+  },
+  {
    "id": "intel_760p",
    "part": "storage",
    "scope": "Intel SSD 760p",
@@ -1500,6 +1758,7 @@
    "sources": ["https://support.microsoft.com/en-us/topic/kb5078895-compatibility-issues-with-intel-smart-sound-technology-drivers-on-windows-11-f2da4985-f4b0-47b0-b907-85356d8eda1a", "https://learn.microsoft.com/en-us/windows/release-health/known-issues/known-issue-2746"],
    "cases": [
     {
+     "cpuName": ["11th Gen Intel"],
      "driverFile": "IntcAudioBus.sys",
      "minBuild": 22000,
      "fileIn": ["10.29.0.5152", "10.30.0.5152"],
@@ -1510,6 +1769,25 @@
      "minBuild": 22000,
      "fileIn": ["10.24.0.2863", "10.24.0.3316", "10.24.0.3488", "10.24.0.3633", "10.24.0.3694", "10.24.0.3851", "10.24.0.3950"],
      "fixedIn": "10.2x.0.7927"
+    }]
+  },
+  {
+   "id": "windows_kb5089573",
+   "part": "windows",
+   "scope": "Windows 11 24H2 / 25H2, builds 8524 to 8654",
+   "action": "software",
+   "fixedIn": "KB5094126 (26100.8655 / 26200.8655)",
+   "evidence": "vendor",
+   "url": "https://support.microsoft.com/help/5094126",
+   "ownFix": true,
+   "sources": ["https://support.microsoft.com/help/5094126", "https://support.microsoft.com/help/5089573"],
+   "cases": [
+    {
+     "minBuild": 26100,
+     "maxBuild": 26200,
+     "revisionFrom": 8524,
+     "revisionBelow": 8655,
+     "crash": ["0x20001", "0x1E"]
     }]
   },
   {
