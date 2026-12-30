@@ -45,6 +45,16 @@ namespace WinCrashDoctor
             get { return IsOurCommand(RegisteredCommand); }
         }
 
+        /// <summary>The option is on, but Windows will find nothing to start: the exe was moved or deleted since.</summary>
+        public static bool TargetMissing { get { return IsTargetMissing(RegisteredCommand, File.Exists); } }
+
+        internal static bool IsTargetMissing(string command, Func<string, bool> fileExists)
+        {
+            if (!IsOurCommand(command)) return false;
+            string exe = ParseExePath(command);
+            return exe == null || !fileExists(exe);
+        }
+
         private static bool IsOurCommand(string command)
         {
             return command != null && command.IndexOf(TrayArg, StringComparison.OrdinalIgnoreCase) >= 0;

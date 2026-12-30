@@ -228,6 +228,23 @@ namespace WinCrashDoctor
                 && (string)_cbChangeDay.SelectedItem == new DateTime(2026, 2, 28).ToString("D", Localizer.Culture));
             ask.Close();
 
+            // ---- Welcome screens: everything the first time, only the new ones after an update, then nothing
+            expect("Introduction : due à la première ouverture et après des nouveautés, une seule fois", OnboardingDue(null) && OnboardingDue(new AppSettings())
+                && OnboardingDue(new AppSettings { HasCompletedTour = true }) && !OnboardingDue(new AppSettings { HasCompletedTour = true, SeenNews = CurrentNews }));
+            Func<bool, List<string>> screens = onlyNew =>
+            {
+                var titles = new List<string>();
+                StartOnboarding(onlyNew);
+                PrevOnboardingStep(); // nothing before the first one
+                for (int n = 0; _onboardingActive && n < 20; n++) { titles.Add(_lblOnbKicker.Text + " | " + _lblOnbTitle.Text); NextOnboardingStep(); }
+                return titles;
+            };
+            var welcome = screens(false);
+            var news = screens(true);
+            expect("Introduction : cinq écrans différents, les deux derniers seuls après une mise à jour", welcome.Distinct().Count() == OnboardingSteps && welcome.Count == OnboardingSteps
+                && news.Count == OnboardingSteps - FirstNewStep && news.All(x => x.StartsWith(Localizer.S("onboarding.new") + " | "))
+                && news.Last().Split('|')[1] == welcome.Last().Split('|')[1] && !welcome.Concat(news).Any(x => x.Contains("onboarding.")));
+
             // ---- Sentinel notifications
             var turns = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
             DateTime t0 = DateTime.UtcNow;

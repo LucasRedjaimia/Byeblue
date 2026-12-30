@@ -11,7 +11,7 @@ namespace WinCrashDoctor
     public partial class MainWindow
     {
         private System.Windows.Controls.Primitives.ToggleButton _btnAutostart;
-        private TextBlock _lblSetAutostartTitle, _lblSetAutostartDesc;
+        private TextBlock _lblSetAutostartTitle, _lblSetAutostartDesc, _lblAutostartBroken;
 
         /// <summary>Logon start: no window, tray only, then a background check for a crash since last time.</summary>
         public async void StartInTray()
@@ -98,7 +98,9 @@ namespace WinCrashDoctor
         {
             _btnAutostart = CreateSwitch();
             _btnAutostart.Click += (s, e) => ToggleAutostart();
-            return SettingRow(Glyph.Play, out _lblSetAutostartTitle, out _lblSetAutostartDesc, _btnAutostart, false);
+            var row = SettingRow(Glyph.Play, out _lblSetAutostartTitle, out _lblSetAutostartDesc, _btnAutostart, false);
+            _lblAutostartBroken = AddStateLine(_lblSetAutostartDesc);
+            return row;
         }
 
         private void ToggleAutostart()
@@ -123,6 +125,7 @@ namespace WinCrashDoctor
             _btnAutostart.Content = Localizer.S(on ? "sentinel.on" : "sentinel.off");
             _lblSetAutostartTitle.Text = Localizer.S("sentinel.start_with_windows");
             _lblSetAutostartDesc.Text = Localizer.S("sentinel.starts_the_sentinel_at_sign_in");
+            SetStateLine(_lblAutostartBroken, Autostart.TargetMissing ? Localizer.S("sentinel.start_file_missing") : null, "WarnFg");
         }
     }
 }

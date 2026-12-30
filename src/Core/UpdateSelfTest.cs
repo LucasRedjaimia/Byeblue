@@ -106,6 +106,10 @@ namespace WinCrashDoctor
             expect("vérification du fichier en échec → entrée conservée",
                    !Autostart.ShouldRepoint(registered, copy, p => { throw new UnauthorizedAccessException(); }));
 
+            expect("fichier du démarrage supprimé → signalé ; présent, option désactivée ou entrée d'un autre → rien",
+                Autostart.IsTargetMissing(registered, gone) && Autostart.IsTargetMissing(@"""C:\Apps\Byeblue.exe --tray", present)
+                && !Autostart.IsTargetMissing(registered, present) && !Autostart.IsTargetMissing(null, gone) && !Autostart.IsTargetMissing(@"""" + installed + @"""", gone));
+
             // Manual update: the new version, downloaded next to the old file, takes the entry over; never an equal or
             // older copy (dev build, second download), nor a file whose version cannot be read.
             var v640 = new Version(6, 4, 0); var v650 = new Version(6, 5, 0);

@@ -1155,10 +1155,10 @@ namespace WinCrashDoctor
             if (found || !_scanQueued) _pendingCrashKey = null; // a queued scan may still find it
             if (found) OpenCrash(clicked);
 
-            if (!_initialTourTriggered && (_appSettings == null || !_appSettings.HasCompletedTour))
+            if (!_initialTourTriggered && OnboardingDue(_appSettings))
             {
                 _initialTourTriggered = true;
-                var op = Dispatcher.BeginInvoke(new Action(() => StartOnboarding()), System.Windows.Threading.DispatcherPriority.Background);
+                var op = Dispatcher.BeginInvoke(new Action(StartOnboardingIfDue), System.Windows.Threading.DispatcherPriority.Background);
             }
             int crashCount = _crashEntries.Count(c => (DateTime.Now - c.Time).TotalDays <= Stability.WindowDays);
             SetToast(

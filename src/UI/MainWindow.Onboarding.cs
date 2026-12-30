@@ -10,7 +10,7 @@ using System.Windows.Media.Effects;
 namespace WinCrashDoctor
 {
     /// <summary>
-    /// First-run welcome (3 screens) + one contextual tip the first time each section is opened.
+    /// First-run welcome (5 screens; after an update, only the new ones, once) + one contextual tip the first time each section is opened.
     /// Replaces the former 23-step spotlight tour.
     /// </summary>
     public partial class MainWindow : Window
@@ -32,7 +32,17 @@ namespace WinCrashDoctor
         private Button _btnOnbNext;
         private Border _onbIllustration;
 
-        private const int OnboardingSteps = 3;
+        private const int OnboardingSteps = 5;
+        /// <summary>
+        /// Raise it when screens are added at the end, and point <see cref="FirstNewStep"/> at the first of them: people who
+        /// already went through the welcome then see only those, once.
+        /// </summary>
+        internal const int CurrentNews = 1;
+        private const int FirstNewStep = 3;
+        private int _onboardingFirstStep;
+
+        /// <summary>Welcome not seen yet, or screens added since.</summary>
+        internal static bool OnboardingDue(AppSettings s) { return s == null || !s.HasCompletedTour || s.SeenNews < CurrentNews; }
 
         private void BuildOnboardingOverlay()
         {
@@ -99,10 +109,16 @@ namespace WinCrashDoctor
             };
         }
 
-        public void StartOnboarding()
+        /// <summary>The whole welcome, or only what is new for someone who has seen it.</summary>
+        private void StartOnboardingIfDue()
+        {
+            if (OnboardingDue(_appSettings)) StartOnboarding(_appSettings != null && _appSettings.HasCompletedTour);
+        }
+
+        public void StartOnboarding(bool onlyNew = false)
         {
             _onboardingActive = true;
-            _onboardingStepIndex = 0;
+            _onboardingStepIndex = _onboardingFirstStep = onlyNew ? FirstNewStep : 0;
             _onboardingOverlay.Visibility = Visibility.Visible;
             Motion.Enter(_onboardingOverlay, 0, 0);
             ShowCurrentOnboardingStep();
@@ -116,6 +132,7 @@ namespace WinCrashDoctor
             if (_appSettings != null)
             {
                 _appSettings.HasCompletedTour = true;
+                _appSettings.SeenNews = CurrentNews;
                 Localizer.SaveFullSettings(_appSettings);
             }
             if (_pendingUpdate != null) { var u = _pendingUpdate; _pendingUpdate = null; ShowUpdate(u); }
@@ -131,7 +148,7 @@ namespace WinCrashDoctor
 
         public void PrevOnboardingStep()
         {
-            if (!_onboardingActive || _onboardingStepIndex == 0) return;
+            if (!_onboardingActive || _onboardingStepIndex == _onboardingFirstStep) return;
             _onboardingStepIndex--;
             ShowCurrentOnboardingStep();
         }
@@ -151,38 +168,46 @@ namespace WinCrashDoctor
         private void ShowCurrentOnboardingStep()
         {
             int i = _onboardingStepIndex;
+            _lblOnbKicker.Text = _onboardingFirstStep > 0 ? Localizer.S("onboarding.new") : i == 0 ? Localizer.S("onboarding.welcome") : Localizer.F("onboarding.step_of", i + 1, OnboardingSteps);
             switch (i)
             {
                 case 0:
-                    _lblOnbKicker.Text = Localizer.S("onboarding.welcome");
                     _lblOnbTitle.Text = Localizer.S("onboarding.understand_why_your_pc_crashes");
                     _lblOnbBody.Text = Localizer.S("onboarding.when_windows_crashes_it_leaves_traces");
                     _onbIllustration.Child = IllustrationLogo();
                     break;
                 case 1:
-                    _lblOnbKicker.Text = Localizer.S("onboarding.step_2_of_3");
                     _lblOnbTitle.Text = Localizer.S("onboarding.the_scan_is_already_running");
                     _lblOnbBody.Text = Localizer.S("onboarding.30_days_of_logs_dmp_files");
                     _onbIllustration.Child = IllustrationIcons(new[] { Glyph.Document, Glyph.Diagnostic, Glyph.Component, Glyph.Shield });
                     break;
-                default:
-                    _lblOnbKicker.Text = Localizer.S("onboarding.step_3_of_3");
+                case 2:
                     _lblOnbTitle.Text = Localizer.S("onboarding.your_dashboard");
                     _lblOnbBody.Text = Localizer.S("onboarding.home_shows_a_30_day_stability");
                     _onbIllustration.Child = IllustrationScore();
+                    break;
+                case 3:
+                    _lblOnbTitle.Text = Localizer.S("investigation.one_lead_at_a_time");
+                    _lblOnbBody.Text = Localizer.F("onboarding.investigation_body", Localizer.S("investigation.change_add"));
+                    _onbIllustration.Child = IllustrationTrial();
+                    break;
+                default:
+                    _lblOnbTitle.Text = Localizer.S("onboarding.recorder_title");
+                    _lblOnbBody.Text = Localizer.S("onboarding.recorder_body");
+                    _onbIllustration.Child = IllustrationCurve();
                     break;
             }
 
             _btnOnbSkip.Content = Localizer.S("onboarding.skip");
             _btnOnbBack.Content = Localizer.S("onboarding.back");
-            _btnOnbBack.Visibility = i == 0 ? Visibility.Collapsed : Visibility.Visible;
+            _btnOnbBack.Visibility = i == _onboardingFirstStep ? Visibility.Collapsed : Visibility.Visible;
             _btnOnbSkip.Visibility = i == OnboardingSteps - 1 ? Visibility.Collapsed : Visibility.Visible;
             _btnOnbNext.Content = i == OnboardingSteps - 1
-                ? Localizer.S("onboarding.get_started")
+                ? Localizer.S(_onboardingFirstStep > 0 ? "onboarding.got_it" : "onboarding.get_started")
                 : Localizer.S("onboarding.next");
 
             _onbDots.Children.Clear();
-            for (int d = 0; d < OnboardingSteps; d++)
+            for (int d = _onboardingFirstStep; d < OnboardingSteps; d++)
             {
                 Border dot = ResBg(new Border { Height = 6, Width = d == i ? 20 : 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 6, 0) }, d == i ? "Accent" : "BorderStrong");
                 _onbDots.Children.Add(dot);
@@ -219,6 +244,39 @@ namespace WinCrashDoctor
                 g.Children.Add(ResBg(new Border { Width = 6, Height = 72 * score[i] / 100.0, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Bottom },
                     i == 4 ? "DangerFg" : i == 12 ? "WarnFg" : "BorderStrong"));
             return g;
+        }
+
+        /// <summary>The rhythm of the Investigation, in small: crashes, then a trial without any.</summary>
+        private UIElement IllustrationTrial()
+        {
+            StackPanel g = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
+            for (int i = 0; i < 24; i++)
+            {
+                bool crash = i == 2 || i == 5 || i == 9 || i == 11;
+                g.Children.Add(ResBg(new Border { Width = 6, Height = crash ? 72 : 36, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Bottom },
+                    crash ? "DangerFg" : i > 11 ? "SuccessFg" : "BorderStrong"));
+            }
+            return g;
+        }
+
+        /// <summary>A curve of the recorder: the load drops, then the crash.</summary>
+        private UIElement IllustrationCurve()
+        {
+            const double width = 330, height = 72;
+            var c = new Canvas { Width = width, Height = height, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
+            var line = new System.Windows.Shapes.Polyline { StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
+            line.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "AccentText");
+            for (int x = 0; x <= 280; x += 8) line.Points.Add(new Point(x, 22 + 5 * Math.Sin(x * 0.11) + 3 * Math.Sin(x * 0.37)));
+            line.Points.Add(new Point(286, 62));
+            line.Points.Add(new Point(width - 4, 64));
+            var ground = new System.Windows.Shapes.Line { X1 = 0, X2 = width, Y1 = height - 1, Y2 = height - 1, StrokeThickness = 1 };
+            ground.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "BorderStrong");
+            var crash = new System.Windows.Shapes.Line { X1 = width - 2, X2 = width - 2, Y1 = 0, Y2 = height, StrokeThickness = 2 };
+            crash.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "DangerFg");
+            c.Children.Add(ground);
+            c.Children.Add(line);
+            c.Children.Add(crash);
+            return c;
         }
 
         // ==================== CONTEXTUAL TIPS (once per section) ====================
