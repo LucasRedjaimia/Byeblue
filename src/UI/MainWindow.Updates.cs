@@ -308,7 +308,7 @@ namespace WinCrashDoctor
             UpdateInfo u = await RunUpdateCheckAsync();
             if (u == null) return;
             if (_appSettings != null && _appSettings.SkippedUpdateVersion == u.Version.ToString(3)) return;
-            if (_appSettings != null && !_appSettings.HasCompletedTour) { _pendingUpdate = u; return; } // after the welcome screens
+            if (_appSettings != null && OnboardingDue(_appSettings)) { _pendingUpdate = u; return; } // after the welcome screens
             ShowUpdate(u);
         }
 

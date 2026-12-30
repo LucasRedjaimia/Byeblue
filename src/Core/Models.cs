@@ -94,6 +94,8 @@ namespace WinCrashDoctor
         public string ClaudeModel { get; set; }
         public string OllamaModel { get; set; }
         public bool HasCompletedTour { get; set; }
+        /// <summary>Which additions to the welcome screens were shown (see MainWindow.CurrentNews).</summary>
+        public int SeenNews { get; set; }
         public bool SidebarCollapsed { get; set; }
         public string SeenTips { get; set; }
         /// <summary>"board|BIOS version" the user confirmed is the latest available: no more old-BIOS warning for it.</summary>

@@ -236,6 +236,13 @@ namespace WinCrashDoctor
                             await shot(-1, "v6_11_bienvenue_2.png");
                             sWin.NextOnboardingStep();
                             await shot(-1, "v6_12_bienvenue_3.png");
+                            sWin.NextOnboardingStep();
+                            await shot(-1, "v6_12b_bienvenue_4.png");
+                            sWin.NextOnboardingStep();
+                            await shot(-1, "v6_12c_bienvenue_5.png");
+                            sWin.EndOnboarding();
+                            sWin.StartOnboarding(true); // after an update: only the new screens
+                            await shot(-1, "v6_12d_nouveautes.png");
                             sWin.EndOnboarding();
 
                             foreach (bool warning in new[] { false, true })

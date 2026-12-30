@@ -56,6 +56,13 @@ namespace WinCrashDoctor
             expect("enregistreur : arrêt du PC reconnu au redémarrage de Windows, gardé si l'horloge a reculé",
                 CrashRecorder.PcStoppedAfter(t, t.AddSeconds(20), t.AddMinutes(1)) && !CrashRecorder.PcStoppedAfter(t, t.AddHours(-3), t.AddMinutes(1)) && CrashRecorder.PcStoppedAfter(t, t.AddYears(-6), t.AddYears(-6).AddMinutes(1)));
 
+            // ---- Is it really recording?
+            int ago;
+            expect("enregistreur : dernière mesure récente, il enregistre", CrashRecorder.HealthOf(t.AddSeconds(-2), t.AddHours(-1), t, out ago) == RecorderHealth.Recording && ago == 2);
+            expect("enregistreur : plus de mesure depuis une minute, signalé", CrashRecorder.HealthOf(t.AddMinutes(-1), t.AddHours(-1), t, out ago) == RecorderHealth.Stopped);
+            expect("enregistreur : vient de démarrer, puis jamais de mesure (fichier pris par un autre Byeblue)", CrashRecorder.HealthOf(null, t.AddSeconds(-3), t, out ago) == RecorderHealth.Starting
+                && CrashRecorder.HealthOf(null, t.AddMinutes(-1), t, out ago) == RecorderHealth.Stopped);
+
             // ---- Which crash
             var cut = Rec(RecordingKind.Cut, End);
             DateTime boot = End.AddMinutes(1);
@@ -173,7 +180,11 @@ namespace WinCrashDoctor
                 using (var r = new CrashRecorder())
                 {
                     r.Open();
+                    int ago;
+                    bool before = r.Health(DateTime.UtcNow, out ago) == RecorderHealth.Starting;
                     foreach (var s in Minutes(now, 12)) r.Add(s);
+                    expect("enregistreur : l'état suit la dernière mesure écrite", before && r.Health(now.ToUniversalTime().AddSeconds(3), out ago) == RecorderHealth.Recording
+                        && r.Health(now.ToUniversalTime().AddMinutes(5), out ago) == RecorderHealth.Stopped);
                     expect("enregistreur : taille fixe", new FileInfo(Path.Combine(dir, "live.rec")).Length == Recording.HeaderSize + CrashRecorder.Slots * Recording.RecordSize);
                     File.Copy(Path.Combine(dir, "live.rec"), Path.Combine(dir, "copy")); // the file as a power cut would leave it
                     r.Keep();

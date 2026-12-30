@@ -7,6 +7,8 @@ using System.Threading;
 
 namespace WinCrashDoctor
 {
+    public enum RecorderHealth { Starting, Recording, Stopped }
+
     /// <summary>
     /// The Sentinel's recorder: every two seconds it writes the state of the PC over the oldest record of a small file, so
     /// the last ten minutes are on the drive when the PC stops. Nothing is kept unless there is a crash, and nothing leaves
@@ -36,6 +38,25 @@ namespace WinCrashDoctor
         private int _next;
         private HashSet<string> _followed;
         private readonly List<RecSample> _minute = new List<RecSample>();
+
+        private readonly DateTime _startedUtc = DateTime.UtcNow;
+        private long _written;
+
+        /// <summary>Is it really recording? Time of the last measurement written, not just the setting.</summary>
+        public RecorderHealth Health(DateTime nowUtc, out int secondsAgo)
+        {
+            long t = Interlocked.Read(ref _written);
+            return HealthOf(t == 0 ? (DateTime?)null : new DateTime(t, DateTimeKind.Utc), _startedUtc, nowUtc, out secondsAgo);
+        }
+
+        /// <summary>A few missed measurements are normal (busy PC, wake from sleep).</summary>
+        internal static RecorderHealth HealthOf(DateTime? lastUtc, DateTime startedUtc, DateTime nowUtc, out int secondsAgo)
+        {
+            const int patience = 15;
+            secondsAgo = lastUtc.HasValue ? Math.Max(0, (int)Math.Round((nowUtc - lastUtc.Value).TotalSeconds)) : 0;
+            if (lastUtc.HasValue) return secondsAgo <= patience ? RecorderHealth.Recording : RecorderHealth.Stopped;
+            return (nowUtc - startedUtc).TotalSeconds <= patience ? RecorderHealth.Starting : RecorderHealth.Stopped;
+        }
 
         /// <summary>Saves what an interrupted session left, then starts recording.</summary>
         public static CrashRecorder Start()
@@ -118,6 +139,7 @@ namespace WinCrashDoctor
                 _live.Position = Recording.HeaderSize + (_next++ % Slots) * Recording.RecordSize;
                 _live.Write(Recording.Encode(s), 0, Recording.RecordSize);
                 _live.Flush();
+                Interlocked.Exchange(ref _written, s.Utc.Ticks);
                 if (_keepAt != 0 && s.Utc.Ticks >= _keepAt)
                 {
                     _keepAt = 0;

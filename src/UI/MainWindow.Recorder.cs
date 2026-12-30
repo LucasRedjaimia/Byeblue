@@ -11,7 +11,7 @@ namespace WinCrashDoctor
     {
         private CrashRecorder _recorder;
         private System.Windows.Controls.Primitives.ToggleButton _btnRecorder;
-        private TextBlock _lblSetRecorderTitle, _lblSetRecorderDesc;
+        private TextBlock _lblSetRecorderTitle, _lblSetRecorderDesc, _lblRecorderState;
         private StackPanel _invRecording;
 
         private bool RecorderWanted { get { return _sentinelEnabled && (_appSettings == null || !_appSettings.RecorderDisabled); } }
@@ -34,7 +34,46 @@ namespace WinCrashDoctor
         {
             _btnRecorder = CreateSwitch();
             _btnRecorder.Click += (s, e) => SetRecorder(!RecorderWanted);
-            return SettingRow(Glyph.Health, out _lblSetRecorderTitle, out _lblSetRecorderDesc, _btnRecorder, false);
+            var row = SettingRow(Glyph.Health, out _lblSetRecorderTitle, out _lblSetRecorderDesc, _btnRecorder, false);
+            _lblRecorderState = AddStateLine(_lblSetRecorderDesc);
+            // Kept up to date only while someone can read it.
+            var tick = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            tick.Tick += (s, e) => RefreshRecorderState();
+            row.IsVisibleChanged += (s, e) =>
+            {
+                tick.IsEnabled = row.IsVisible;
+                if (row.IsVisible) { RefreshRecorderState(); RefreshAutostartVisual(); }
+            };
+            return row;
+        }
+
+        /// <summary>Line under the description of a setting: what really happens, hidden when there is nothing to say.</summary>
+        private static TextBlock AddStateLine(TextBlock desc)
+        {
+            var line = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+            ((Panel)desc.Parent).Children.Add(line);
+            return line;
+        }
+
+        private static void SetStateLine(TextBlock line, string text, string brush)
+        {
+            line.Visibility = text == null ? Visibility.Collapsed : Visibility.Visible;
+            if (text == null) return;
+            line.Text = text;
+            ResFg(line, brush);
+        }
+
+        private void RefreshRecorderState()
+        {
+            int ago = 0;
+            var r = _recorder;
+            if (r == null) { SetStateLine(_lblRecorderState, null, null); return; }
+            switch (r.Health(DateTime.UtcNow, out ago))
+            {
+                case RecorderHealth.Recording: SetStateLine(_lblRecorderState, Localizer.F("recorder.state_recording", ago), "SuccessFg"); break;
+                case RecorderHealth.Starting: SetStateLine(_lblRecorderState, Localizer.S("recorder.state_starting"), "TextSecondary"); break;
+                default: SetStateLine(_lblRecorderState, Localizer.S("recorder.state_stopped"), "WarnFg"); break;
+            }
         }
 
         private void SetRecorder(bool on)
@@ -58,6 +97,7 @@ namespace WinCrashDoctor
             _btnRecorder.Content = Localizer.S(RecorderWanted ? "sentinel.on" : "sentinel.off");
             _lblSetRecorderTitle.Text = Localizer.S("recorder.setting_title");
             _lblSetRecorderDesc.Text = Localizer.S("recorder.setting_desc");
+            RefreshRecorderState();
         }
 
         // ==================== Showing a recording ====================
