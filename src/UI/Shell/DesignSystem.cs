@@ -195,6 +195,9 @@ namespace WinCrashDoctor
         }
         private bool? _expanded;
 
+        /// <summary>Opens an expandable card at once, without movement; set by the page that builds it.</summary>
+        public Action OpenNow { get; set; }
+
         public ClickableCard()
         {
             Focusable = true;

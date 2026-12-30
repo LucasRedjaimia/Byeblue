@@ -75,6 +75,8 @@ namespace WinCrashDoctor
         private static readonly FixGroup[] FixGroups = { FixGroup.All, FixGroup.Gpu, FixGroup.CpuBoard, FixGroup.StoragePcie, FixGroup.SystemMaint, FixGroup.BrowserApps };
         private Button[] _fixGroupBtns = new Button[FixGroups.Length];
         private StackPanel _fixesListPanel;
+        /// <summary>Fix id → what to open to reach it: its group if any, then its card.</summary>
+        private readonly Dictionary<string, ClickableCard[]> _fixPaths = new Dictionary<string, ClickableCard[]>(StringComparer.OrdinalIgnoreCase);
 
         // Page 3: Guide & Report
         private ScrollViewer _svGuide;
@@ -1241,26 +1243,31 @@ namespace WinCrashDoctor
             _nothingToFix.Visibility = recCount == 0 && !affected ? Visibility.Visible : Visibility.Collapsed;
             AddStateText(_nothingToFix, WithoutIcon(Localizer.S("main_window.no_fix_required")), 14);
 
-            // First what this PC really has, then the one-click settings, then the rest of the catalogue.
-            AddIssueSection("known_issues.section_affected", "known_issues.section_affected_sub", issues.Where(r => r.State == Detection.IssueState.Affected).ToList());
-            if (issues.Count > 0 && filtered.Count > 0)
-                _fixesListPanel.Children.Add(ResFg(new TextBlock
-                {
-                    Text = Localizer.S("known_issues.section_settings") + " (" + filtered.Count + ")",
-                    FontSize = 16,
-                    FontWeight = FontWeights.SemiBold,
-                    Margin = new Thickness(0, _fixesListPanel.Children.Count > 0 ? 18 : 0, 0, 8)
-                }, "TextPrimary"));
+            // What there is to do stays in sight; the rest is one line per group.
+            _fixPaths.Clear();
             List<JournalEntry> journal = History.Journal();
-            foreach (var fix in filtered)
+            var todo = issues.Where(r => r.State == Detection.IssueState.Affected).ToList();
+            var recommended = filtered.Where(x => x.Status == FixStatus.Recommended).ToList();
+            bool single = todo.Count + recommended.Count == 1;
+            if (todo.Count + recommended.Count > 0)
+                AddFoldHeading(_fixesListPanel, Localizer.S("main_window.to_do") + " (" + (todo.Count + recommended.Count) + ")");
+            foreach (var r in todo) _fixesListPanel.Children.Add(BuildIssueCard(r, single));
+            foreach (var fix in recommended)
             {
-                Border card = BuildFixCard(fix, ExecuteSingleFix, History.UndoableApply(fix.Id, journal));
-                card.Tag = fix.Id; // OpenFix finds its card by id
+                ClickableCard card = BuildFixCard(fix, ExecuteSingleFix, History.UndoableApply(fix.Id, journal), single);
+                _fixPaths[fix.Id] = new[] { card };
                 _fixesListPanel.Children.Add(card);
             }
-            AddIssueSection("known_issues.section_check", "known_issues.section_check_sub", issues.Where(r => r.State == Detection.IssueState.ToCheck).ToList());
-            AddIssueSection("known_issues.section_fixed", "known_issues.section_fixed_sub", issues.Where(r => r.State == Detection.IssueState.Fixed).ToList());
-            AddIssueSection("known_issues.section_other", "known_issues.section_other_sub", issues.Where(r => r.State == Detection.IssueState.NotConcerned).ToList());
+
+            var groups = new StackPanel { Margin = new Thickness(0, _fixesListPanel.Children.Count > 0 ? 14 : 0, 0, 0) };
+            AddIssueGroup(groups, "known_issues.section_check", "known_issues.section_check_sub", issues, Detection.IssueState.ToCheck);
+            var others = filtered.Where(x => x.Status != FixStatus.Recommended).ToList();
+            var cards = others.Select(x => BuildFixCard(x, ExecuteSingleFix, History.UndoableApply(x.Id, journal), false)).ToList();
+            ClickableCard group = AddFoldGroup(groups, "group:settings", Localizer.S("known_issues.section_settings"), null, cards);
+            for (int i = 0; i < others.Count; i++) _fixPaths[others[i].Id] = new[] { group, cards[i] };
+            AddIssueGroup(groups, "known_issues.section_fixed", "known_issues.section_fixed_sub", issues, Detection.IssueState.Fixed);
+            AddIssueGroup(groups, "known_issues.section_other", "known_issues.section_other_sub", issues, Detection.IssueState.NotConcerned);
+            _fixesListPanel.Children.Add(groups);
             ApplyPendingFixFocus();
         }
 
@@ -1289,143 +1296,66 @@ namespace WinCrashDoctor
         }
 
         /// <summary>
-        /// One fix card: title, explanation, then its button, or its state once it is on. <paramref name="undo"/> is the
-        /// journal record that brings the former value back (null: Byeblue did not turn it on, no "Undo").
+        /// One fix card. A recommended fix keeps its button in sight; the others have it inside, or their state once they are on.
+        /// <paramref name="undo"/> is the journal record that brings the former value back (null: Byeblue did not turn it on, no "Undo").
         /// </summary>
-        private Border BuildFixCard(RegistryFixItem fix, Action<string, string, object> run, JournalEntry undo)
+        private ClickableCard BuildFixCard(RegistryFixItem fix, Action<string, string, object> run, JournalEntry undo, bool open)
         {
-                // These three can be run again: they keep their button.
-                bool alreadyApplied = (fix.Status == FixStatus.Applied && fix.Id != "hags" && fix.Id != "shader_cache" && fix.Id != "sfc_repair");
-                string stFg = fix.Status == FixStatus.Applied ? "SuccessFg" : fix.Status == FixStatus.Recommended ? "WarnFg" : "TextMuted";
+            // These three can be run again: they keep their button.
+            bool alreadyApplied = (fix.Status == FixStatus.Applied && fix.Id != "hags" && fix.Id != "shader_cache" && fix.Id != "sfc_repair");
+            string stFg = fix.Status == FixStatus.Applied ? "SuccessFg" : fix.Status == FixStatus.Recommended ? "WarnFg" : "TextMuted";
+            string fixId = fix.Id;
 
-                Border card = ResBorder(ResBg(new Border
-                {
-                    CornerRadius = new CornerRadius(4),
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(18, 14, 14, 14),
-                    Margin = new Thickness(0, 0, 0, 4)
-                }, "BgCard"), FixCardBorderKey(fix));
+            var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+            Button apply = null;
+            if (!alreadyApplied)
+            {
+                apply = CreateFlatButton(fix.ApplyBtn, "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
+                apply.MinWidth = 118;
+                apply.Click += (s, e) => run(fixId + "_apply", fixId, s);
+            }
+            else if (undo != null)
+            {
+                Button btnUndo = CreateFlatButton(Localizer.S("history.undo"), "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
+                btnUndo.Click += async (s, e) => await UndoJournalEntry(undo, s);
+                AddFoldButton(buttons, btnUndo);
+            }
+            bool inSight = apply != null && fix.Status == FixStatus.Recommended;
+            if (inSight) apply.Margin = new Thickness(12, 0, 0, 0);
+            else if (apply != null) AddFoldButton(buttons, apply);
+            if (fix.CanRestore && !string.IsNullOrEmpty(fix.RestoreBtn))
+            {
+                Button btnRest = CreateFlatButton(fix.RestoreBtn, "BgCard", "TextSecondary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
+                btnRest.Click += (s, e) => run(fixId + "_restore", fixId, s);
+                AddFoldButton(buttons, btnRest);
+            }
+            if (!string.IsNullOrEmpty(fix.RegExportContent))
+            {
+                string regContent = fix.RegExportContent;
+                Button btnReg = CreateFlatButton(".reg", "BgCard", "TextSecondary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
+                btnReg.Click += (s, e) => SaveRegSnippet(fixId, regContent);
+                AddFoldButton(buttons, btnReg);
+            }
 
-                StackPanel cardStack = new StackPanel();
-                Grid mainRow = new Grid();
-                mainRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                mainRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var body = new StackPanel();
+            body.Children.Add(FoldText(fix.Explanation, "TextSecondary", 0));
+            if (!string.IsNullOrEmpty(fix.VendorTag)) body.Children.Add(FoldText(fix.VendorTag, "TextMuted", 4));
+            body.Children.Add(FoldText(Localizer.S("main_window.current_state") + fix.CurrentValue, "TextPrimary", 8));
+            if (!string.IsNullOrEmpty(fix.RegPathDisplay))
+            {
+                TextBlock path = FoldText(fix.RegPathDisplay, "TextMuted", 2);
+                path.FontFamily = Ds.MonoFont;
+                body.Children.Add(path);
+            }
+            if (buttons.Children.Count > 0) body.Children.Add(buttons);
 
-                // Left Info
-                StackPanel left = new StackPanel { Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Center };
-                left.Children.Add(ResFg(new TextBlock { Text = fix.Title, FontSize = 14, TextWrapping = TextWrapping.Wrap }, "TextPrimary"));
+            return FoldCard("fix:" + fixId, open, fix.Title, null, Localizer.StatusBadgeText(fix.Status), stFg, inSight ? apply : null, body);
+        }
 
-                left.Children.Add(ResFg(new TextBlock
-                {
-                    Text = fix.Explanation,
-                    FontSize = 12,
-                    Margin = new Thickness(0, 2, 0, 4),
-                    TextWrapping = TextWrapping.Wrap
-                }, "TextSecondary"));
-                // Status (unless it stands on the right instead of the button), then what it applies to
-                TextBlock meta = ResFg(new TextBlock { FontSize = 12 }, "TextMuted");
-                if (!alreadyApplied) AddMetaRun(meta, Localizer.StatusBadgeText(fix.Status), stFg);
-                AddMetaRun(meta, fix.VendorTag, null);
-                if (meta.Inlines.Count > 0) left.Children.Add(meta);
-
-                Grid.SetColumn(left, 0);
-                mainRow.Children.Add(left);
-
-                // Right: one button (or the state, with its undo), then the details chevron
-                StackPanel right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-                string fixId = fix.Id;
-
-                if (alreadyApplied)
-                {
-                    AddStateText(right, Localizer.StatusBadgeText(FixStatus.Applied), 14);
-                    if (undo != null)
-                    {
-                        Button btnUndo = CreateFlatButton(Localizer.S("history.undo"), "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
-                        btnUndo.Margin = new Thickness(16, 0, 0, 0);
-                        btnUndo.Click += async (s, e) => await UndoJournalEntry(undo, s);
-                        right.Children.Add(btnUndo);
-                    }
-                }
-                else
-                {
-                    Button btnPrimary = CreateFlatButton(fix.ApplyBtn, "BgCard", "TextPrimary", "BorderCard", new Thickness(13, 6, 13, 6), 12.2);
-                    btnPrimary.MinWidth = 118;
-                    btnPrimary.Click += (s, e) => run(fixId + "_apply", fixId, s);
-                    right.Children.Add(btnPrimary);
-                }
-
-                Border drawer = ResBg(new Border
-                {
-                    CornerRadius = new CornerRadius(4),
-                    Padding = new Thickness(12, 9, 12, 9),
-                    Margin = new Thickness(0, 10, 0, 0),
-                    Visibility = Visibility.Collapsed
-                }, "BgSubtle");
-
-                Button btnMore = CreateFlatButton("", "Clear", "TextSecondary", "Clear", new Thickness(9, 6, 9, 6), 12);
-                TextBlock turning = Chevron(false);
-                bool opened = false;
-                btnMore.Content = turning;
-                btnMore.ToolTip = Localizer.S("main_window.details");
-                btnMore.Margin = new Thickness(6, 0, 0, 0);
-                btnMore.Click += (s, e) =>
-                {
-                    opened = !opened;
-                    Motion.Expand(drawer, opened);
-                    Motion.Turn(turning, opened ? 180 : 0);
-                };
-                right.Children.Add(btnMore);
-
-                Grid.SetColumn(right, 1);
-                mainRow.Children.Add(right);
-                cardStack.Children.Add(mainRow);
-
-                // Expandable Technical Drawer (Current Value + Registry Path + Restore + Export .reg)
-                Grid drwGrid = new Grid();
-                drwGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                drwGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-                StackPanel drwLeft = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                drwLeft.Children.Add(ResFg(new TextBlock
-                {
-                    Text = Localizer.S("main_window.current_state") + fix.CurrentValue,
-                    FontSize = 12,
-                    FontWeight = FontWeights.SemiBold
-                }, "TextPrimary"));
-                drwLeft.Children.Add(ResFg(new TextBlock
-                {
-                    Text = fix.RegPathDisplay,
-                    FontFamily = Ds.MonoFont,
-                    FontSize = 12,
-                    Margin = new Thickness(0, 2, 0, 0),
-                    TextWrapping = TextWrapping.Wrap
-                }, "TextMuted"));
-                Grid.SetColumn(drwLeft, 0);
-                drwGrid.Children.Add(drwLeft);
-
-                StackPanel drwBtns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-                if (fix.CanRestore && !string.IsNullOrEmpty(fix.RestoreBtn))
-                {
-                    Button btnRest = CreateFlatButton(fix.RestoreBtn, "BgCard", "TextSecondary", "BorderCard", new Thickness(10, 4, 10, 4), 11.5);
-                    btnRest.Margin = new Thickness(8, 0, 0, 0);
-                    btnRest.Click += (s, e) => run(fixId + "_restore", fixId, s);
-                    drwBtns.Children.Add(btnRest);
-                }
-                if (!string.IsNullOrEmpty(fix.RegExportContent))
-                {
-                    string regContent = fix.RegExportContent;
-                    Button btnReg = CreateFlatButton(".reg", "BgCard", "TextPrimary", "BorderCard", new Thickness(10, 4, 10, 4), 11.5);
-                    btnReg.Margin = new Thickness(6, 0, 0, 0);
-                    btnReg.Click += (s, e) => SaveRegSnippet(fixId, regContent);
-                    drwBtns.Children.Add(btnReg);
-                }
-                Grid.SetColumn(drwBtns, 1);
-                drwGrid.Children.Add(drwBtns);
-
-                drawer.Child = drwGrid;
-                cardStack.Children.Add(drawer);
-                card.Child = cardStack;
-                return card;
+        private static void AddFoldButton(WrapPanel bar, Button b)
+        {
+            b.Margin = new Thickness(0, 0, 8, 4);
+            bar.Children.Add(b);
         }
 
         // ==================== ACCORDION CRASH GUIDE ====================

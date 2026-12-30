@@ -267,25 +267,8 @@ namespace WinCrashDoctor
             bool showAdminBanner = !res.Hardware.IsAdmin && _cachedAdminSmart == null;
             _hwAdminBanner.Visibility = showAdminBanner ? Visibility.Visible : Visibility.Collapsed;
 
-            // 1. Hardware Cards
-            _hwCardsContainer.Children.Clear();
-            if (res.HardwareChecks != null)
-            {
-                foreach (var hc in res.HardwareChecks)
-                {
-                    _hwCardsContainer.Children.Add(BuildHealthInfoCard(hc));
-                }
-            }
-
-            // 2. Software Conflict Cards
-            _healthConfPanel.Children.Clear();
-            if (res.ConflictChecks != null)
-            {
-                foreach (var cc in res.ConflictChecks)
-                {
-                    _healthConfPanel.Children.Add(BuildHealthInfoCard(cc));
-                }
-            }
+            RenderHealthCards(_hwCardsContainer, res.HardwareChecks);
+            RenderHealthCards(_healthConfPanel, res.ConflictChecks);
 
             // Update Sidebar Health Badge
             int hwWarn = (res.HardwareChecks != null ? res.HardwareChecks.Count(h => h.Level == HealthLevel.Warning || h.Level == HealthLevel.Critical) : 0)
@@ -298,52 +281,30 @@ namespace WinCrashDoctor
             }
         }
 
-        private UIElement BuildHealthInfoCard(IHealthCardData item)
+        /// <summary>The alerts first with their value, then one line for each check that needs nothing.</summary>
+        private void RenderHealthCards(Panel host, IEnumerable<IHealthCardData> checks)
         {
-            if (item == null) return new Border();
+            host.Children.Clear();
+            var all = (checks ?? new IHealthCardData[0]).Where(c => c != null).ToList();
+            var alerts = all.Where(IsHealthAlert).OrderBy(c => c.Level == HealthLevel.Critical ? 0 : 1).ToList();
+            var fine = all.Where(c => !IsHealthAlert(c)).ToList();
+            if (alerts.Count > 0) AddFoldHeading(host, Localizer.S("health.to_look_at") + " (" + alerts.Count + ")");
+            foreach (var c in alerts) host.Children.Add(BuildHealthInfoCard(c, alerts.Count == 1));
+            if (fine.Count > 0) AddFoldHeading(host, Localizer.S("health.nothing_to_report") + " (" + fine.Count + ")");
+            foreach (var c in fine) host.Children.Add(BuildHealthInfoCard(c, false));
+        }
 
+        private static bool IsHealthAlert(IHealthCardData c) { return c.Level == HealthLevel.Warning || c.Level == HealthLevel.Critical; }
+
+        private ClickableCard BuildHealthInfoCard(IHealthCardData item, bool open)
+        {
             HealthLevel level = item.Level;
             string bFg = level == HealthLevel.Good ? "SuccessFg" : level == HealthLevel.Warning ? "WarnFg" : level == HealthLevel.Critical ? "DangerFg" : "TextMuted";
-
-            Border card = ResBorder(ResBg(new Border
-            {
-                CornerRadius = new CornerRadius(4),
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(18, 14, 18, 14),
-                Margin = new Thickness(0, 0, 0, 4)
-            }, "BgCard"), "BorderCard");
+            bool alert = IsHealthAlert(item);
 
             StackPanel sp = new StackPanel();
-            Grid top = new Grid();
-            top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            StackPanel titleRow = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            titleRow.Children.Add(ResFg(new TextBlock { Text = item.Title, FontSize = 14, TextWrapping = TextWrapping.Wrap }, "TextPrimary"));
-            titleRow.Children.Add(ResFg(new TextBlock { Text = item.Tag, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) }, "TextMuted"));
-
-            Grid.SetColumn(titleRow, 0);
-            top.Children.Add(titleRow);
-
-            TextBlock badge = ResFg(new TextBlock { Text = Localizer.HealthBadgeText(level), FontSize = 12, Margin = new Thickness(12, 2, 0, 0) }, bFg);
-            Grid.SetColumn(badge, 1);
-            top.Children.Add(badge);
-            sp.Children.Add(top);
-
-            sp.Children.Add(ResFg(new TextBlock
-            {
-                Text = item.ValueSummary,
-                FontSize = 14,
-                Margin = new Thickness(0, 10, 0, 2),
-                TextWrapping = TextWrapping.Wrap
-            }, "TextPrimary"));
-
-            sp.Children.Add(ResFg(new TextBlock
-            {
-                Text = item.Detail,
-                FontSize = 12,
-                TextWrapping = TextWrapping.Wrap
-            }, "TextSecondary"));
+            if (!alert && !string.IsNullOrEmpty(item.ValueSummary)) sp.Children.Add(FoldText(item.ValueSummary, "TextPrimary", 0));
+            sp.Children.Add(FoldText(item.Detail, "TextSecondary", 2));
 
             // Interactive Actions Bar (In-App Fix, Guide Drawer, Quick Tool Action)
             bool hasInAppFix = !string.IsNullOrEmpty(item.InAppFixOp);
@@ -447,8 +408,7 @@ namespace WinCrashDoctor
                 }
             }
 
-            card.Child = sp;
-            return card;
+            return FoldCard("health:" + item.Tag + ":" + item.Title, open, item.Title, alert ? item.ValueSummary : null, Localizer.HealthBadgeText(level), bFg, null, sp);
         }
 
         private async void ExecuteInAppHealthFix(IHealthCardData item, object sender = null)

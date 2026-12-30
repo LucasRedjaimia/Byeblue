@@ -213,7 +213,7 @@ namespace WinCrashDoctor.Detection
             {
                 sb.AppendLine("- [" + (r.State == IssueState.Affected ? "AFFECTED: VERSION OR RECENT CRASH MATCHES" : "SAME HARDWARE, VERSION TO CHECK BY HAND") + "] " + r.Issue.Title
                     + (r.Found.Length > 0 ? " (found: " + r.Found + ")" : "") + (string.IsNullOrEmpty(r.FixedIn) ? "" : " (fixed in: " + r.FixedIn + ")"));
-                sb.AppendLine("  " + r.Issue.Fix + " Source: " + r.Url);
+                sb.AppendLine("  " + r.Issue.Fix.Replace("\n", " ") + " Source: " + r.Url);
             }
             return sb.ToString();
         }
