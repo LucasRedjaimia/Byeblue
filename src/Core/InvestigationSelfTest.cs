@@ -153,6 +153,17 @@ namespace WinCrashDoctor
             expect("changements : pièce changée le jour du retour en Gen 4, essai séparé", inv.Trials.Count == 2 && inv.Current != null && inv.Current.FixIds.Single() == "change:part10");
             inv = with(crashes.Take(6).ToArray(), new[] { seen(4, 3, 21), byHand("cpu", 3) });
             expect("changements : crashs déjà arrêtés avant, aucun mérite donné au suivant", inv.AlreadyCalm && inv.Phase == InvestigationPhase.Running && inv.DaysLeft == null && inv.Trials.Count == 2);
+            expect("changements : résultat déjà obtenu gardé quand un autre changement commence", inv.Leads[0].State == LeadState.Worked && inv.Leads[1].State == LeadState.Running
+                && inv.ForumLines().Contains("17 day(s), until the next change, probably helped"));
+            inv = with(crashes.Take(6).Concat(Gpu(1)).ToArray(), new[] { seen(4, 3, 21), byHand("cpu", 3) });
+            expect("changements : nouveau crash attribué au dernier changement, pas à celui d'avant", inv.Leads[0].State == LeadState.Worked && inv.Leads[1].State == LeadState.NotEnough
+                && inv.Current == null && inv.Phase == InvestigationPhase.Open && inv.Next.Fix.Id == "mpo");
+            inv = with(crashes.Take(6).Concat(Gpu(3, 1)).ToArray(), new[] { seen(4, 3, 21), byHand("cpu", 4), byHand("cpu", 2) });
+            expect("changements : les crashs reviennent après encore un changement, le premier résultat tombe", inv.Trials.Count == 3 && inv.Leads[0].State == LeadState.NotEnough && inv.Leads[0].CrashedAt == Day(1)
+                && inv.Leads[1].CrashedAt == Day(3) && inv.Leads[2].CrashedAt == Day(1));
+            inv = with(Gpu(80, 76, 73, 70, 66, 62, 2), new[] { seen(4, 3, 60), byHand("cpu", 40), byHand("gpu", 5) });
+            expect("changements : deux résultats gardés, seul le troisième changement est mis en cause", inv.Trials.Count == 3 && inv.Leads[0].State == LeadState.Worked && inv.Leads[1].State == LeadState.Worked
+                && inv.Leads[2].State == LeadState.NotEnough);
             inv = with(crashes, new[] { byHand("bios", 50), byHand("ram", 150) });
             expect("changements : avant le premier crash, montré mais pas testé ; trop vieux, ignoré", inv.Trials.Count == 0 && inv.Leads.Count == 2 && inv.Leads[0].State == LeadState.AlreadyActive && inv.Leads[0].Since.HasValue);
             var memory = new[] { Crash(CrashCategory.MemoryExhaustion, 20, "Event 2004"), Crash(CrashCategory.MemoryExhaustion, 15, "Event 2004") };
