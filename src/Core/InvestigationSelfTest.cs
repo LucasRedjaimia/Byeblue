@@ -119,10 +119,19 @@ namespace WinCrashDoctor
                 && log.Changes[0].From == 4 && log.Changes[0].To == 3 && log.Changes[0].Time == Day(20));
             log.AddByHand(PcChange.Pcie, Day(21));
             expect("changements : PCIe déjà vu, la date donnée remplace la date estimée", log.Changes.Count == 1 && log.Changes[0].From == 4 && log.Changes[0].Time == Day(21).Date);
+            log.AddByHand(PcChange.Pcie, Day(21), "  riser\r\n gardé ");
+            log.AddByHand(PcChange.Pcie, Day(21));
             expect("changements : autre carte graphique, limite non comparée", log.SeePcie("RTX 6090", 5, boots, Now) && log.Changes.Count == 1);
+            log.AddByHand("cpu", Day(3), "CO -20, 105 W");
+            log.AddByHand("ram", Day(3), " \n ");
+            expect("changements : note sur une ligne, gardée si on ne redonne que la date, vide = aucune", log.Changes.Count == 3 && log.Changes[0].Note == "riser gardé"
+                && log.Changes[1].Note == "CO -20, 105 W" && log.Changes[2].Note == null);
+            expect("changements : note trop longue coupée, sans couper un emoji en deux", PcChange.CleanNote(new string('a', 200)).Length == PcChange.MaxNote
+                && PcChange.CleanNote(new string('a', PcChange.MaxNote - 1) + "\U0001F600") == new string('a', PcChange.MaxNote - 1));
             var back = new System.Web.Script.Serialization.JavaScriptSerializer();
+            expect("changements : fichier d'avant les notes toujours lisible", back.Deserialize<PcChangeLog>("{\"PcieMax\":3,\"Changes\":[{\"Id\":\"change:1\",\"Kind\":\"cpu\"}]}").Changes[0].Note == null);
             var read = back.Deserialize<PcChangeLog>(back.Serialize(log));
-            expect("changements : fichier relu à l'identique", read.PcieMax == 5 && read.Changes[0].Id == log.Changes[0].Id && read.Changes[0].DayOnly && History.Local(read.Changes[0].Time) == log.Changes[0].Time);
+            expect("changements : fichier relu à l'identique", read.PcieMax == 5 && read.Changes[0].Id == log.Changes[0].Id && read.Changes[1].Note == "CO -20, 105 W" && read.Changes[0].DayOnly && History.Local(read.Changes[0].Time) == log.Changes[0].Time);
 
             var fixes = new[] { Fix("mpo", FixStatus.Recommended) };
             var crashes = Gpu(40, 36, 33, 30, 26, 22, 14.5);
@@ -144,6 +153,17 @@ namespace WinCrashDoctor
             expect("changements : pièce changée le jour du retour en Gen 4, essai séparé", inv.Trials.Count == 2 && inv.Current != null && inv.Current.FixIds.Single() == "change:part10");
             inv = with(crashes.Take(6).ToArray(), new[] { seen(4, 3, 21), byHand("cpu", 3) });
             expect("changements : crashs déjà arrêtés avant, aucun mérite donné au suivant", inv.AlreadyCalm && inv.Phase == InvestigationPhase.Running && inv.DaysLeft == null && inv.Trials.Count == 2);
+            expect("changements : résultat déjà obtenu gardé quand un autre changement commence", inv.Leads[0].State == LeadState.Worked && inv.Leads[1].State == LeadState.Running
+                && inv.ForumLines().Contains("17 day(s), until the next change, probably helped"));
+            inv = with(crashes.Take(6).Concat(Gpu(1)).ToArray(), new[] { seen(4, 3, 21), byHand("cpu", 3) });
+            expect("changements : nouveau crash attribué au dernier changement, pas à celui d'avant", inv.Leads[0].State == LeadState.Worked && inv.Leads[1].State == LeadState.NotEnough
+                && inv.Current == null && inv.Phase == InvestigationPhase.Open && inv.Next.Fix.Id == "mpo");
+            inv = with(crashes.Take(6).Concat(Gpu(3, 1)).ToArray(), new[] { seen(4, 3, 21), byHand("cpu", 4), byHand("cpu", 2) });
+            expect("changements : les crashs reviennent après encore un changement, le premier résultat tombe", inv.Trials.Count == 3 && inv.Leads[0].State == LeadState.NotEnough && inv.Leads[0].CrashedAt == Day(1)
+                && inv.Leads[1].CrashedAt == Day(3) && inv.Leads[2].CrashedAt == Day(1));
+            inv = with(Gpu(80, 76, 73, 70, 66, 62, 2), new[] { seen(4, 3, 60), byHand("cpu", 40), byHand("gpu", 5) });
+            expect("changements : deux résultats gardés, seul le troisième changement est mis en cause", inv.Trials.Count == 3 && inv.Leads[0].State == LeadState.Worked && inv.Leads[1].State == LeadState.Worked
+                && inv.Leads[2].State == LeadState.NotEnough);
             inv = with(crashes, new[] { byHand("bios", 50), byHand("ram", 150) });
             expect("changements : avant le premier crash, montré mais pas testé ; trop vieux, ignoré", inv.Trials.Count == 0 && inv.Leads.Count == 2 && inv.Leads[0].State == LeadState.AlreadyActive && inv.Leads[0].Since.HasValue);
             var memory = new[] { Crash(CrashCategory.MemoryExhaustion, 20, "Event 2004"), Crash(CrashCategory.MemoryExhaustion, 15, "Event 2004") };
@@ -152,6 +172,9 @@ namespace WinCrashDoctor
             expect("changements : restaurer le Registre n'annule pas un réglage du BIOS", inv.Current != null && inv.Leads[0].State == LeadState.Running);
             string forum = with(crashes, new[] { seen(4, 3, 14) }).ForumLines();
             expect("changements : résumé pour forum lisible, en anglais", forum.Contains("PCIe speed Gen 4 -> Gen 3") && !forum.Contains("change:"));
+            var noted = byHand("cpu", 14);
+            noted.Note = "CO `-20`";
+            expect("changements : note reprise dans le résumé pour forum, sans casser la mise en forme", with(crashes, new[] { noted }).ForumLines().Contains("tried `CPU tuning changed: CO '-20'`:"));
         }
     }
 }

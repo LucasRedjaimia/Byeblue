@@ -1112,6 +1112,7 @@
   "investigation.change_question": "你更改了什么？\n\nByeblue 会从这一天开始统计无崩溃的天数。同一天的崩溃算作更改之前。",
   "investigation.change_what": "更改内容",
   "investigation.change_when": "日期",
+  "investigation.change_note": "备注，可选（例如：CO -20，105 W）",
   "investigation.change_save": "添加",
   "investigation.change_cancel": "取消",
   "investigation.change_pcie": "PCIe 速度（BIOS）",

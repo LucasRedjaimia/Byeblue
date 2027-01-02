@@ -87,7 +87,8 @@ namespace WinCrashDoctor
         private List<PcChange> _changes = new List<PcChange>();
 
         public DateTime First { get { return Crashes[0]; } }
-        public InvestigationTrial Current { get { return Trials.LastOrDefault(t => t.Open); } }
+        /// <summary>The trial being counted. An earlier one that kept its result through a later crash is over.</summary>
+        public InvestigationTrial Current { get { return Trials.LastOrDefault(t => t.Open && !(t.Start < Crashes[Crashes.Count - 1])); } }
         /// <summary>A trial still waiting for its result: another setting now would blur it. Once it has one, there is nothing to protect.</summary>
         public bool TrialUnderWay { get { return Phase == InvestigationPhase.AwaitingRestart || Phase == InvestigationPhase.Running; } }
         public InvestigationTrial LastTrial { get { return Trials.LastOrDefault(); } }
@@ -283,12 +284,28 @@ namespace WinCrashDoctor
                 }
                 cur.Start = StartOf(cur, boots);
             }
+            var failed = Trials.ToDictionary(t => t, t => CrashAgainst(t));
             foreach (var t in Trials)
             {
-                if (!t.Start.HasValue) continue;
-                DateTime crash = Crashes.FirstOrDefault(c => c > t.Start.Value);
-                if (crash != default(DateTime) && !(t.UndoneAt < crash)) { t.CrashedAt = crash; t.UndoneAt = null; }
+                DateTime? crash = failed[t];
+                if (crash.HasValue && !(t.UndoneAt < crash)) { t.CrashedAt = crash; t.UndoneAt = null; }
             }
+        }
+
+        /// <summary>
+        /// First crash that speaks against this trial. Once it had a result and another change came after it, a new crash is
+        /// blamed on that change. If crashes come back again after yet another change, the quiet period was not its doing.
+        /// </summary>
+        private DateTime? CrashAgainst(InvestigationTrial t)
+        {
+            InvestigationTrial blamed = null;
+            foreach (DateTime c in Crashes.Where(c => c > t.Start))
+            {
+                var suspect = Trials.LastOrDefault(x => x.Start < c && !(x.UndoneAt < c)) ?? t;
+                if (suspect == t || (blamed != null && suspect != blamed)) return c;
+                blamed = suspect;
+            }
+            return null;
         }
 
         private static DateTime? StartOf(InvestigationTrial t, List<DateTime> boots)
@@ -346,6 +363,7 @@ namespace WinCrashDoctor
                     lead.CrashedAt = t.CrashedAt;
                     lead.UndoneAt = t.UndoneAt;
                     lead.State = t.CrashedAt.HasValue ? LeadState.NotEnough : t.UndoneAt.HasValue ? LeadState.Undone
+                        : t != Current ? LeadState.Worked // a later trial only starts once this one has its result
                         : Phase == InvestigationPhase.AwaitingRestart ? LeadState.AwaitingRestart
                         : Phase == InvestigationPhase.Worked ? LeadState.Worked : LeadState.Running;
                 }
@@ -377,6 +395,7 @@ namespace WinCrashDoctor
                 string result = t.CrashedAt.HasValue ? "crashed again on " + t.CrashedAt.Value.ToString("yyyy-MM-dd")
                     : t.UndoneAt.HasValue ? "undone on " + t.UndoneAt.Value.ToString("yyyy-MM-dd")
                     : !t.Start.HasValue ? "waiting for a restart"
+                    : t != Current ? "no crash for " + (int)(Trials[Trials.IndexOf(t) + 1].AppliedAt - t.Start.Value).TotalDays + " day(s), until the next change, probably helped"
                     : "no crash since (" + CalmDays + " day(s))" + (Phase == InvestigationPhase.Worked ? ", probably helped" : ", too early to tell");
                 sb.AppendLine("- " + t.AppliedAt.ToString("yyyy-MM-dd") + ", tried `" + string.Join("` + `", t.FixIds.Select(id => _changes.Where(c => c.Id == id).Select(c => c.ForumName).FirstOrDefault() ?? id)) + "`: " + result);
             }

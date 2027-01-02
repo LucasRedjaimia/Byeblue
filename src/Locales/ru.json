@@ -1112,6 +1112,7 @@
   "investigation.change_question": "Что вы изменили?\n\nByeblue будет считать дни без сбоев с этой даты. Сбой в тот же день считается случившимся до изменения.",
   "investigation.change_what": "Изменение",
   "investigation.change_when": "Дата",
+  "investigation.change_note": "Заметка, необязательно (например: CO -20, 105 Вт)",
   "investigation.change_save": "Добавить",
   "investigation.change_cancel": "Отмена",
   "investigation.change_pcie": "Скорость PCIe (BIOS)",

@@ -33,6 +33,18 @@ namespace WinCrashDoctor
         /// <summary>PCIe generations, 0 when unknown.</summary>
         public int From { get; set; }
         public int To { get; set; }
+        /// <summary>Written by the user ("CO -20, 105 W"), null when empty.</summary>
+        public string Note { get; set; }
+
+        public const int MaxNote = 80;
+
+        /// <summary>One line, no extra spaces, null when there is nothing left.</summary>
+        public static string CleanNote(string text)
+        {
+            string s = string.Join(" ", (text ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            if (s.Length > MaxNote) s = s.Substring(0, char.IsHighSurrogate(s[MaxNote - 1]) ? MaxNote - 1 : MaxNote).TrimEnd();
+            return s.Length == 0 ? null : s;
+        }
 
         /// <summary>Back to a faster link: ends the trial of the slower one, is not a fix to try by itself.</summary>
         [ScriptIgnore]
@@ -49,9 +61,11 @@ namespace WinCrashDoctor
             }
         }
 
-        /// <summary>For a forum, always in English.</summary>
+        /// <summary>For a forum, in English, with the user's note as written (it goes inside backticks).</summary>
         [ScriptIgnore]
-        public string ForumName
+        public string ForumName { get { return ForumKind + (string.IsNullOrEmpty(Note) ? "" : ": " + Note.Replace('`', '\'')); } }
+
+        private string ForumKind
         {
             get
             {
@@ -98,16 +112,18 @@ namespace WinCrashDoctor
             return true;
         }
 
-        /// <summary>Dated by the user. A PCIe change already noticed only gets its real date.</summary>
-        public void AddByHand(string kind, DateTime day)
+        /// <summary>Dated by the user. A PCIe change already noticed only gets its real date, and the note if there is one.</summary>
+        public void AddByHand(string kind, DateTime day, string note = null)
         {
+            note = PcChange.CleanNote(note);
             var last = kind == PcChange.Pcie ? LastPcie : null;
             if (last != null && last.To == PcieMax)
             {
                 last.Time = day.Date;
                 last.DayOnly = true;
+                last.Note = note ?? last.Note;
             }
-            else Add(new PcChange { Kind = kind, Time = day.Date, DayOnly = true, To = kind == PcChange.Pcie ? PcieMax : 0 });
+            else Add(new PcChange { Kind = kind, Time = day.Date, DayOnly = true, To = kind == PcChange.Pcie ? PcieMax : 0, Note = note });
         }
 
         private void Add(PcChange c)

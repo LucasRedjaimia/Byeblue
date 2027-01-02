@@ -1112,6 +1112,7 @@
   "investigation.change_question": "Co zostało zmienione?\n\nByeblue będzie liczyć dni bez awarii od tej daty. Awaria z tego samego dnia liczy się jako sprzed zmiany.",
   "investigation.change_what": "Zmiana",
   "investigation.change_when": "Data",
+  "investigation.change_note": "Notatka, opcjonalnie (na przykład: CO -20, 105 W)",
   "investigation.change_save": "Dodaj",
   "investigation.change_cancel": "Anuluj",
   "investigation.change_pcie": "Prędkość PCIe (BIOS)",

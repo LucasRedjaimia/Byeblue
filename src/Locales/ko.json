@@ -1112,6 +1112,7 @@
   "investigation.change_question": "무엇을 바꿨나요?\n\nByeblue가 이 날짜부터 크래시 없는 날을 세요. 같은 날의 크래시는 변경 전으로 계산해요.",
   "investigation.change_what": "변경 내용",
   "investigation.change_when": "날짜",
+  "investigation.change_note": "메모, 선택 사항(예: CO -20, 105 W)",
   "investigation.change_save": "추가",
   "investigation.change_cancel": "취소",
   "investigation.change_pcie": "PCIe 속도(BIOS)",

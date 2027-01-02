@@ -1112,6 +1112,7 @@
   "investigation.change_question": "O que você mudou?\n\nO Byeblue contará os dias sem falhas a partir desta data. Uma falha no mesmo dia conta como anterior à mudança.",
   "investigation.change_what": "Mudança",
   "investigation.change_when": "Data",
+  "investigation.change_note": "Nota opcional (por exemplo: CO -20, 105 W)",
   "investigation.change_save": "Adicionar",
   "investigation.change_cancel": "Cancelar",
   "investigation.change_pcie": "Velocidade PCIe (BIOS)",

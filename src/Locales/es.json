@@ -1112,6 +1112,7 @@
   "investigation.change_question": "¿Qué has cambiado?\n\nByeblue contará los días sin fallos desde esta fecha. Un fallo del mismo día cuenta como anterior al cambio.",
   "investigation.change_what": "Cambio",
   "investigation.change_when": "Fecha",
+  "investigation.change_note": "Nota opcional (por ejemplo: CO -20, 105 W)",
   "investigation.change_save": "Añadir",
   "investigation.change_cancel": "Cancelar",
   "investigation.change_pcie": "Velocidad PCIe (BIOS)",

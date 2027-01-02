@@ -1112,6 +1112,7 @@
   "investigation.change_question": "What did you change?\n\nByeblue will count the days without a crash from this date. A crash on the same day counts as before the change.",
   "investigation.change_what": "Change",
   "investigation.change_when": "Date",
+  "investigation.change_note": "Optional note (for example: CO -20, 105 W)",
   "investigation.change_save": "Add",
   "investigation.change_cancel": "Cancel",
   "investigation.change_pcie": "PCIe speed (BIOS)",

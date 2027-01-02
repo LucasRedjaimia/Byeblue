@@ -1112,6 +1112,7 @@
   "investigation.change_question": "何を変更しましたか？\n\nByeblue はこの日からクラッシュのない日数を数えます。同じ日のクラッシュは変更前のものとして扱います。",
   "investigation.change_what": "変更内容",
   "investigation.change_when": "日付",
+  "investigation.change_note": "メモ、任意（例：CO -20、105 W）",
   "investigation.change_save": "追加",
   "investigation.change_cancel": "キャンセル",
   "investigation.change_pcie": "PCIe の速度（BIOS）",
