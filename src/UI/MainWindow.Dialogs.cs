@@ -143,9 +143,22 @@ namespace WinCrashDoctor
         /// <summary>Screenshot harness: a question shown without waiting; close it with HideConfirmForCapture.</summary>
         public Window ShowConfirmForCapture(bool warning)
         {
-            Window dlg = warning
+            return ShowForCapture(warning
                 ? BuildConfirmDialog(Localizer.F("health.restore_all_registry_keys_to_their", DateTime.Now.ToString("g", Localizer.Culture)), true, false)
-                : BuildConfirmDialog(Localizer.F("running_copies.older_running", "6.6.2", UpdateChecker.CurrentVersionText), false, true);
+                : BuildConfirmDialog(Localizer.F("running_copies.older_running", "6.6.2", UpdateChecker.CurrentVersionText), false, true));
+        }
+
+        /// <summary>Screenshot harness: "I changed something else…", with a note.</summary>
+        public Window ShowPcChangeForCapture()
+        {
+            Window dlg = BuildPcChangeDialog(DateTime.Today);
+            _cbChangeKind.SelectedIndex = Array.IndexOf(PcChange.Kinds, "cpu");
+            _txtChangeNote.Text = "CO -20, 105 W";
+            return ShowForCapture(dlg);
+        }
+
+        private Window ShowForCapture(Window dlg)
+        {
             dlg.Owner = this;
             dlg.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             _dialogScrim.Visibility = Visibility.Visible;

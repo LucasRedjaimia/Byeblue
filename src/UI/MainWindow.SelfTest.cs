@@ -236,6 +236,9 @@ namespace WinCrashDoctor
                 && !_cbChangeKind.Items.Cast<string>().Any(x => x.Contains("investigation.")) && _cbChangeDay.Items.Count == Investigation.LookBackDays
                 && (string)_cbChangeDay.SelectedItem == new DateTime(2026, 2, 28).ToString("D", Localizer.Culture));
             ask.Close();
+            var noted = new InvestigationLead { Fix = new RegistryFixItem { Id = "change:1", Title = "CPU" }, State = LeadState.Running, Since = new DateTime(2026, 3, 2), Change = new PcChange { Id = "change:1", Kind = "cpu", Note = "CO -20, 105 W" } };
+            expect("Enquête : champ de note nommé et limité, note lue avec le changement", AutomationProperties.GetName(_txtChangeNote) == Localizer.S("investigation.change_note")
+                && _txtChangeNote.MaxLength == PcChange.MaxNote && AutomationProperties.GetName(LeadRow(noted, true)).Contains("CO -20, 105 W"));
 
             // ---- Welcome screens: everything the first time, only the new ones after an update, then nothing
             expect("Introduction : due à la première ouverture et après des nouveautés, une seule fois", OnboardingDue(null) && OnboardingDue(new AppSettings())

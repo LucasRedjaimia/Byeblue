@@ -1112,6 +1112,7 @@
   "investigation.change_question": "Was hast du geändert?\n\nByeblue zählt ab diesem Datum die Tage ohne Absturz. Ein Absturz am selben Tag zählt als vor der Änderung.",
   "investigation.change_what": "Änderung",
   "investigation.change_when": "Datum",
+  "investigation.change_note": "Notiz, optional (zum Beispiel: CO -20, 105 W)",
   "investigation.change_save": "Hinzufügen",
   "investigation.change_cancel": "Abbrechen",
   "investigation.change_pcie": "PCIe-Geschwindigkeit (BIOS)",

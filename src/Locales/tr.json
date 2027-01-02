@@ -1112,6 +1112,7 @@
   "investigation.change_question": "Ne değiştirdiniz?\n\nByeblue çökmesiz günleri bu tarihten itibaren sayar. Aynı gün olan bir çökme, değişiklikten önce sayılır.",
   "investigation.change_what": "Değişiklik",
   "investigation.change_when": "Tarih",
+  "investigation.change_note": "İsteğe bağlı not (örneğin: CO -20, 105 W)",
   "investigation.change_save": "Ekle",
   "investigation.change_cancel": "İptal",
   "investigation.change_pcie": "PCIe hızı (BIOS)",

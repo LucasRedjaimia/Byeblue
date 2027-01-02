@@ -252,6 +252,10 @@ namespace WinCrashDoctor
                                 sWin.HideConfirmForCapture(overDialog);
                                 overDialog = null;
                             }
+                            overDialog = sWin.ShowPcChangeForCapture();
+                            await shot(-1, "v6_15_changement.png");
+                            sWin.HideConfirmForCapture(overDialog);
+                            overDialog = null;
                             sWin.ShowToastPreviewForCapture();
                             await shot(-1, "v6_13_toasts.png");
                             sWin.ShowUpdateForCapture();

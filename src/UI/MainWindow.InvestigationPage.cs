@@ -280,6 +280,8 @@ namespace WinCrashDoctor
                     break;
                 default: label = "investigation.state_later"; break;
             }
+            string note = lead.Change != null ? lead.Change.Note : null;
+            if (!string.IsNullOrEmpty(note)) detail = string.IsNullOrEmpty(detail) ? note : detail + "  ·  " + note;
 
             Grid row = new Grid();
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -300,7 +302,7 @@ namespace WinCrashDoctor
                 wrap.Activated += () => RemovePcChange(id);
                 wrap.ToolTip = Localizer.S("investigation.change_remove_tip");
             }
-            AutomationProperties.SetName(wrap, lead.Fix.Title + ". " + state.Text);
+            AutomationProperties.SetName(wrap, lead.Fix.Title + ". " + (string.IsNullOrEmpty(note) ? "" : note + ". ") + state.Text);
             return wrap;
         }
 
@@ -358,23 +360,29 @@ namespace WinCrashDoctor
         // ==================== CHANGES MADE OUTSIDE BYEBLUE ====================
 
         private ComboBox _cbChangeKind, _cbChangeDay;
+        private TextBox _txtChangeNote;
 
-        /// <summary>What was changed, and which day (today first).</summary>
+        /// <summary>What was changed, which day (today first), and a free note.</summary>
         private Window BuildPcChangeDialog(DateTime today)
         {
             _cbChangeKind = new ComboBox { Margin = new Thickness(0, 4, 0, 12) };
             foreach (string k in PcChange.Kinds) _cbChangeKind.Items.Add(PcChange.KindName(k));
-            _cbChangeDay = new ComboBox { Margin = new Thickness(0, 4, 0, 0), MaxDropDownHeight = 260 };
+            _cbChangeDay = new ComboBox { Margin = new Thickness(0, 4, 0, 12), MaxDropDownHeight = 260 };
             for (int i = 0; i < Investigation.LookBackDays; i++) _cbChangeDay.Items.Add(today.AddDays(-i).ToString("D", Localizer.Culture));
             _cbChangeKind.SelectedIndex = _cbChangeDay.SelectedIndex = 0;
+            _txtChangeNote = ResFg(new TextBox { MaxLength = PcChange.MaxNote, Background = Brushes.Transparent, BorderThickness = new Thickness(0), FontSize = 14 }, "TextPrimary");
+            var noteBox = ResBorder(ResBg(new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(9, 5, 9, 5), Margin = new Thickness(0, 4, 0, 0), Child = _txtChangeNote }, "BgInput"), "BorderCard");
 
             var form = new StackPanel { Margin = new Thickness(0, 18, 0, 0) };
-            foreach (var field in new[] { new { Key = "investigation.change_what", Box = _cbChangeKind }, new { Key = "investigation.change_when", Box = _cbChangeDay } })
+            Action<string, Control, UIElement> field = (key, input, shown) =>
             {
-                form.Children.Add(ResFg(new TextBlock { Text = Localizer.S(field.Key), FontSize = 12 }, "TextSecondary"));
-                AutomationProperties.SetName(field.Box, Localizer.S(field.Key));
-                form.Children.Add(field.Box);
-            }
+                form.Children.Add(ResFg(new TextBlock { Text = Localizer.S(key), FontSize = 12, TextWrapping = TextWrapping.Wrap }, "TextSecondary"));
+                AutomationProperties.SetName(input, Localizer.S(key));
+                form.Children.Add(shown);
+            };
+            field("investigation.change_what", _cbChangeKind, _cbChangeKind);
+            field("investigation.change_when", _cbChangeDay, _cbChangeDay);
+            field("investigation.change_note", _txtChangeNote, noteBox);
             return BuildConfirmDialog(Localizer.S("investigation.change_question"), false, true, form,
                                       Localizer.S("investigation.change_save"), Localizer.S("investigation.change_cancel"));
         }
@@ -385,7 +393,8 @@ namespace WinCrashDoctor
             if (!ShowDialogOverApp(BuildPcChangeDialog(today))) return;
             string kind = PcChange.Kinds[_cbChangeKind.SelectedIndex];
             DateTime day = today.AddDays(-_cbChangeDay.SelectedIndex);
-            History.EditPcChanges(log => { log.AddByHand(kind, day); return true; });
+            string note = _txtChangeNote.Text;
+            History.EditPcChanges(log => { log.AddByHand(kind, day, note); return true; });
             RefreshCase();
         }
 

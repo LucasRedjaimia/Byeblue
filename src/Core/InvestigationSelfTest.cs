@@ -119,10 +119,19 @@ namespace WinCrashDoctor
                 && log.Changes[0].From == 4 && log.Changes[0].To == 3 && log.Changes[0].Time == Day(20));
             log.AddByHand(PcChange.Pcie, Day(21));
             expect("changements : PCIe déjà vu, la date donnée remplace la date estimée", log.Changes.Count == 1 && log.Changes[0].From == 4 && log.Changes[0].Time == Day(21).Date);
+            log.AddByHand(PcChange.Pcie, Day(21), "  riser\r\n gardé ");
+            log.AddByHand(PcChange.Pcie, Day(21));
             expect("changements : autre carte graphique, limite non comparée", log.SeePcie("RTX 6090", 5, boots, Now) && log.Changes.Count == 1);
+            log.AddByHand("cpu", Day(3), "CO -20, 105 W");
+            log.AddByHand("ram", Day(3), " \n ");
+            expect("changements : note sur une ligne, gardée si on ne redonne que la date, vide = aucune", log.Changes.Count == 3 && log.Changes[0].Note == "riser gardé"
+                && log.Changes[1].Note == "CO -20, 105 W" && log.Changes[2].Note == null);
+            expect("changements : note trop longue coupée, sans couper un emoji en deux", PcChange.CleanNote(new string('a', 200)).Length == PcChange.MaxNote
+                && PcChange.CleanNote(new string('a', PcChange.MaxNote - 1) + "\U0001F600") == new string('a', PcChange.MaxNote - 1));
             var back = new System.Web.Script.Serialization.JavaScriptSerializer();
+            expect("changements : fichier d'avant les notes toujours lisible", back.Deserialize<PcChangeLog>("{\"PcieMax\":3,\"Changes\":[{\"Id\":\"change:1\",\"Kind\":\"cpu\"}]}").Changes[0].Note == null);
             var read = back.Deserialize<PcChangeLog>(back.Serialize(log));
-            expect("changements : fichier relu à l'identique", read.PcieMax == 5 && read.Changes[0].Id == log.Changes[0].Id && read.Changes[0].DayOnly && History.Local(read.Changes[0].Time) == log.Changes[0].Time);
+            expect("changements : fichier relu à l'identique", read.PcieMax == 5 && read.Changes[0].Id == log.Changes[0].Id && read.Changes[1].Note == "CO -20, 105 W" && read.Changes[0].DayOnly && History.Local(read.Changes[0].Time) == log.Changes[0].Time);
 
             var fixes = new[] { Fix("mpo", FixStatus.Recommended) };
             var crashes = Gpu(40, 36, 33, 30, 26, 22, 14.5);
@@ -152,6 +161,9 @@ namespace WinCrashDoctor
             expect("changements : restaurer le Registre n'annule pas un réglage du BIOS", inv.Current != null && inv.Leads[0].State == LeadState.Running);
             string forum = with(crashes, new[] { seen(4, 3, 14) }).ForumLines();
             expect("changements : résumé pour forum lisible, en anglais", forum.Contains("PCIe speed Gen 4 -> Gen 3") && !forum.Contains("change:"));
+            var noted = byHand("cpu", 14);
+            noted.Note = "CO `-20`";
+            expect("changements : note reprise dans le résumé pour forum, sans casser la mise en forme", with(crashes, new[] { noted }).ForumLines().Contains("tried `CPU tuning changed: CO '-20'`:"));
         }
     }
 }

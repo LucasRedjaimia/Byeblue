@@ -1112,6 +1112,7 @@
   "investigation.change_question": "Що ви змінили?\n\nByeblue рахуватиме дні без збоїв від цієї дати. Збій того самого дня вважається таким, що стався до зміни.",
   "investigation.change_what": "Зміна",
   "investigation.change_when": "Дата",
+  "investigation.change_note": "Нотатка, необов’язково (наприклад: CO -20, 105 Вт)",
   "investigation.change_save": "Додати",
   "investigation.change_cancel": "Скасувати",
   "investigation.change_pcie": "Швидкість PCIe (BIOS)",
